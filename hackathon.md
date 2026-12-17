@@ -13,13 +13,13 @@
 - **Auth:** Other (anonymous session capability)
 - **AI models:** anthropic/claude-sonnet-5-5
 - **Started:** 2026-12-17T18:18:53Z
-- **Last updated:** 2026-12-17T20:04:33Z
+- **Last updated:** 2026-12-17T20:25:47Z
 
 ## Partner evidence
 
 - **Convex:** The local backend streams drafts, stores proofs, selects library fallbacks and records verified clears (`convex/convex.config.ts`, `convex/schema.ts`, `convex/commission.ts`, `convex/runs.ts`, `apps/web/src/live.tsx`).
 - **Daytona:** Isolated US sandboxes interpret restricted scores, prove survival and verify replays before deletion (`convex/daytona.ts`, `convex/sandboxes.ts`, `sandbox/interpret.mjs`, `sandbox/runner.mjs`, `sandbox/verifyRun.mjs`).
-- **Mastra:** The Architect streams scores through LiteLLM, calls the prover and revises rejected drafts using counterexamples (`convex/mastra/architect.ts`, `convex/mastra/provider.ts`, `convex/mastra/tools/prove.ts`, `convex/mastra/scorers.ts`, `convex/mastra/evolve.ts`).
+- **Mastra:** The Architect streams scores through LiteLLM, calls the prover and revises rejected drafts using counterexamples. Nightly evolution is off by default (`QED_EVOLVE=0`) (`convex/mastra/architect.ts`, `convex/mastra/provider.ts`, `convex/mastra/tools/prove.ts`, `convex/mastra/evolve.ts`, `convex/evolution.ts`, `scripts/deploy-cloud.mjs`).
 
 ## Log
 
@@ -65,3 +65,12 @@ seed baseline. Verified a repair, stream resume, a shared clear and fallback.
 All five slots were free after cleanup. Public deployment remains pending
 (`scripts/verify-m4.mjs`, `artifacts/m4_architect.json`, `artifacts/m4_drills.json`,
 `artifacts/m4_web.json`, `artifacts/m4_interactions.json`, `artifacts/m4_inventory.json`).
+
+### 2026-12-17 - 608d001
+
+Finishing a run while the Architect writes now preserves a distinct personal attack.
+Malformed logs stop before allocation. The referee retries transient failures.
+Only one idle prover waits for a commission. All 58 offline tests passed.
+Checked replay previews and proof labels in Chrome
+(`convex/commission.ts`, `convex/runs.ts`, `scripts/handlers.test.mjs`,
+`apps/web/scripts/verify-webgl.mjs`).

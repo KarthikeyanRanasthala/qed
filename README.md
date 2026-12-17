@@ -8,6 +8,10 @@ With the live referee connected, die twice and the Architect writes a new attack
 
 ![A personal fan attack with the viable river, proof sheet and verified occupancy](artifacts/gallery_hero.png)
 
+## Build Break gallery
+
+Use [THERE WAS A WAY.](apps/web/artifacts/replay_lemma01.png) as the first [Build Break](https://buildbreak.sh) submission thumbnail. The 1.13 MB split replay shows the failed run beside its surviving witness. The [personal boss with its proof sheet](artifacts/gallery_hero.png) is the alternate at 1.19 MB. Both are below the 5 MB target.
+
 ## Local quickstart
 
 The [web game](apps/web/src) includes all twelve seed lemmas and runs without a server account, keys or a network connection after loading. Use [mise](https://mise.jdx.dev/) for Node 24.17.0 and pnpm 12.26.0.
@@ -53,7 +57,7 @@ export CONVEX_AGENT_MODE=anonymous
 mise exec -- pnpm exec convex env set LLM_BASE_URL http://127.0.0.1:4000/v1
 mise exec -- pnpm exec convex env set ARCHITECT_MODEL anthropic/claude-sonnet-5-5
 mise exec -- pnpm exec convex env set LLM_API_KEY local
-mise exec -- pnpm exec convex env set QED_CPU_CAP 5400
+mise exec -- pnpm exec convex env set QED_CPU_CAP 54000
 mise exec -- pnpm exec convex env set QED_TOKEN_CAP 550000
 mise exec -- pnpm dev
 ~~~
@@ -64,11 +68,15 @@ To reproduce M3 separately, run `mise exec -- pnpm verify:m3`. **This command us
 
 The internal calibration measures remote execution on a ready, network-blocked machine. It includes process startup, solving, exact witness replay, compression, artifact writes and the command round trip. Machine provisioning, runner upload, file download and independent host checks are separate. The [preflight](artifacts/m3_preflight.json) took 54 vCPU-seconds for a twelve-proof calibration. Using [Daytona’s published rates](https://www.daytona.io/pricing), that two-core, 2 GiB lease corresponds to about $0.001 for CPU and memory. This estimate uses the full lease duration, including deletion. Actual charges depend on provider metering.
 
-The local harness sets `QED_CPU_CAP` to 3,600 vCPU-seconds per UTC day if unconfigured after calibration. Each reservation holds five minutes of its slot’s CPU budget until deletion is confirmed. Outside calibration, an absent or exhausted budget prevents provisioning. Use one quota owner per account and disable local access before enabling another deployment. After a first verified death the backend may hold one prover for up to 45 seconds. Every owner deletes its machine in a `finally` block. Failed cleanup keeps the slot unavailable until reconciliation. The [capacity tests](scripts/capacity.test.mjs) cover all five slots and refusal of a tenth core.
+The local harness sets `QED_CPU_CAP` to 3,600 vCPU-seconds per UTC day if unconfigured after calibration. Each reservation holds five minutes of its slot’s CPU budget until deletion is confirmed. Outside calibration, an absent or exhausted budget prevents provisioning. Use one quota owner per account and disable local access before enabling another deployment. After a first verified death the backend may hold one idle prover across the entire pool for up to 25 seconds. The next interactive commission can claim it. A quarantined slot still counts toward the nine-core ceiling while the other slots remain available. Every owner deletes its machine in a `finally` block. Failed cleanup keeps the slot unavailable until reconciliation. The [capacity tests](scripts/capacity.test.mjs) cover all five slots and refusal of a tenth core.
+
+The launch default is 54,000 vCPU-seconds per UTC day. Scaling the calibration above gives roughly $1/day for similar CPU and memory use. At 100 vCPU-seconds per visit that would cover about 540 visits. Actual capacity depends on retries, warm holds and visit length. Model tokens, storage and other services are separate.
 
 ### What gets verified
 
-A browser keeps a random 256-bit capability locally. Convex stores its hash. Completed runs submit a bounded binary input log tied to a nonce, engine version and proof. The referee reconstructs every position, checks the first hit or the full clear and recomputes the fingerprint. A verified run demonstrates legal inputs. It makes no claim about who entered them. Only verified results update the world feed, occupancy, rankings and First Clear plaque.
+A browser keeps a random 256-bit capability locally. Convex stores its hash. Completed runs submit a bounded binary input log tied to a nonce, engine version and proof. Convex rejects malformed or misbound input logs before storage and sandbox allocation. The global submission bucket refills at six runs per minute with a burst of twelve, alongside each player’s limit. The referee reconstructs every position, checks the first hit or the full clear and recomputes the fingerprint. A verified run demonstrates legal inputs. It makes no claim about who entered them. Only verified results update the world feed, occupancy, rankings and First Clear plaque.
+
+Infrastructure failures leave the run pending. Automatic retries wait 5 seconds, 30 seconds, 2 minutes and 6 minutes. If the day’s CPU allowance is spent, the next attempt waits until at least midnight UTC. After automatic attempts run out, **Retry verification** resubmits the stored claim. Invalid replay verdicts remain final.
 
 After every second verified death, or via **Summon personal lemma** after two deaths, a Mastra [Agent](convex/mastra/architect.ts) receives the occupancy and habit percentages, assigned family and recent motifs. It streams restricted JavaScript to a [proof tool](convex/mastra/tools/prove.ts). A [bounded interpreter](sandbox/interpret.mjs) reads the syntax tree inside a network-blocked sandbox. The browser displays the source as text and plays compiled data. Each draft must pass the survival, novelty and targeting checks. A failed proof returns its actual diagnostic for the next attempt.
 
@@ -107,7 +115,7 @@ The [drills](artifacts/m4_drills.json) deliberately requested an opening collisi
 
 Public hosting and live native Anthropic access are pending. The [adapter tests](scripts/architect.test.mjs) inspect both request formats with a local transport. The live measurements above use LiteLLM. Confirm model access with the production account before relying on the requested model name.
 
-Use a clean release checkout with the pinned dependencies installed. Stop the local backend and confirm zero machines before moving the same Daytona account. Choose a Convex production deployment and an existing static Vercel project, install and log in to the Vercel CLI, and inject these values into the release environment with a secret manager. Keep the same unique owner across redeployments. The two allowance values are examples.
+Use a clean release checkout with the pinned dependencies installed. Stop the local backend and confirm zero machines before moving the same Daytona account. Choose a Convex production deployment and an existing static Vercel project, install and log in to the Vercel CLI, and inject these values into the release environment with a secret manager. Keep the same unique owner across redeployments. The release script defaults to the CPU allowance shown below. Set an explicit value to override it and choose the token allowance for your account.
 
 ~~~dotenv
 CONVEX_DEPLOY_KEY=<production-deploy-key>
@@ -115,7 +123,7 @@ VERCEL_ORG_ID=<team-id>
 VERCEL_PROJECT_ID=<static-project-id>
 DAYTONA_API_KEY=<daytona-key>
 QED_OWNER=<persistent-random-uuid>
-QED_CPU_CAP=5400
+QED_CPU_CAP=54000
 QED_TOKEN_CAP=550000
 LLM_BASE_URL=https://api.anthropic.com/v1
 LLM_API_KEY=<anthropic-key>
