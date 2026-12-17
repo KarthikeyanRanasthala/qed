@@ -2,7 +2,7 @@
 
 - **Project:** Q.E.D.
 - **Event:** Build Break
-- **What it does:** Compiles bullet patterns and proves a survivable route by replaying it through a deterministic engine.
+- **What it does:** Lets players dodge a proven bullet pattern and compare their run with a surviving route after a hit.
 - **Live app:** not deployed
 - **Repo:** https://github.com/KarthikeyanRanasthala/qed
 - **Frontend:** not deployed
@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-17T18:18:53Z
-- **Last updated:** 2026-12-17T18:28:16Z
+- **Last updated:** 2026-12-17T19:00:37Z
 
 ## Partner evidence
 
@@ -37,3 +37,11 @@ All twelve hit an idle player by tick 198. The 8 px visual rivers compressed to
 57,976–122,393 bytes. All twelve SHA-256 hashes matched on two Node versions
 (`packages/qed-engine/src/lemmas.ts`, `packages/qed-engine/src/artifacts.ts`,
 `packages/qed-engine/test/lemmas.test.mjs`, `packages/qed-engine/test/proofs.json`).
+
+### 2026-12-17 - c583f93
+
+Made all twelve seed lemmas playable locally. After a hit, the arena freezes the
+player’s run beside the surviving route. Scrubbing moves the witness, the viable
+cell count and the highlighted attack code together. Checked 20 input fixtures
+in Chrome, Firefox and Safari (`apps/web/src/game.ts`, `apps/web/src/scene/arena.ts`,
+`apps/web/src/Paper.tsx`, `apps/web/scripts/parity.mjs`).
