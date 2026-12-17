@@ -43,6 +43,7 @@ export const submit = mutation({
     if (
       !a ||
       a.status === 'retired' ||
+      a.status === 'review' ||
       a.version !== 'QED1' ||
       a.version !== claim.version ||
       a.proofHash !== claim.proofHash
@@ -86,7 +87,13 @@ export const job = internalQuery({
     const r = await ctx.db.get('runs', run)
     if (!r || r.verified !== 'pending') return null
     const a = await ctx.db.get('attacks', r.attack)
-    if (!a || a.version !== r.version || a.proofHash !== r.proofHash || a.status === 'retired')
+    if (
+      !a ||
+      a.version !== r.version ||
+      a.proofHash !== r.proofHash ||
+      a.status === 'retired' ||
+      a.status === 'review'
+    )
       return null
     const { inputs, nonce, inputsHash, claimedFrames, claimedClear } = r
     return {
@@ -114,6 +121,7 @@ export const settle = internalMutation({
     if (
       !a ||
       a.status === 'retired' ||
+      a.status === 'review' ||
       a.proofHash !== r.proofHash ||
       a.version !== r.version ||
       !value ||
@@ -147,7 +155,7 @@ export const settle = internalMutation({
     }
     await ranks.insert(ctx, accepted)
     await record(ctx, accepted, fingerprint)
-    if (!cleared) await dispatch(ctx, r.player, r.nonce, a.family)
+    if (!cleared) await dispatch(ctx, r.player, r.nonce)
   },
 })
 export const status = query({

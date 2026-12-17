@@ -30,9 +30,15 @@ import type { DataModel } from "./dataModel.js";
 type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
+  readonly ARCHITECT_MODEL: string | undefined;
   readonly DAYTONA_API_KEY: string | undefined;
+  readonly LLM_API_KEY: string | undefined;
+  readonly LLM_BASE_URL: string | undefined;
   readonly QED_CPU_CAP: string | undefined;
+  readonly QED_DRILLS: string | undefined;
+  readonly QED_EVOLVE: string | undefined;
   readonly QED_OWNER: string | undefined;
+  readonly QED_TOKEN_CAP: string | undefined;
 };
 
 /**

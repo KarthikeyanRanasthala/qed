@@ -1,4 +1,6 @@
 {
-  "node": {"externalPackages":["@daytonaio/sdk"]},
+  "node": {
+    "externalPackages": ["@daytonaio/sdk", "@mastra/core", "@ai-sdk/openai", "@ai-sdk/anthropic", "zod"]
+  },
   "generateCommonJSApi": false
 }

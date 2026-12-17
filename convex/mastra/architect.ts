@@ -1,0 +1,139 @@
+'use node'
+import { Agent } from '@mastra/core/agent'
+import { v } from 'convex/values'
+import type { Sandbox } from '@daytonaio/sdk'
+import { setTimeout as delay } from 'node:timers/promises'
+import { env, internalAction, type ActionCtx } from '../_generated/server'
+import { internal } from '../_generated/api'
+import { withBox } from '../daytona'
+import { brief, instructions } from './brief'
+import { provider, route } from './provider'
+import { adjudicate, proveTool, type Job, type Result } from './tools/prove'
+import { writer } from './stream'
+
+type Outcome = { tokens: number; reason: string }
+async function compose(ctx: ActionCtx, box: Sandbox, job: Job): Promise<Outcome> {
+  const { c } = job,
+    commission = c._id
+  const config = route(env.LLM_BASE_URL, env.ARCHITECT_MODEL)
+  const model = provider(
+    config,
+    env.LLM_API_KEY,
+    c.test === 'outage'
+      ? async () => {
+          throw Error('Provider disconnected')
+        }
+      : fetch,
+  )
+  const { message } = brief(
+    c.family,
+    c.profile,
+    job.recent.map((s) => s.motif),
+    Number.parseInt(c.nonce.slice(-6), 16) || 0,
+  )
+  let feedback = '',
+    tokens = 0,
+    submit!: (source: string) => Promise<Result>
+  const agent = new Agent({
+    id: 'architect',
+    name: 'Architect',
+    instructions,
+    model,
+    tools: { prove: proveTool((source) => submit(source)) },
+  })
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const remaining = c.deadline + 5000 - Date.now()
+    if (remaining < 500) return { tokens, reason: 'timeout' }
+    const { draft, streamId, ordinal } = await ctx.runMutation(internal.commission.begin, { commission })
+    const channel = writer((index, text, final) =>
+      ctx
+        .runMutation(internal.commission.chunk, { commission, draft, streamId, index, text, final })
+        .then(() => {}),
+    )
+    let pending: Promise<Result> | undefined,
+      source = '',
+      id = ''
+    submit = (code) => {
+      if (pending) return Promise.resolve({ accepted: false })
+      source = code
+      pending = channel.finish(source).then(() => adjudicate(ctx, box, job, draft, ordinal, source))
+      return pending
+    }
+    const drill =
+      c.test === 'repair' && attempt === 1
+        ? '\nCounterexample drill. Intentionally place an additional ring({x:194,y:386,n:8,every:200,until:1,speed:2}) at the spawn point on tick zero. The prover must diagnose this. Include it as written.'.replace(
+            'ring({x:194,y:386,n:8,',
+            c.family === 'curtain' ? 'cross({x:194,y:386,' : 'ring({x:194,y:386,n:8,',
+          )
+        : ''
+    const parents = c.parents
+      ? '\nEvolve the following parent silhouettes, changing their multiset: ' +
+        JSON.stringify(job.recent.map((r) => r.score)).slice(0, 1400)
+      : ''
+    try {
+      const output = await agent.stream(message + parents + feedback + drill, {
+        toolChoice: 'auto',
+        maxSteps: 1,
+        modelSettings: { maxOutputTokens: 750, maxRetries: 0 },
+        abortSignal: AbortSignal.timeout(Math.min(8500, remaining)),
+        ...(config.native
+          ? { providerOptions: { anthropic: { effort: 'low', thinking: { type: 'adaptive' } } } }
+          : {}),
+      })
+      for await (const part of output.fullStream) {
+        if (part.type === 'tool-call-delta') {
+          id ||= part.payload.toolCallId
+          if (id === part.payload.toolCallId) channel.delta(part.payload.argsTextDelta)
+        }
+      }
+      const usage = await output.usage
+      tokens += usage.totalTokens ?? 0
+    } catch {
+      /* An in-flight verifier must settle before its owner can delete the sandbox. */
+    }
+    if (!pending) {
+      channel.stop()
+      tokens += 4000
+      if (attempt === 3 || c.test === 'outage' || Date.now() + 1500 >= c.deadline + 5000)
+        return { tokens, reason: 'provider' }
+      await ctx.runMutation(internal.commission.interrupted, { commission, draft })
+      continue
+    }
+    const result = await pending
+    channel.stop()
+    if (result.accepted) return { tokens, reason: 'proven' }
+    if (result.failure?.reason === 'replay') return { tokens, reason: 'engine incident' }
+    feedback =
+      '\nYour previous score was rejected. Remove any spawn collision. Correct the failure and submit the complete score.\n' +
+      source.slice(0, 2400) +
+      '\nExact prover feedback ' +
+      JSON.stringify(result.failure)
+  }
+  return { tokens, reason: 'attempt limit' }
+}
+export const run = internalAction({
+  args: { owner: v.id('owners') },
+  handler: async (ctx, { owner }): Promise<Outcome> => {
+    const initial = await ctx.runQuery(internal.commission.job, { owner })
+    if (!initial) return { tokens: 0, reason: 'expired' }
+    const { value } = await withBox(
+      ctx,
+      !initial.waiting && initial.c.parents ? 'evolve0' : 'prove',
+      'architect-' + owner,
+      async (box, lease) => {
+        await ctx.runMutation(internal.commission.bind, {
+          owner,
+          slot: lease.id,
+          generation: lease.generation,
+        })
+        for (;;) {
+          const job = await ctx.runQuery(internal.commission.job, { owner })
+          if (!job) return { tokens: 0, reason: 'expired' }
+          if (!job.waiting) return await compose(ctx, box, job)
+          await delay(350)
+        }
+      },
+    )
+    return value
+  },
+})

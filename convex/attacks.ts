@@ -3,6 +3,7 @@ import { query, internalMutation, internalQuery, type QueryCtx } from './_genera
 import { internal } from './_generated/api'
 import type { Doc, Id } from './_generated/dataModel'
 import { ranks } from './components'
+import { readable } from './commission'
 import { session } from './players'
 
 const summary = ({ number, title, family, version, proofHash, status }: Doc<'attacks'>) => ({
@@ -32,7 +33,7 @@ export const list = query({
   args: {},
   handler: async (ctx) =>
     (await ctx.db.query('attacks').withIndex('by_number').take(64))
-      .filter((a) => a.status !== 'retired')
+      .filter((a) => a.status !== 'retired' && a.status !== 'review')
       .map(summary),
 })
 export const current = query({
@@ -48,7 +49,7 @@ export const paper = query({
   args: { number: v.number() },
   handler: async (ctx, { number }) => {
     const a = await lookup(ctx, number)
-    if (!a || a.status === 'retired') return null
+    if (!a || a.status === 'retired' || a.status === 'review') return null
     const first = await ctx.db
       .query('firstClears')
       .withIndex('by_attack', (q) => q.eq('attack', a._id))
@@ -107,6 +108,7 @@ export const lookupByShare = query({
     if (!a || a.proofHash !== r.proofHash || a.version !== r.version) return null
     return {
       ...summary(a),
+      delivery: a.number > 12 ? readable(a) : undefined,
       inputs: r.sharedLog,
       nonce: r.nonce,
       handle: await handle(ctx, r.player),
@@ -125,6 +127,15 @@ export const rollup = internalMutation({
         .withIndex('by_attack', (q) => q.eq('attack', a._id))
         .unique()
       const fields = { ...(await counts(ctx, a._id)), at: Date.now() }
+      const played = fields.clears + fields.kills
+      if (
+        a.author !== 'seed' &&
+        a.status !== 'review' &&
+        a.status !== 'retired' &&
+        played >= 200 &&
+        fields.kills / played < 0.05
+      )
+        await ctx.db.patch('attacks', a._id, { status: 'retired' })
       if (row) await ctx.db.patch('rollups', row._id, fields)
       else await ctx.db.insert('rollups', { attack: a._id, ...fields })
     }

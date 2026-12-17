@@ -150,13 +150,16 @@ async function main() {
   assert(fingerprint.every((v, i) => Math.abs(sums[i] / total - v) < 1e-10))
   const view = await waitFor(async () => {
     const c = await client.query(api.commission.view, { token: b.token })
-    return c?.status === 'library' && c
+    return (c?.status === 'library' || c?.status === 'ready') && c
   })
   const next = await client.query(api.boss.current, { token: b.token })
   assert.equal(view.selected, next.next.number)
-  assert.equal(view.stream, 'done')
-  assert.equal(view.draft, 'proven')
-  assert.deepEqual(JSON.parse(view.source), lemmas[view.selected - 1].score)
+  if (view.status === 'ready') {
+    assert.equal(view.stream, 'done')
+    assert.equal(view.draft, 'proven')
+    assert.equal(view.attack.source, view.source)
+  } else assert(['seed', 'evolve'].includes(view.attack.author))
+  await waitFor(() => ledger().slots.every((s) => s.state === 'free'))
   report.profile = {
     deaths,
     samples,
@@ -166,7 +169,7 @@ async function main() {
     selected: view.selected,
   }
   checkpoint()
-  console.log('Weighted profile and streamed recertification passed')
+  console.log('Weighted profile and commission selection passed')
   clean('afterRuns')
   const forced = admin('daytona:forcedError')
   assert(forced.reached && forced.count === 0)

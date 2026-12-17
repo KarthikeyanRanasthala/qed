@@ -1,237 +1,608 @@
 import { v } from 'convex/values'
 import { vOnCompleteArgs } from '@convex-dev/workpool'
 import type { StreamId } from '@convex-dev/persistent-text-streaming'
-import { cosine, matchVector, type Family } from '@qed/engine'
+import { cosine, matchVector, lemmas, compile, motif, type Score } from '@qed/engine'
 import { components, internal } from './_generated/api'
+import {
+  internalMutation,
+  internalQuery,
+  internalAction,
+  mutation,
+  query,
+  env,
+  type MutationCtx,
+  type QueryCtx,
+} from './_generated/server'
 import type { Id, Doc } from './_generated/dataModel'
-import { internalMutation, query, env, type MutationCtx } from './_generated/server'
 import { limits, proverPool, streams } from './components'
-import { dayOf, ledger } from './sandboxes'
-import { session } from './players'
+import { failure, proof, vector } from './schema'
+import { checkVector, requirePlayer, session, sha } from './players'
+import { ledger, dayOf } from './sandboxes'
+import { draw } from './mastra/bag'
 
-const identity = { commission: v.id('commissions'), version: v.string() }
-type Commission = Doc<'commissions'>
-async function best(ctx: MutationCtx, c: Commission, ids: Id<'attacks'>[]) {
-  const p = (await ctx.db.get('players', c.player))!
-  const recent = new Set(
-    await Promise.all(p.recent.map(async (id) => (await ctx.db.get('attacks', id))?.motif)),
-  )
-  const options: Doc<'attacks'>[] = []
-  for (const id of ids.slice(0, 24)) {
-    const a = await ctx.db.get('attacks', id)
-    if (a?.version === c.version && a.status === 'legendary' && !recent.has(a.motif)) options.push(a)
-  }
-  if (!options.length) {
-    const seeds = await ctx.db.query('attacks').withIndex('by_number').take(12)
-    options.push(
-      ...seeds.filter(
-        (a) =>
-          a.author === 'seed' &&
-          a.version === c.version &&
-          a.status !== 'retired' &&
-          !recent.has(a.motif),
-      ),
-    )
-  }
-  const profile = matchVector(c.profile)
-  return options.sort(
-    (a, b) => cosine(profile, b.matchVec) - cosine(profile, a.matchVec) || a.number - b.number,
-  )[0]
-}
-async function choose(ctx: MutationCtx, c: Commission, a: Doc<'attacks'> | undefined) {
-  if (c.selected || c.version !== 'QED1') return
-  await ctx.db.patch('commissions', c._id, { selected: a?._id, status: a ? 'library' : 'failed' })
-  const latest = await ctx.db
+const cid = v.id('commissions'),
+  oid = v.id('owners')
+const reservation = 15000
+type Player = Doc<'players'>
+type Attack = Doc<'attacks'>
+const scoreOf = (a: Attack): Score =>
+  a.scoreJson ? JSON.parse(a.scoreJson) : lemmas[a.number - 1].score
+const latest = (ctx: QueryCtx, player: Id<'players'>) =>
+  ctx.db
     .query('commissions')
-    .withIndex('by_player', (q) => q.eq('player', c.player))
+    .withIndex('by_player', (q) => q.eq('player', player))
     .order('desc')
     .first()
-  if (a && latest?._id === c._id) await ctx.db.patch('players', c.player, { next: a._id })
-}
-// M3 streams and independently re-certifies an existing score. No model or token spend.
-export async function dispatch(ctx: MutationCtx, player: Id<'players'>, nonce: string, family: Family) {
-  const p = (await ctx.db.get('players', player))!
-  if (p.deaths % 2 !== 0) return
+const drafts = (ctx: QueryCtx, commission: Id<'commissions'>) =>
+  ctx.db
+    .query('drafts')
+    .withIndex('by_commission', (q) => q.eq('commission', commission))
+    .order('desc')
+    .take(3)
+export async function reserve(ctx: MutationCtx, p: Player, warm: boolean) {
   const now = Date.now(),
-    version = 'QED1',
-    deadline = now + 20000
-  const budget = await ledger(ctx, dayOf(now))
-  const allowed =
-    Number(env.QED_CPU_CAP) >= budget.cpuReserved + budget.cpuSeconds + 600 &&
-    budget.commissions < 150 &&
-    (await limits.limit(ctx, 'commission', { key: player })).ok &&
-    (await limits.limit(ctx, 'global')).ok
-  const commission = await ctx.db.insert('commissions', {
-    player,
-    nonce,
-    family,
-    version,
-    profile: p.fingerprint,
-    deadline,
-    draftCount: 0,
-    status: 'queued',
+    day = dayOf(now),
+    budget = await ledger(ctx, day)
+  const existing = p.owner ? await ctx.db.get('owners', p.owner) : null
+  if (existing && !existing.done && !existing.commission && existing.expires > now + 1000)
+    return existing._id
+  if (
+    budget.commissions >= 150 ||
+    !(Number(env.QED_TOKEN_CAP) >= budget.tokensReserved + budget.tokensUsed + reservation) ||
+    !(Number(env.QED_CPU_CAP) >= budget.cpuReserved + budget.cpuSeconds + 600) ||
+    !env.DAYTONA_API_KEY ||
+    !env.QED_OWNER
+  )
+    return null
+  if (
+    warm &&
+    (!(await limits.check(ctx, 'commission', { key: p._id })).ok ||
+      !(await limits.check(ctx, 'global')).ok)
+  )
+    return null
+  const owner = await ctx.db.insert('owners', {
+    player: p._id,
+    day,
+    reserved: reservation,
+    expires: now + (warm ? 45000 : 25000),
   })
-  if (!allowed) {
-    const c = (await ctx.db.get('commissions', commission))!
-    return await choose(ctx, c, await best(ctx, c, []))
-  }
-  await ctx.db.patch('budget', budget._id, { commissions: budget.commissions + 1 })
+  await ctx.db.patch('budget', budget._id, { tokensReserved: budget.tokensReserved + reservation })
+  await ctx.db.patch('players', p._id, { owner })
   const workId = await proverPool.enqueueAction(
     ctx,
-    internal.daytona.recertify,
-    { commission, version, profile: p.fingerprint },
-    { retry: false, onComplete: internal.commission.complete, context: { commission, version } },
+    internal.mastra.architect.run,
+    { owner },
+    { retry: false, onComplete: internal.commission.complete, context: { owner } },
   )
-  await ctx.db.patch('commissions', commission, { workId })
-  await ctx.scheduler.runAt(deadline, internal.commission.fallbackIfLate, { commission, version })
+  await ctx.db.patch('owners', owner, { workId })
+  return owner
 }
-export const prepare = internalMutation({
-  args: { ...identity, ids: v.array(v.id('attacks')) },
-  handler: async (ctx, { commission, version, ids }) => {
-    const c = await ctx.db.get('commissions', commission)
-    if (c?.status !== 'queued' || c.version !== version || Date.now() >= c.deadline) return null
-    const a = await best(ctx, c, ids)
-    if (!a) return null
-    const streamId = await streams.createStream(ctx)
+export async function dispatch(ctx: MutationCtx, player: Id<'players'>, nonce: string) {
+  const p = (await ctx.db.get('players', player))!
+  if (p.deaths === 1) {
+    await reserve(ctx, p, true)
+    return
+  }
+  if (p.deaths % 2 === 0) await request(ctx, p, nonce)
+}
+export async function request(
+  ctx: MutationCtx,
+  p: Player,
+  nonce: string,
+  test?: string,
+  parents?: Id<'attacks'>[],
+) {
+  const known = await ctx.db
+    .query('commissions')
+    .withIndex('by_nonce', (q) => q.eq('player', p._id).eq('nonce', nonce))
+    .unique()
+  if (known) return known._id
+  const prev = await latest(ctx, p._id)
+  const now = Date.now()
+  if (
+    prev &&
+    (!prev.finished || (!prev.selected && prev.reason === 'provider')) &&
+    now < prev.deadline + 5000
+  )
+    return prev._id
+  const recent = await Promise.all(p.recent.slice(-2).map((id) => ctx.db.get('attacks', id)))
+  const { family, bag, assigned } = draw(
+    p.bag ?? [],
+    p.assigned ?? recent.flatMap((a) => (a ? [a.family] : [])),
+  )
+  const day = dayOf(now),
+    budget = await ledger(ctx, day)
+  const allowed =
+    budget.commissions < 150 &&
+    (await limits.limit(ctx, 'commission', { key: p._id })).ok &&
+    (await limits.limit(ctx, 'global')).ok
+  const owner = allowed ? await reserve(ctx, p, false) : null
+  const deadline = now + 20000
+  const commission = await ctx.db.insert('commissions', {
+    player: p._id,
+    profile: p.fingerprint,
+    nonce,
+    family,
+    history: p.recent,
+    version: 'QED1',
+    status: 'queued',
+    draftCount: 0,
+    deadline,
+    test,
+    parents,
+    owner: owner ?? undefined,
+    reason: owner ? undefined : allowed ? 'budget' : 'rate limit',
+  })
+  if (owner) {
+    await ctx.db.patch('players', p._id, { bag, assigned })
+    await ctx.db.patch('owners', owner, { commission })
+    await ctx.db.patch('budget', budget._id, { commissions: budget.commissions + 1 })
+  }
+  await ctx.scheduler.runAt(owner ? deadline : now, internal.commission.fallbackIfLate, { commission })
+  await ctx.scheduler.runAt(deadline + 5000, internal.commission.expire, { commission })
+  return commission
+}
+export const summon = mutation({
+  args: { token: v.string(), nonce: v.string() },
+  handler: async (ctx, { token, nonce }): Promise<Id<'commissions'>> => {
+    const p = await requirePlayer(ctx, token)
+    if (p.deaths < 2 || !/^[a-f0-9]{32}$/.test(nonce)) throw Error('Two verified deaths required')
+    return await request(ctx, p, nonce)
+  },
+})
+export const job = internalQuery({
+  args: { owner: oid },
+  handler: async (ctx, { owner }) => {
+    const o = await ctx.db.get('owners', owner)
+    if (!o || o.done || (!o.commission && Date.now() >= o.expires)) return null
+    if (!o.commission) return { waiting: true as const }
+    const c = (await ctx.db.get('commissions', o.commission))!
+    if (c.finished || Date.now() >= c.deadline + 5000) return null
+    const seeds = await ctx.db.query('attacks').withIndex('by_number').take(12)
+    const recent = await Promise.all(
+      (c.history ?? []).map(async (id) => {
+        const a = (await ctx.db.get('attacks', id))!
+        return { score: scoreOf(a), peak: a.proof.peak, motif: a.motif }
+      }),
+    )
+    return { waiting: false as const, c, seeds: seeds.map((a) => a.dangerVec), recent }
+  },
+})
+export const bind = internalMutation({
+  args: { owner: oid, slot: v.id('sandboxes'), generation: v.number() },
+  handler: async (ctx, { owner, slot, generation }) => {
+    const o = await ctx.db.get('owners', owner),
+      s = await ctx.db.get('sandboxes', slot)
+    if (
+      !o ||
+      o.done ||
+      o.lease ||
+      s?.state !== 'leased' ||
+      s.generation !== generation ||
+      s.job !== 'architect-' + owner
+    )
+      throw Error('Lease mismatch')
+    await ctx.db.patch('owners', owner, { ready: Date.now(), lease: slot, generation })
+  },
+})
+async function active(ctx: MutationCtx, commission: Id<'commissions'>) {
+  const c = await ctx.db.get('commissions', commission)
+  if (!c?.owner || c.finished || c.version !== 'QED1' || Date.now() >= c.deadline + 5000)
+    throw Error('Commission closed')
+  const o = await ctx.db.get('owners', c.owner)
+  const s = o?.lease && (await ctx.db.get('sandboxes', o.lease))
+  if (
+    !o ||
+    o.done ||
+    o.commission !== commission ||
+    s?.state !== 'leased' ||
+    o.generation !== s.generation
+  )
+    throw Error('Lost lease')
+  return c
+}
+export const begin = internalMutation({
+  args: { commission: cid },
+  handler: async (ctx, { commission }) => {
+    const c = await active(ctx, commission)
+    if (c.draftCount >= 3) throw Error('Attempt limit')
+    const ordinal = c.draftCount + 1,
+      streamId = await streams.createStream(ctx)
     const draft = await ctx.db.insert('drafts', {
       commission,
-      ordinal: 1,
+      ordinal,
       streamId,
       code: '',
       nextChunk: 0,
       status: 'writing',
     })
-    await ctx.db.patch('commissions', commission, { draftCount: 1, status: 'writing' })
-    return { attack: a._id, code: a.code, hash: a.proofHash, draft, streamId }
+    await ctx.db.patch('commissions', commission, {
+      draftCount: ordinal,
+      status: c.selected ? 'library' : 'writing',
+    })
+    return { draft, ordinal, streamId }
   },
 })
+const did = v.id('drafts')
 export const chunk = internalMutation({
   args: {
-    ...identity,
-    draft: v.id('drafts'),
+    commission: cid,
+    draft: did,
     streamId: v.string(),
     index: v.number(),
     text: v.string(),
     final: v.boolean(),
   },
-  handler: async (ctx, { commission, version, draft, streamId, index, text, final }) => {
-    const c = await ctx.db.get('commissions', commission),
+  handler: async (ctx, { commission, draft, streamId, index, text, final }) => {
+    const c = await active(ctx, commission),
       d = await ctx.db.get('drafts', draft)
     if (
-      c?.version !== version ||
-      c.status !== 'writing' ||
-      Date.now() >= c.deadline ||
       d?.commission !== commission ||
+      d.ordinal !== c.draftCount ||
       d.streamId !== streamId ||
       d.nextChunk !== index ||
       d.status !== 'writing'
     )
       throw Error('Stale stream')
     const code = d.code + text
-    if (new TextEncoder().encode(code).length > 8192) throw Error('Oversized score')
+    if (new TextEncoder().encode(code).length > 8192) throw Error('Oversized source')
     await ctx.runMutation(components.persistentTextStreaming.lib.addChunk, { streamId, text, final })
     await ctx.db.patch('drafts', draft, {
       code,
       nextChunk: index + 1,
       status: final ? 'proving' : 'writing',
     })
-    if (final) await ctx.db.patch('commissions', commission, { status: 'proving' })
+    if (final && !c.selected) await ctx.db.patch('commissions', commission, { status: 'proving' })
   },
 })
-export const bind = internalMutation({
-  args: { ...identity, slot: v.id('sandboxes'), generation: v.number() },
-  handler: async (ctx, { commission, slot, version, generation }) => {
-    const c = await ctx.db.get('commissions', commission),
-      s = await ctx.db.get('sandboxes', slot)
+export const reject = internalMutation({
+  args: {
+    commission: cid,
+    draft: did,
+    failure,
+    countBytes: v.optional(v.bytes()),
+    elapsedMs: v.optional(v.number()),
+  },
+  handler: async (ctx, { draft, commission, ...info }) => {
+    const c = await active(ctx, commission),
+      d = await ctx.db.get('drafts', draft)
     if (
-      c?.status !== 'proving' ||
-      c.version !== version ||
-      c.lease ||
-      s?.state !== 'leased' ||
-      s.generation !== generation ||
-      s.job !== 'library-' + commission ||
-      Date.now() >= c.deadline
+      d?.commission !== commission ||
+      d.ordinal !== c.draftCount ||
+      d.status !== 'proving' ||
+      (info.countBytes && info.countBytes.byteLength !== 2400)
     )
-      throw Error('Lease mismatch')
-    await ctx.db.patch('commissions', commission, { lease: slot })
+      throw Error('Draft mismatch')
+    const counts = info.countBytes ? await ctx.storage.store(new Blob([info.countBytes])) : undefined
+    await ctx.db.patch('drafts', draft, { ...info, counts, status: 'rejected' })
   },
 })
-async function finish(
-  ctx: MutationCtx,
-  c: Commission,
-  result?: { attack: Id<'attacks'>; hash: string },
-) {
-  if (c.selected || c.status === 'failed') return
-  const d = await ctx.db
-    .query('drafts')
-    .withIndex('by_commission', (q) => q.eq('commission', c._id))
-    .first()
-  const a = result ? await ctx.db.get('attacks', result.attack) : null
-  const expired = Date.now() >= c.deadline
-  const valid =
-    !expired &&
-    a &&
-    a.version === c.version &&
-    a.status !== 'retired' &&
-    a.proofHash === result?.hash &&
-    d?.status === 'proving' &&
-    a.code === JSON.stringify(JSON.parse(d.code))
-  if (d) {
-    if (d.status === 'writing')
-      await ctx.runMutation(components.persistentTextStreaming.lib.setStreamStatus, {
-        streamId: d.streamId,
-        status: expired ? 'timeout' : 'error',
+export const fallbackIfLate = internalAction({
+  args: { commission: cid },
+  handler: async (ctx, { commission }) => {
+    const c = await ctx.runQuery(internal.commission.pending, { commission })
+    if (!c) return
+    let ids: Id<'attacks'>[] = [],
+      searched = false
+    try {
+      const matches = await ctx.vectorSearch('attacks', 'by_danger', {
+        vector: matchVector(c.profile),
+        limit: 24,
+        filter: (q) => q.eq('status', 'legendary'),
       })
-    await ctx.db.patch(
-      'drafts',
-      d._id,
-      valid
-        ? { status: 'proven', proofHash: a.proofHash, counts: a.counts }
-        : {
-            status: 'error',
-            failure: { reason: expired ? 'timeout' : 'replay', detail: 'Library fallback' },
-          },
+      ids = matches.map((m) => m._id)
+      searched = true
+    } finally {
+      await ctx.runMutation(internal.commission.select, { commission, ids, searched })
+    }
+  },
+})
+export const pending = internalQuery({
+  args: { commission: cid },
+  handler: async (ctx, { commission }) => {
+    const c = await ctx.db.get('commissions', commission)
+    return c && !c.selected && !c.parents && c.version === 'QED1' ? c : null
+  },
+})
+export const select = internalMutation({
+  args: { commission: cid, ids: v.array(v.id('attacks')), searched: v.boolean() },
+  handler: async (ctx, { commission, ids, searched }) => {
+    const c = await ctx.db.get('commissions', commission)
+    if (!c || c.selected || c.version !== 'QED1' || c.parents || (!c.reason && Date.now() < c.deadline))
+      return
+    const p = (await ctx.db.get('players', c.player))!
+    const recent = new Set(
+      await Promise.all(p.recent.map(async (id) => (await ctx.db.get('attacks', id))?.motif)),
     )
-  }
-  await choose(ctx, c, valid ? a : await best(ctx, c, []))
+    const options: Attack[] = []
+    for (const id of ids.slice(0, 24)) {
+      const a = await ctx.db.get('attacks', id)
+      if (a?.version === c.version && a.status === 'legendary' && !recent.has(a.motif)) options.push(a)
+    }
+    if (!options.length)
+      options.push(
+        ...(await ctx.db.query('attacks').withIndex('by_number').take(12)).filter(
+          (a) =>
+            a.version === c.version &&
+            a.author === 'seed' &&
+            a.status !== 'retired' &&
+            !recent.has(a.motif),
+        ),
+      )
+    const profile = matchVector(c.profile)
+    const [a] = options.sort(
+      (a, b) => cosine(profile, b.matchVec) - cosine(profile, a.matchVec) || a.number - b.number,
+    )
+    const now = Date.now()
+    await ctx.db.patch('commissions', commission, {
+      selected: a?._id,
+      fallbackAt: now,
+      status: a ? 'library' : 'failed',
+      searched,
+      finished: c.owner ? c.finished : now,
+      reason: c.reason ?? 'deadline',
+    })
+    if (a && !c.late && (await latest(ctx, p._id))?._id === commission)
+      await ctx.db.patch('players', p._id, { next: a._id })
+  },
+})
+const metrics = {
+  lift: v.number(),
+  quadrantLift: v.number(),
+  quadrant: v.number(),
+  novelty: v.number(),
+  targeting: v.number(),
+  baseline: v.number(),
 }
+export const publish = internalMutation({
+  args: {
+    commission: cid,
+    draft: did,
+    hash: v.string(),
+    scoreJson: v.string(),
+    proof,
+    dangerVec: vector,
+    timeline: v.bytes(),
+    witness: v.bytes(),
+    river: v.bytes(),
+    countBytes: v.bytes(),
+    ...metrics,
+  },
+  handler: async (
+    ctx,
+    {
+      commission,
+      draft,
+      hash,
+      scoreJson,
+      proof,
+      dangerVec,
+      timeline,
+      witness,
+      river,
+      countBytes,
+      ...metrics
+    },
+  ) => {
+    const c = await active(ctx, commission),
+      d = await ctx.db.get('drafts', draft)
+    if (d?.commission !== commission || d.ordinal !== c.draftCount || d.status !== 'proving' || !d.code)
+      throw Error('Draft closed')
+    const p = (await ctx.db.get('players', c.player))!
+    const score: Score = JSON.parse(scoreJson)
+    if (
+      score.family !== c.family ||
+      !Number.isFinite(metrics.lift) ||
+      metrics.lift <= 1 ||
+      !Number.isFinite(metrics.novelty) ||
+      metrics.novelty < 0.2 ||
+      proof.frames !== 1200 ||
+      proof.idleHit > 360 ||
+      proof.marginPx <= 0 ||
+      proof.peak > 800 ||
+      river.byteLength > 150000 ||
+      proof.riverBytes !== river.byteLength ||
+      witness.byteLength !== 4800 ||
+      countBytes.byteLength !== 2400 ||
+      timeline.byteLength > 2000000
+    )
+      throw Error('Invalid proof')
+    checkVector(dangerVec)
+    const history = await Promise.all(
+      p.recent.map(async (id) => scoreOf((await ctx.db.get('attacks', id))!)),
+    )
+    if (
+      JSON.stringify(c.history) !== JSON.stringify(p.recent) ||
+      history.some((s) => motif(s) === motif(score))
+    )
+      return 'history changed'
+    if (
+      await ctx.db
+        .query('attacks')
+        .withIndex('by_hash', (q) => q.eq('proofHash', hash))
+        .unique()
+    )
+      return 'duplicate proof'
+    if (JSON.stringify(compile(score)) !== new TextDecoder().decode(timeline))
+      throw Error('Timeline mismatch')
+    const seq = (await ctx.db
+      .query('sequences')
+      .withIndex('by_key', (q) => q.eq('key', 'lemma'))
+      .unique())!
+    const number = seq.next
+    await ctx.db.patch('sequences', seq._id, { next: number + 1 })
+    const store = (b: ArrayBuffer) =>
+      ctx.storage.store(new Blob([b], { type: 'application/octet-stream' }))
+    const files = {
+      timeline: await store(timeline),
+      counts: await store(countBytes),
+      river: await store(river),
+      witness: await store(witness),
+    }
+    const title =
+      d.code.match(/^\s*\/\/\s*([A-Za-z][A-Za-z '-]{2,26})\s*$/m)?.[1]?.trim() ?? 'Variation ' + number
+    const attack = await ctx.db.insert('attacks', {
+      number,
+      title,
+      family: c.family,
+      motif: motif(score),
+      author: c.parents ? 'evolve' : 'architect',
+      owner: p._id,
+      parents: c.parents ?? [],
+      code: d.code,
+      scoreJson,
+      codeHash: await sha(d.code),
+      version: c.version,
+      proofHash: hash,
+      proof,
+      ...files,
+      dangerVec,
+      matchVec: matchVector(dangerVec),
+      lift: metrics.lift,
+      quadrant: metrics.quadrant,
+      quadrantLift: metrics.quadrantLift,
+      novelty: metrics.novelty,
+      status: c.parents ? 'review' : 'proven',
+    })
+    await ctx.db.patch('drafts', draft, {
+      ...metrics,
+      proofHash: hash,
+      countBytes,
+      counts: files.counts,
+      elapsedMs: proof.elapsedMs,
+      status: 'proven',
+    })
+    const finished = Date.now()
+    const late = !c.parents && (finished >= c.deadline || !!c.selected)
+    await ctx.db.patch(
+      'commissions',
+      commission,
+      late ? { finished, late: attack } : { finished, selected: attack, status: 'ready' },
+    )
+    if (!c.parents && (await latest(ctx, p._id))?._id === commission)
+      await ctx.db.patch('players', c.player, { next: attack })
+    return null
+  },
+})
+async function endDraft(ctx: MutationCtx, id: Id<'commissions'>, timeout: boolean) {
+  const [d] = await drafts(ctx, id)
+  if (!d || !['writing', 'proving'].includes(d.status)) return
+  if (d.status === 'writing')
+    await ctx.runMutation(components.persistentTextStreaming.lib.setStreamStatus, {
+      streamId: d.streamId,
+      status: timeout ? 'timeout' : 'error',
+    })
+  await ctx.db.patch('drafts', d._id, {
+    status: 'error',
+    failure: {
+      reason: timeout ? 'timeout' : 'budget',
+      detail: timeout ? 'Deadline' : 'Provider unavailable',
+    },
+  })
+}
+export const expire = internalMutation({
+  args: { commission: cid },
+  handler: async (ctx, { commission }) => {
+    const c = await ctx.db.get('commissions', commission)
+    if (!c || c.finished || Date.now() < c.deadline + 5000) return
+    await endDraft(ctx, commission, true)
+    await ctx.db.patch('commissions', commission, {
+      finished: Date.now(),
+      reason: c.reason ?? 'deadline',
+      status: c.selected ? 'library' : 'failed',
+    })
+    if (!c.selected && !c.parents)
+      await ctx.scheduler.runAfter(0, internal.commission.fallbackIfLate, { commission })
+  },
+})
 export const complete = internalMutation({
-  args: vOnCompleteArgs(v.object(identity)),
-  handler: async (ctx, { context: { commission, version }, result, workId }) => {
-    const c = await ctx.db.get('commissions', commission)
-    if (c?.version === version && c.workId === workId)
-      await finish(ctx, c, result.kind === 'success' ? result.returnValue : undefined)
+  args: vOnCompleteArgs(v.object({ owner: oid })),
+  handler: async (ctx, { context: { owner }, workId, result }) => {
+    const o = await ctx.db.get('owners', owner)
+    if (!o || o.done || o.workId !== workId) return
+    const c = o.commission && (await ctx.db.get('commissions', o.commission))
+    const b = await ledger(ctx, o.day)
+    const used = result.kind === 'success' ? result.returnValue?.tokens : o.reserved
+    const tokens = Number.isFinite(used) ? used : o.reserved
+    await ctx.db.patch('budget', b._id, {
+      tokensUsed: b.tokensUsed + tokens,
+      tokensReserved: b.tokensReserved - o.reserved,
+    })
+    await ctx.db.patch('owners', owner, { done: true })
+    if (!c) return
+    if (!c.finished) {
+      await endDraft(ctx, c._id, Date.now() >= c.deadline + 5000)
+      const reason = result.kind === 'success' ? result.returnValue?.reason : result.kind
+      await ctx.db.patch('commissions', c._id, {
+        tokens,
+        finished: Date.now(),
+        reason: c.reason ?? reason ?? 'no proof',
+        status: c.selected
+          ? 'library'
+          : reason === 'provider' && Date.now() < c.deadline
+            ? 'queued'
+            : 'failed',
+      })
+      if (!c.selected && !c.parents && reason !== 'provider')
+        await ctx.scheduler.runAfter(0, internal.commission.fallbackIfLate, { commission: c._id })
+    } else await ctx.db.patch('commissions', c._id, { tokens })
   },
 })
-export const fallbackIfLate = internalMutation({
-  args: identity,
-  handler: async (ctx, { commission, version }) => {
-    const c = await ctx.db.get('commissions', commission)
-    if (c?.version === version && Date.now() >= c.deadline) await finish(ctx, c)
-  },
-})
+export function readable(a: Attack) {
+  return {
+    number: a.number,
+    title: a.title,
+    score: scoreOf(a),
+    source: a.code,
+    version: a.version,
+    hash: a.proofHash,
+    novelty: a.novelty,
+    lift: a.lift,
+    quadrant: a.quadrant,
+    quadrantLift: a.quadrantLift,
+    author: a.author,
+    narrowestFrame: a.proof.narrowestFrame,
+    elapsedMs: a.proof.elapsedMs,
+  }
+}
 export const view = query({
   args: { token: v.string() },
   handler: async (ctx, { token }) => {
-    const { player } = await session(ctx, token)
-    if (!player) return null
-    const c = await ctx.db
-      .query('commissions')
-      .withIndex('by_player', (q) => q.eq('player', player._id))
-      .order('desc')
-      .first()
+    const { player: p } = await session(ctx, token)
+    if (!p) return null
+    const c = await latest(ctx, p._id)
     if (!c) return null
-    const d = await ctx.db
-      .query('drafts')
-      .withIndex('by_commission', (q) => q.eq('commission', c._id))
-      .first()
+    const [d, prev] = await drafts(ctx, c._id)
     const body = d ? await streams.getStreamBody(ctx, d.streamId as StreamId) : null
+    const attack = c.selected ? await ctx.db.get('attacks', c.selected) : null
+    const late = c.late ? await ctx.db.get('attacks', c.late) : null
     return {
+      id: c._id,
       status: c.status,
+      reason: c.reason,
+      family: c.family,
       source: body?.text ?? '',
       stream: body?.status,
       draft: d?.status,
-      selected: c.selected ? (await ctx.db.get('attacks', c.selected))?.number : undefined,
+      ordinal: d?.ordinal,
+      previous: prev?.code || undefined,
+      interrupted: (d?.failure ? d : prev)?.status === 'error',
+      failure: d?.failure ?? prev?.failure,
+      counts: d?.countBytes ?? prev?.countBytes,
+      elapsedMs: d?.elapsedMs ?? prev?.elapsedMs,
+      selected: attack?.number,
+      attack: attack && readable(attack),
+      late: late && readable(late),
     }
+  },
+})
+
+export const interrupted = internalMutation({
+  args: { commission: cid, draft: did },
+  handler: async (ctx, { commission, draft }) => {
+    const c = await active(ctx, commission)
+    const d = await ctx.db.get('drafts', draft)
+    if (d?.commission === commission && d.ordinal === c.draftCount && d.status === 'writing')
+      await endDraft(ctx, commission, true)
   },
 })

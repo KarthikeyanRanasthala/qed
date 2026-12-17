@@ -7,6 +7,12 @@ minimumReleaseAgeExclude:
   - '@daytona/toolbox-api-client@0.242.0'
   - '@daytonaio/sdk@0.242.0'
   - convex@1.52.0
+  - '@ai-sdk/anthropic@4.0.124'
+  - '@ai-sdk/openai@4.0.139'
+  - '@ai-sdk/provider-utils@5.0.95'
+  - '@ai-sdk/provider@4.0.43'
+  - '@mastra/core@1.90.0'
+  - '@mastra/schema-compat@1.4.4'
 allowBuilds:
   esbuild: true
   protobufjs: false

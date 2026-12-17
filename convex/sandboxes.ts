@@ -50,6 +50,7 @@ export const status = internalQuery({
       .withIndex('by_day', (q) => q.eq('day', day))
       .unique(),
     owner: !!env.QED_OWNER,
+    tokenCap: Number(env.QED_TOKEN_CAP) || 0,
     cap: Number(env.QED_CPU_CAP) || 0,
   }),
 })
@@ -67,6 +68,8 @@ export const reserve = internalMutation({
       day = dayOf(now)
     if (!env.QED_OWNER || !env.DAYTONA_API_KEY) throw Error('Referee disabled')
     const rows = await ctx.db.query('sandboxes').take(6)
+    if (slot === 'evolve0' && rows.some((s) => s.state !== 'free'))
+      throw Error('Interactive work has priority')
     const { row, peak } = admit(rows, inventory, slot, job, seen, now)
     const budget = await ledger(ctx, day)
     const reserved = row.cpu * 300

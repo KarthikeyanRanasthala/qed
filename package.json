@@ -1,7 +1,7 @@
 {
   "name": "qed",
   "private": true,
-  "description": "Q.E.D. — bullet hell with a replayable proof of survival",
+  "description": "Q.E.D. \u2014 bullet hell with a replayable proof of survival",
   "type": "module",
   "packageManager": "pnpm@12.26.0",
   "engines": {
@@ -9,13 +9,15 @@
   },
   "scripts": {
     "build": "pnpm runner && tsc -p convex && pnpm --filter @qed/web run build",
-    "test": "pnpm -r run test && node --test scripts/*.test.mjs",
-    "format:check": "prettier --check 'packages/**/*.{ts,mjs}' 'apps/web/{scripts,src}/**/*.{ts,tsx,mjs,css}' 'convex/*.ts' 'sandbox/*.mjs' 'scripts/*.mjs' --ignore-path .gitignore",
+    "test": "pnpm runner && pnpm -r run test && node --test scripts/*.test.mjs",
+    "format:check": "prettier --check 'packages/**/*.{ts,mjs}' 'apps/web/{scripts,src}/**/*.{ts,tsx,mjs,css}' 'convex/*.ts' 'convex/mastra/**/*.ts' 'sandbox/*.mjs' 'scripts/*.mjs' --ignore-path .gitignore",
     "prove": "pnpm --filter @qed/engine run prove",
     "dev": "pnpm --filter @qed/engine run build && pnpm --filter @qed/web run dev",
     "verify": "pnpm run build && pnpm --filter @qed/web run verify",
     "runner": "pnpm --filter @qed/engine run build && node scripts/build-runner.mjs",
-    "verify:m3": "pnpm build && node scripts/verify-m3.mjs && pnpm --filter @qed/web run verify:live && node scripts/check-inventory.mjs"
+    "verify:m3": "pnpm build && node scripts/verify-m3.mjs && pnpm --filter @qed/web run verify:live && node scripts/check-inventory.mjs",
+    "verify:m4": "pnpm build && node scripts/gate-m4.mjs",
+    "release:cloud": "node scripts/deploy-cloud.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
@@ -29,13 +31,18 @@
     "semi": false
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "4.0.124",
+    "@ai-sdk/openai": "4.0.139",
     "@convex-dev/aggregate": "0.4.1",
     "@convex-dev/persistent-text-streaming": "0.3.5",
     "@convex-dev/rate-limiter": "0.5.0",
     "@convex-dev/workpool": "0.5.1",
     "@daytonaio/sdk": "0.242.0",
+    "@mastra/core": "1.90.0",
     "@qed/engine": "workspace:*",
+    "acorn": "8.19.2",
     "convex": "1.52.0",
-    "dotenv": "17.4.2"
+    "dotenv": "17.4.2",
+    "zod": "4.6.7"
   }
 }

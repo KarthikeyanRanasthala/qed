@@ -4,9 +4,8 @@ import { gunzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import { v } from 'convex/values'
-import { matchVector, lemmas, compile, solve, proofHash, encodeRiver, replay } from '@qed/engine'
+import { lemmas, compile, solve, proofHash, encodeRiver, replay } from '@qed/engine'
 import { internalAction, env, type ActionCtx } from './_generated/server'
-import type { Id } from './_generated/dataModel'
 import { internal } from './_generated/api'
 import type { Lease } from './sandboxes'
 import type { sizes } from './capacity'
@@ -87,6 +86,8 @@ async function destroy(ctx: ActionCtx, daytona: Daytona, lease: Lease, box?: San
 }
 const boot = 'cd /tmp && /usr/local/bin/node --version && sha256sum runner.mjs'
 const commands = {
+  compose:
+    'cd /tmp && ulimit -t 2 && exec /usr/bin/timeout 6 /usr/local/bin/node --max-old-space-size=32 runner.mjs compose',
   prove:
     'cd /tmp && ulimit -t 2 && exec /usr/bin/timeout 6 /usr/local/bin/node --max-old-space-size=32 runner.mjs prove',
   verifyRun:
@@ -94,7 +95,7 @@ const commands = {
 }
 async function exec(box: Sandbox, cmd: string) {
   const response = await box.process.executeCommand(cmd, undefined, undefined, 10)
-  if (response.exitCode !== 0 || response.result.length > 8192) throw Error('Runner execution failed')
+  if (response.exitCode !== 0 || response.result.length > 16384) throw Error('Runner execution failed')
   return response.result.trim()
 }
 async function upload(box: Sandbox, files: Record<string, Buffer>) {
@@ -103,7 +104,7 @@ async function upload(box: Sandbox, files: Record<string, Buffer>) {
     30,
   )
 }
-async function withBox<T>(
+export async function withBox<T>(
   ctx: ActionCtx,
   slot: keyof typeof sizes | 'prove',
   job: string,
@@ -314,53 +315,12 @@ export const verify = internalAction({
   },
 })
 
-export const recertify = internalAction({
-  args: { commission: v.id('commissions'), version: v.string(), profile: v.array(v.number()) },
-  handler: async (
-    ctx,
-    { profile, ...identity },
-  ): Promise<{ attack: Id<'attacks'>; hash: string } | null> => {
-    const candidates = await ctx.vectorSearch('attacks', 'by_danger', {
-      vector: matchVector(profile),
-      limit: 24,
-      filter: (q) => q.eq('status', 'legendary'),
-    })
-    const draft = await ctx.runMutation(internal.commission.prepare, {
-      ...identity,
-      ids: candidates.map((a) => a._id),
-    })
-    if (!draft) return null
-    const { code, streamId, attack, hash } = draft
-    const parts = JSON.stringify(JSON.parse(code), null, 2).match(/[^\n]*\n|[^\n]+$/g)!
-    let index = 0,
-      text = ''
-    for (const [i, line] of parts.entries()) {
-      text += line
-      const final = i === parts.length - 1
-      if (text.length >= 512 || final) {
-        await ctx.runMutation(internal.commission.chunk, {
-          ...identity,
-          draft: draft.draft,
-          streamId,
-          index: index++,
-          text,
-          final,
-        })
-        text = ''
-      }
-    }
-    await withBox(ctx, 'prove', 'library-' + identity.commission, async (box, lease) => {
-      await ctx.runMutation(internal.commission.bind, {
-        ...identity,
-        slot: lease.id,
-        generation: lease.generation,
-      })
-      await upload(box, {
-        'scores.json': Buffer.from(JSON.stringify({ index: 0, scores: [JSON.parse(code)] })),
-      })
-      const r = JSON.parse(await exec(box, commands.prove))
-      if (!r.ok || r.value.proofHash !== hash) throw Error('Parity')
-    })
-    return { attack, hash }
-  },
-})
+export async function executeDraft(
+  box: Sandbox,
+  input: { family: string; source: string; ordinal: number; history: string[] },
+) {
+  await upload(box, { 'draft.json': Buffer.from(JSON.stringify(input)) })
+  const reply = JSON.parse(await exec(box, commands.compose))
+  if (!reply.ok) throw Error('Malformed response')
+  return reply.value
+}

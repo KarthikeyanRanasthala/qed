@@ -8,6 +8,12 @@ const app = defineApp({
   env: {
     DAYTONA_API_KEY: v.optional(v.string()),
     QED_OWNER: v.optional(v.string()),
+    LLM_BASE_URL: v.optional(v.string()),
+    ARCHITECT_MODEL: v.optional(v.string()),
+    LLM_API_KEY: v.optional(v.string()),
+    QED_TOKEN_CAP: v.optional(v.string()),
+    QED_EVOLVE: v.optional(v.string()),
+    QED_DRILLS: v.optional(v.string()),
     QED_CPU_CAP: v.optional(v.string()),
   },
 })

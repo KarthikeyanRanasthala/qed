@@ -29,7 +29,7 @@ export const proof = v.object({
   riverBytes: n,
   elapsedMs: n,
 })
-const failure = v.object({
+export const failure = v.object({
   reason: v.union(
     v.literal('no-path'),
     v.literal('idle'),
@@ -61,6 +61,9 @@ export default defineSchema({
     samples: n,
     deaths: n,
     recent: v.array(attack),
+    bag: opt(v.array(family)),
+    assigned: opt(v.array(family)),
+    owner: opt(v.id('owners')),
     current: opt(attack),
     next: opt(attack),
   }).index('by_session', ['sessionHash']),
@@ -73,6 +76,11 @@ export default defineSchema({
     owner: opt(player),
     parents: v.array(attack),
     code: s,
+    scoreJson: opt(s),
+    lift: opt(n),
+    quadrant: opt(n),
+    quadrantLift: opt(n),
+    novelty: opt(n),
     codeHash: s,
     version: s,
     proofHash: s,
@@ -80,7 +88,12 @@ export default defineSchema({
     ...files,
     dangerVec: vector,
     matchVec: vector,
-    status: v.union(v.literal('proven'), v.literal('legendary'), v.literal('retired')),
+    status: v.union(
+      v.literal('proven'),
+      v.literal('legendary'),
+      v.literal('retired'),
+      v.literal('review'),
+    ),
   })
     .index('by_number', ['number'])
     .index('by_hash', ['proofHash'])
@@ -118,7 +131,28 @@ export default defineSchema({
     .index('by_share', ['shareId'])
     .index('by_player_share', ['player', 'shareId']),
   firstClears: defineTable({ attack, player, run, at: n }).index('by_attack', ['attack']),
+  owners: defineTable({
+    player,
+    day: s,
+    workId: opt(s),
+    commission: opt(v.id('commissions')),
+    reserved: n,
+    expires: n,
+    ready: opt(n),
+    done: opt(b),
+    lease: opt(v.id('sandboxes')),
+    generation: opt(n),
+  }).index('by_player', ['player']),
   commissions: defineTable({
+    owner: opt(v.id('owners')),
+    finished: opt(n),
+    fallbackAt: opt(n),
+    reason: opt(s),
+    tokens: opt(n),
+    test: opt(s),
+    parents: opt(v.array(attack)),
+    history: opt(v.array(attack)),
+    searched: opt(b),
     player,
     nonce: s,
     family,
@@ -157,6 +191,10 @@ export default defineSchema({
     ),
     failure: opt(failure),
     counts: opt(file),
+    countBytes: opt(v.bytes()),
+    elapsedMs: opt(n),
+    quadrant: opt(n),
+    quadrantLift: opt(n),
     targeting: opt(n),
     baseline: opt(n),
     lift: opt(n),
