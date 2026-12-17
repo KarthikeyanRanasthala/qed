@@ -29,6 +29,42 @@ Open the Vite URL in a WebGL2 browser. Select a lemma from the paper. The openin
 | River | Toggle the cyan approximation of the viable region. Red means the prover can no longer certify a continuation. |
 | Viable cells graph | Inspect any tick. Back returns to the saved run. On the split replay, only the witness moves. |
 
+## Live referee
+
+Local play always starts from the bundled score. The optional referee adds a shared record for everyone on the same Convex backend. In development, Vite reads the anonymous deployment’s public `CONVEX_URL`. Set `VITE_CONVEX_URL` explicitly to build a connected release. Without it, a release build is self-contained. A host serving connected builds must route `/r/*` to the app entry point.
+
+After installing dependencies, build the fixed runner and keep this terminal open.
+
+~~~sh
+mise exec -- pnpm runner
+CONVEX_AGENT_MODE=anonymous mise exec -- npx convex dev --typecheck enable
+~~~
+
+In another terminal, seed the twelve proofs and initialize the five empty slots. Run the credential helper only for an account assigned to this deployment. It reads `DAYTONA_API_KEY` from the parent directory’s `.env`, writes it to the loopback backend over stdin and preserves the existing quota owner. The key stays outside the game, input logs and sandbox.
+
+~~~sh
+CONVEX_AGENT_MODE=anonymous mise exec -- pnpm exec convex run seed:install
+mise exec -- pnpm exec node scripts/local-env.mjs
+mise exec -- pnpm verify:m3
+mise exec -- pnpm dev
+~~~
+
+**The verification command uses real US Daytona resources.** Run it with Chrome installed, an empty sandbox inventory, and a disposable local database. It checks a fresh First Clear twice, so it needs two unengraved seeds in addition to Lemmas 01 and 11. Keep 11 unengraved for the invalid-log tests. It writes actual run records. It never clears prior results. Rebuild with `pnpm runner` after changing the engine or runner.
+
+The internal calibration measures remote execution on a ready, network-blocked machine. It includes process startup, solving, exact witness replay, compression, artifact writes and the command round trip. Machine provisioning, runner upload, file download and independent host checks are separate. The [preflight](artifacts/m3_preflight.json) took 54 vCPU-seconds for a twelve-proof calibration. Using [Daytona’s published rates](https://www.daytona.io/pricing), that two-core, 2 GiB lease corresponds to about $0.001 for CPU and memory. This estimate uses the full lease duration, including deletion. Actual charges depend on provider metering.
+
+The local harness sets `QED_CPU_CAP` to 3,600 vCPU-seconds per UTC day if unconfigured after calibration. Each reservation holds five minutes of its slot’s CPU budget until deletion is confirmed. Outside calibration, an absent or exhausted budget prevents provisioning. Use one quota owner per account and disable local access before enabling another deployment. No machines stay warm between jobs. The [capacity tests](scripts/capacity.test.mjs) cover all five slots and refusal of a tenth core.
+
+### What gets verified
+
+A browser keeps a random 256-bit capability locally. Convex stores its hash. Completed runs submit a bounded binary input log tied to a nonce, engine version and proof. The referee reconstructs every position, checks the first hit or the full clear and recomputes the fingerprint. A verified run demonstrates legal inputs. It makes no claim about who entered them. Only verified results update the world feed, occupancy, rankings and First Clear plaque.
+
+After every second verified death, a rate-limited job selects a library candidate, streams the existing score and rechecks it. The 20-second deadline can fall back to a known seed. Suggestions never replace a game in progress. No model generates scores in this milestone.
+
+**Share replay** publishes a link to a verified run. A viewer sees the recorded path alongside the witness. The left side stops at a hit while the witness continues. Use **Revoke link** on the result or under **Shared replays** in the original browser. Revocation prevents future retrieval and closes connected viewers. It cannot recall a copy someone already saved.
+
+The [referee report](artifacts/m3_verify.json), [inventory](artifacts/m3_inventory.json) and [browser checks](artifacts/m3_web.json) cover three proof batches, rejected logs, simultaneous clears, duplicate callback delivery, weighted profiles, the streamed selection, forced cleanup, disconnected startup, reconnection and shared playback. Browser propagation times include sandbox creation and destruction. They measure the whole path from pending submission to the record appearing on both clients.
+
 ## Test and verify
 
 ~~~sh
