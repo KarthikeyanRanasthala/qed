@@ -19,11 +19,11 @@ export function admit(
     rows.some(
       (r) =>
         r.cpu !== sizes[r.slot] ||
-        r.state === 'quarantined' ||
-        (r.state !== 'free' && (!r.name || !r.expires || r.expires <= now)),
+        (r.state !== 'free' &&
+          (!r.name || !Number.isFinite(r.expires) || (r.state !== 'quarantined' && r.expires! <= now))),
     )
   )
-    throw Error('Invalid or quarantined pool')
+    throw Error('Invalid pool')
   const row = rows.find((r) =>
     slot === 'prove' ? r.slot.startsWith('prove') && r.state === 'free' : r.slot === slot,
   )

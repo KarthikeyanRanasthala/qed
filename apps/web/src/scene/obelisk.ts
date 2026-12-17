@@ -169,7 +169,7 @@ export class Obelisk {
         0,
       )
     })
-    const key = lines.join('|') + active
+    const key = Number(writing) + ':' + lines.join('|') + active
     if (this.last === key) return
     this.last = key
     const ctx = this.atlas.getContext('2d')!
@@ -187,11 +187,19 @@ export class Obelisk {
     ctx.textAlign = 'center'
     ctx.font = 'bold 94px serif'
     ctx.fillText('∃', 108, 152)
-    ctx.font = 'bold 22px monospace'
-    lines.slice(0, 5).forEach((s, i) => {
-      ctx.globalAlpha = active & (1 << i) ? 1 : 0.36
-      ctx.fillText(s.slice(-12), 108, 239 + i * 14)
-    })
+    // One inscription below the diamond, taken from the latest streamed field
+    // or the currently firing part. The complete source lives on the paper.
+    const last = writing
+      ? lines
+          .join(' ')
+          .match(/[a-zA-Z]+:\s*-?\d+(?:\.\d+)?|[a-zA-Z]+\(/g)
+          ?.at(-1)
+      : (lines.find((_, i) => active & (1 << i)) ?? lines[0])
+    if (last) {
+      ctx.globalAlpha = writing ? 0.76 : active ? 1 : 0.36
+      ctx.font = 'bold 36px monospace'
+      ctx.fillText(last.slice(0, 10), 108, 273, 190)
+    }
     this.glyphs.needsUpdate = true
   }
   dispose() {

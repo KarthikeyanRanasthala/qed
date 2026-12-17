@@ -1,5 +1,6 @@
 'use node'
 import { Agent } from '@mastra/core/agent'
+import { noopLogger } from '@mastra/core/logger'
 import { v } from 'convex/values'
 import type { Sandbox } from '@daytonaio/sdk'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -7,7 +8,7 @@ import { env, internalAction, type ActionCtx } from '../_generated/server'
 import { internal } from '../_generated/api'
 import { withBox } from '../daytona'
 import { brief, instructions } from './brief'
-import { provider, route } from './provider'
+import { provider, providerDiagnostic, route } from './provider'
 import { adjudicate, proveTool, type Job, type Result } from './tools/prove'
 import { writer } from './stream'
 
@@ -41,6 +42,8 @@ async function compose(ctx: ActionCtx, box: Sandbox, job: Job): Promise<Outcome>
     model,
     tools: { prove: proveTool((source) => submit(source)) },
   })
+  // The default Mastra logger also prints the raw provider response on stream failure.
+  agent.__setLogger(noopLogger)
   for (let attempt = 1; attempt <= 3; attempt++) {
     const remaining = c.deadline + 5000 - Date.now()
     if (remaining < 500) return { tokens, reason: 'timeout' }
@@ -70,30 +73,45 @@ async function compose(ctx: ActionCtx, box: Sandbox, job: Job): Promise<Outcome>
       ? '\nEvolve the following parent silhouettes, changing their multiset: ' +
         JSON.stringify(job.recent.map((r) => r.score)).slice(0, 1400)
       : ''
+    let reported = false
+    const report = (error: unknown) => {
+      if (reported) return
+      reported = true
+      console.warn('Architect provider error', {
+        adapter: config.native ? 'anthropic' : 'openai-compatible',
+        attempt,
+        ...providerDiagnostic(error),
+      })
+    }
     try {
       const output = await agent.stream(message + parents + feedback + drill, {
+        onError: ({ error }) => report(error),
         toolChoice: 'auto',
         maxSteps: 1,
-        modelSettings: { maxOutputTokens: 750, maxRetries: 0 },
+        modelSettings: { maxOutputTokens: 1500, maxRetries: 0 },
         abortSignal: AbortSignal.timeout(Math.min(8500, remaining)),
         ...(config.native
           ? { providerOptions: { anthropic: { effort: 'low', thinking: { type: 'adaptive' } } } }
           : {}),
       })
       for await (const part of output.fullStream) {
+        if (part.type === 'error') report(part.payload.error)
         if (part.type === 'tool-call-delta') {
           id ||= part.payload.toolCallId
           if (id === part.payload.toolCallId) channel.delta(part.payload.argsTextDelta)
         }
       }
       const usage = await output.usage
-      tokens += usage.totalTokens ?? 0
-    } catch {
-      /* An in-flight verifier must settle before its owner can delete the sandbox. */
+      tokens += usage.totalTokens || 5000
+      if (!pending && !reported)
+        console.warn('Architect missing proof call', { attempt, code: 'no_tool_call' })
+    } catch (error) {
+      report(error)
+      tokens += 5000
+      // Await any in-flight verifier below before its owner can delete the sandbox.
     }
     if (!pending) {
       channel.stop()
-      tokens += 4000
       if (attempt === 3 || c.test === 'outage' || Date.now() + 1500 >= c.deadline + 5000)
         return { tokens, reason: 'provider' }
       await ctx.runMutation(internal.commission.interrupted, { commission, draft })

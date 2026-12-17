@@ -3,7 +3,6 @@ import { Live, connected } from './live'
 import { Fragment, memo, useState, useRef, useEffect } from 'react'
 import { CELL, FRAMES, families, type Part } from '@qed/engine'
 import type { Game, View } from './game'
-import type { CommissionViewState } from './source'
 
 const fmt = (n: number) => n.toLocaleString('en-US')
 export const two = (n: number) => String(n).padStart(2, '0')
@@ -101,8 +100,11 @@ const CountPath = memo(function CountPath({ counts }: { counts: Uint16Array }) {
     </svg>
   )
 })
-function Strip({ game, v, commission }: { game: Game; v: View; commission?: CommissionViewState }) {
+function Strip({ game, v, serverMs }: Controls & { serverMs?: number }) {
+  const commission = v.commission
   const counts = commission ? commission.counts : v.proof?.counts,
+    elapsed = commission ? commission.elapsedMs : (serverMs ?? v.attack.elapsedMs),
+    seed = !commission && v.index < game.source.catalog.length,
     t = commission?.failedAt ?? v.tick
   return (
     <div className="strip">
@@ -145,9 +147,9 @@ function Strip({ game, v, commission }: { game: Game; v: View; commission?: Comm
           {commission.interrupted ? 'Interrupted' : 'Rejected'} · {commission.rejection}
         </p>
       )}
-      {(commission?.elapsedMs ?? (!commission && v.attack.elapsedMs)) && (
+      {elapsed !== undefined && (
         <small className="computed">
-          Computed in {Math.round(commission?.elapsedMs ?? v.attack.elapsedMs!)} ms · replayed
+          {seed ? 'Seed' : 'Daytona'} proof · {Math.round(elapsed)} ms · replayed
         </small>
       )}
     </div>
@@ -248,6 +250,12 @@ export function Paper({ game, v }: Controls) {
   const { attack, index, commission } = v,
     proof = commission ? undefined : v.proof,
     list = game.source.catalog
+  const details = (profile?: number[], verified?: boolean, serverMs?: number) => (
+    <>
+      <Strip game={game} v={v} serverMs={serverMs} />
+      <Footprint profile={profile} verified={verified} attack={commission ? undefined : attack} />
+    </>
+  )
   function change(i: number) {
     game.select(
       index >= list.length && i >= list.length
@@ -384,7 +392,7 @@ export function Paper({ game, v }: Controls) {
               {proof ? (
                 <Fragment key={attack.hash}>
                   <div className="stamp">∎ Q.E.D.</div>
-                  <small>Proved in {proof.ms.toFixed(1)} ms</small>
+                  <small>Re-proved locally · {proof.ms.toFixed(1)} ms</small>
                 </Fragment>
               ) : v.warning ? (
                 'Unverified'
@@ -405,15 +413,12 @@ export function Paper({ game, v }: Controls) {
         </div>
         <Listing attack={attack} active={v.active} commission={v.commission} />
       </section>
-      <Strip game={game} v={v} commission={v.commission} />
       {connected ? (
         <Live game={game} v={v}>
-          {(profile, verified) => (
-            <Footprint profile={profile} verified={verified} attack={commission ? undefined : attack} />
-          )}
+          {details}
         </Live>
       ) : (
-        <Footprint profile={v.profile} />
+        details(v.profile)
       )}
       <footer className="row">
         <small>QED1 · {attack.hash.slice(0, 10)}</small>

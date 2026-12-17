@@ -299,7 +299,8 @@ export const verify = internalAction({
       ctx.storage.get(job.timeline),
       ctx.storage.get(job.inputs),
     ])
-    if (!timeline || !log || timeline.size > 2000000 || log.size > 16384) return null
+    if (!timeline || !log) throw Error('Replay storage unavailable')
+    if (timeline.size > 2000000 || log.size > 16384) return null
     const files = {
       timeline: Buffer.from(await timeline.arrayBuffer()),
       log: Buffer.from(await log.arrayBuffer()),

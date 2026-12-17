@@ -43,7 +43,9 @@ function session() {
 }
 const link = location.pathname.match(/^\/r\/([a-f0-9]{32})\/?$/)?.[1]
 type Claim = { nonce: string; number: number; error?: boolean }
-type LiveProps = Controls & { children: (profile?: number[], verified?: boolean) => ReactNode }
+type LiveProps = Controls & {
+  children: (profile?: number[], verified?: boolean, serverMs?: number) => ReactNode
+}
 export class Live extends Component<LiveProps, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
@@ -69,6 +71,7 @@ function RecordSheet({ game, v, children }: LiveProps) {
   const { isWebSocketConnected: online } = useConvexConnectionState()
   const open = useMutation(api.players.open)
   const submit = useMutation(api.runs.submit)
+  const retry = useMutation(api.runs.retry)
   const share = useMutation(api.runs.share)
   const me = useQuery(api.players.me, { token })
   const paper = useQuery(api.lemma.paper, { number: v.index + 1 })
@@ -207,7 +210,11 @@ function RecordSheet({ game, v, children }: LiveProps) {
   }
   return (
     <>
-      {children(me?.samples ? me.fingerprint : v.profile, !!me?.samples)}
+      {children(
+        me?.samples ? me.fingerprint : v.profile,
+        !!me?.samples,
+        live ? paper.proof.elapsedMs : undefined,
+      )}
       <section
         className="register"
         aria-label="World record"
@@ -242,10 +249,24 @@ function RecordSheet({ game, v, children }: LiveProps) {
                   ? '✓ Verified'
                   : result?.verified === 'failed'
                     ? 'Replay unverified'
-                    : online
-                      ? 'Verifying replay in Daytona…'
-                      : 'Queued until reconnect'}
+                    : result?.canRetry
+                      ? 'Verification delayed'
+                      : online
+                        ? 'Verifying replay in Daytona…'
+                        : 'Queued until reconnect'}
             </span>
+            {result?.canRetry && (
+              <button
+                onClick={() => {
+                  setError('')
+                  void retry({ token, nonce: claim.nonce }).catch(() =>
+                    setError('Retry unavailable. Try again shortly.'),
+                  )
+                }}
+              >
+                Retry verification
+              </button>
+            )}
             {verified && result.shareId && (
               <a href={'/r/' + result.shareId} target="_blank" rel="noopener noreferrer">
                 Open replay ↗

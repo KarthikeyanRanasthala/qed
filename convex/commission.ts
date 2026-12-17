@@ -39,13 +39,29 @@ const drafts = (ctx: QueryCtx, commission: Id<'commissions'>) =>
     .withIndex('by_commission', (q) => q.eq('commission', commission))
     .order('desc')
     .take(3)
-export async function reserve(ctx: MutationCtx, p: Player, warm: boolean) {
+export async function reserve(ctx: MutationCtx, p: Player, warm: boolean, interactive = true) {
   const now = Date.now(),
     day = dayOf(now),
     budget = await ledger(ctx, day)
-  const existing = p.owner ? await ctx.db.get('owners', p.owner) : null
-  if (existing && !existing.done && !existing.commission && existing.expires > now + 1000)
-    return existing._id
+  // This indexed range read and owner assignment share the request transaction.
+  // A waiting sandbox has no player data. The first interactive request can
+  // claim the existing worker and token reservation, even for another player.
+  const idle = await ctx.db
+    .query('owners')
+    .withIndex('by_idle', (q) => q.eq('commission', undefined).eq('done', undefined).gt('expires', now))
+    .first()
+  if (idle) {
+    if (warm) return idle.player === p._id ? idle._id : null
+    if (interactive && idle.day === day) {
+      if (idle.player !== p._id) {
+        const prior = await ctx.db.get('players', idle.player)
+        if (prior?.owner === idle._id) await ctx.db.patch('players', prior._id, { owner: undefined })
+        await ctx.db.patch('owners', idle._id, { player: p._id })
+        await ctx.db.patch('players', p._id, { owner: idle._id })
+      }
+      return idle._id
+    }
+  }
   if (
     budget.commissions >= 150 ||
     !(Number(env.QED_TOKEN_CAP) >= budget.tokensReserved + budget.tokensUsed + reservation) ||
@@ -64,7 +80,7 @@ export async function reserve(ctx: MutationCtx, p: Player, warm: boolean) {
     player: p._id,
     day,
     reserved: reservation,
-    expires: now + (warm ? 45000 : 25000),
+    expires: now + 25000,
   })
   await ctx.db.patch('budget', budget._id, { tokensReserved: budget.tokensReserved + reservation })
   await ctx.db.patch('players', p._id, { owner })
@@ -116,7 +132,7 @@ export async function request(
     budget.commissions < 150 &&
     (await limits.limit(ctx, 'commission', { key: p._id })).ok &&
     (await limits.limit(ctx, 'global')).ok
-  const owner = allowed ? await reserve(ctx, p, false) : null
+  const owner = allowed ? await reserve(ctx, p, false, !parents) : null
   const deadline = now + 20000
   const commission = await ctx.db.insert('commissions', {
     player: p._id,
@@ -411,11 +427,8 @@ export const publish = internalMutation({
     const history = await Promise.all(
       p.recent.map(async (id) => scoreOf((await ctx.db.get('attacks', id))!)),
     )
-    if (
-      JSON.stringify(c.history) !== JSON.stringify(p.recent) ||
-      history.some((s) => motif(s) === motif(score))
-    )
-      return 'history changed'
+    // A run can settle during generation. Only an actual motif collision invalidates this draft.
+    if (history.some((s) => motif(s) === motif(score))) return 'repeated motif'
     if (
       await ctx.db
         .query('attacks')

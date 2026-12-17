@@ -38,3 +38,18 @@ test('admission fails closed on stale, leaked, duplicate, ambiguous or unaccount
   rows[0] = rows[1]
   assert.throws(() => attempt())
 })
+
+test('a quarantined slot stays charged even when missing, while other slots remain available', () => {
+  const rows = pool()
+  Object.assign(rows[0], { state: 'quarantined', expires: 1, name: 'lost', job: 'old' })
+  for (const inventory of [[], [{ name: 'lost', owned: true, cpu: 2 }]]) {
+    assert.throws(() => admit(rows, inventory, 'prove0', 'next', 1, 2), /busy/)
+    assert.equal(admit(rows, inventory, 'prove', 'next', 1, 2).row.slot, 'prove1')
+    assert.equal(admit(rows, inventory, 'verify0', 'next', 1, 2).peak, 3)
+    assert.equal(admit(rows, [...inventory, { ...outside, cpu: 6 }], 'verify0', 'next', 1, 2).peak, 9)
+    assert.throws(
+      () => admit(rows, [...inventory, { ...outside, cpu: 7 }], 'verify0', 'next', 1, 2),
+      /Insufficient CPU/,
+    )
+  }
+})

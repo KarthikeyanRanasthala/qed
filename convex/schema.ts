@@ -118,6 +118,7 @@ export default defineSchema({
     survivedFrames: opt(n),
     cleared: opt(b),
     verifiedAt: opt(n),
+    retries: opt(n),
     failure: opt(s),
     shareId: opt(s),
     sharedLog: opt(v.bytes()),
@@ -142,7 +143,9 @@ export default defineSchema({
     done: opt(b),
     lease: opt(v.id('sandboxes')),
     generation: opt(n),
-  }).index('by_player', ['player']),
+  })
+    .index('by_player', ['player'])
+    .index('by_idle', ['commission', 'done', 'expires']),
   commissions: defineTable({
     owner: opt(v.id('owners')),
     finished: opt(n),

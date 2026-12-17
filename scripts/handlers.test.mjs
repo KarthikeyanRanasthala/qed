@@ -1,0 +1,316 @@
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { registerHooks } from 'node:module'
+import test from 'node:test'
+import { compile, encodeInputs, lemmas, solve, proofHash, gzipRiver, CELL } from '@qed/engine'
+
+// Load the registered Convex handlers with their normal extensionless imports.
+// No backend, network, deployment credentials or live component workers.
+const root = new URL('../convex/', import.meta.url).href
+const hooks = registerHooks({
+  resolve(spec, ctx, next) {
+    if (spec.startsWith('.') && ctx.parentURL?.startsWith(root))
+      for (const ext of ['.ts', '.js'])
+        if (existsSync(new URL(spec + ext, ctx.parentURL))) return next(spec + ext, ctx)
+    return next(spec, ctx)
+  },
+})
+const runs = await import('../convex/runs.ts')
+const commission = await import('../convex/commission.ts')
+const { sha } = await import('../convex/players.ts')
+const { limits, ranks, verifyPool, proverPool } = await import('../convex/components.ts')
+hooks.deregister()
+const token = 'e'.repeat(64),
+  nonce = '1'.repeat(32),
+  hash = 'a'.repeat(64)
+const fingerprint = [1, ...Array(23).fill(0)]
+const encoded = encodeInputs([{ dx: 0, dy: 0, focus: false }], nonce, hash)
+const claim = {
+  token,
+  nonce,
+  number: 1,
+  version: 'QED1',
+  proofHash: hash,
+  claimedFrames: 1,
+  claimedClear: false,
+  inputs: encoded,
+}
+const clear = { cleared: true, survivedFrames: 1200, fingerprint }
+const success = (returnValue) => ({ kind: 'success', returnValue })
+
+async function fixture(t) {
+  const tables = {
+    players: [],
+    attacks: [],
+    runs: [],
+    owners: [],
+    commissions: [],
+    budget: [],
+    firstClears: [],
+    sequences: [],
+    drafts: [],
+    sandboxes: [],
+  }
+  const queued = [],
+    limitsSeen = [],
+    files = []
+  const db = {
+    get: (name, id) => tables[name].find((row) => row._id === id),
+    insert(name, fields) {
+      const id = name + tables[name].length
+      tables[name].push({ _id: id, ...fields })
+      return id
+    },
+    patch(name, id, fields) {
+      const rows = tables[name],
+        i = rows.findIndex((r) => r._id === id)
+      assert(i >= 0)
+      rows[i] = { ...rows[i], ...fields }
+    },
+    query(name) {
+      let rows = [...tables[name]]
+      return {
+        withIndex(index, fn) {
+          const q = {
+            eq(key, value) {
+              rows = rows.filter((r) => r[key] === value)
+              return q
+            },
+            gt(key, value) {
+              rows = rows.filter((r) => r[key] > value)
+              return q
+            },
+          }
+          fn(q)
+          return this
+        },
+        order(dir) {
+          if (dir === 'desc') rows.reverse()
+          return this
+        },
+        unique() {
+          assert(rows.length <= 1)
+          return rows[0] ?? null
+        },
+        first() {
+          return rows[0] ?? null
+        },
+      }
+    },
+  }
+  const ctx = {
+    db,
+    storage: { store: (blob) => String(files.push(blob)) },
+    scheduler: { runAt: () => {} },
+  }
+  t.mock.method(ranks, 'insert', async () => {})
+  t.mock.method(limits, 'limit', async (_, key, options) => {
+    limitsSeen.push({ key, options })
+    return { ok: true }
+  })
+  t.mock.method(limits, 'check', async () => ({ ok: true }))
+  for (const pool of [verifyPool, proverPool])
+    t.mock.method(pool, 'enqueueAction', async (_, fn, args, options) => {
+      queued.push({ args, options })
+      return 'job' + queued.length
+    })
+  const player = db.insert('players', {
+    sessionHash: await sha(token),
+    recent: [],
+    fingerprint,
+    samples: 2,
+    deaths: 2,
+  })
+  const attack = db.insert('attacks', { number: 1, proofHash: hash, version: 'QED1', status: 'proven' })
+  const run = db.insert('runs', {
+    player,
+    attack,
+    verified: 'pending',
+    nonce,
+    version: 'QED1',
+    proofHash: hash,
+    workId: 'initial',
+    claimedClear: true,
+    claimedFrames: 1200,
+  })
+  const row = () => db.get('runs', run)
+  const settle = (result, workId = row().workId) =>
+    runs.settle._handler(ctx, { context: { run }, result, workId })
+  return { ctx, db, tables, player, attack, run, row, settle, queued, files, limitsSeen }
+}
+
+for (const repeated of [false, true])
+  test(
+    repeated
+      ? 'a newly played identical motif still blocks publication'
+      : 'playing while waiting can settle a run and still publish the personal boss',
+    async (t) => {
+      const { db, ctx, settle, player, attack, files } = await fixture(t)
+      const score = lemmas[repeated ? 0 : 1].score
+      const events = compile(score),
+        proof = solve(events)
+      const river = await gzipRiver(proof.river)
+      const lease = db.insert('sandboxes', { generation: 1, state: 'leased' })
+      const owner = db.insert('owners', { lease, generation: 1, player })
+      const id = db.insert('commissions', {
+        player,
+        history: [],
+        owner,
+        status: 'proving',
+        version: 'QED1',
+        family: score.family,
+        draftCount: 1,
+        deadline: Date.now() + 20000,
+      })
+      db.patch('owners', owner, { commission: id })
+      db.insert('sequences', { key: 'lemma', next: 13 })
+      const draft = db.insert('drafts', {
+        commission: id,
+        status: 'proving',
+        ordinal: 1,
+        code: '// Counterpoint',
+      })
+      await settle(success(clear))
+      assert.deepEqual(db.get('players', player).recent, [attack])
+      const result = await commission.publish._handler(ctx, {
+        commission: id,
+        draft,
+        scoreJson: JSON.stringify(score),
+        hash: await proofHash(proof),
+        dangerVec: proof.dangerVec,
+        timeline: new TextEncoder().encode(JSON.stringify(events)).buffer,
+        witness: Uint16Array.from(proof.path.flat()).buffer,
+        countBytes: proof.counts.buffer,
+        river: Uint8Array.from(river).buffer,
+        proof: {
+          frames: 1200,
+          marginPx: proof.verification.margin,
+          closest: proof.verification.closest,
+          narrowest: proof.narrowest.cells * CELL,
+          narrowestFrame: proof.narrowest.frame,
+          peak: proof.peak,
+          idleHit: proof.idleHit,
+          riverBytes: river.length,
+          elapsedMs: 100,
+        },
+        targeting: 0.9,
+        baseline: 0.6,
+        lift: 1.5,
+        quadrant: 0,
+        quadrantLift: 2,
+        novelty: 0.4,
+      })
+      if (repeated) {
+        assert(result)
+        assert.equal(files.length, 0)
+        return
+      }
+      assert.equal(result, null)
+      const c = db.get('commissions', id)
+      assert.equal(c.status, 'ready')
+      assert.equal(db.get('players', player).next, c.selected)
+      assert.equal(db.get('attacks', c.selected).author, 'architect')
+      assert.equal(files.length, 4)
+    },
+  )
+
+test('one idle hold lasts 25 seconds and a real commission can claim it across players', async (t) => {
+  const { db, ctx, player, tables, queued } = await fixture(t)
+  const other = db.insert('players', { recent: [], fingerprint, deaths: 2 })
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 18) })
+  Object.assign(process.env, {
+    QED_CPU_CAP: '54000',
+    QED_TOKEN_CAP: '550000',
+    DAYTONA_API_KEY: 'fixture',
+    QED_OWNER: 'fixture',
+  })
+  const hold = await commission.reserve(ctx, db.get('players', player), true)
+  const p = db.get('players', other)
+  assert.equal(await commission.reserve(ctx, p, true), null)
+  assert.equal(db.get('owners', hold).expires, Date.now() + 25000)
+  const id = await commission.request(ctx, p, nonce)
+  assert.equal(db.get('owners', hold).commission, id)
+  assert.equal(db.get('owners', hold).player, other)
+  assert.equal(db.get('players', player).owner, undefined)
+  assert.equal(db.get('players', other).owner, hold)
+  assert.equal(tables.budget[0].tokensReserved, 15000)
+  assert.equal(queued.length, 1)
+  const next = await commission.reserve(ctx, db.get('players', player), true)
+  assert(next && next !== hold)
+  t.mock.timers.tick(25001)
+  assert.equal(await commission.job._handler(ctx, { owner: next }), null)
+})
+
+test('infra errors back off without losing pending claims or engraving stale callbacks', async (t) => {
+  const { settle, queued, row, tables, run } = await fixture(t)
+  const failed = { kind: 'failed', error: 'Inventory unavailable' }
+  await settle(failed)
+  assert.equal(row().verified, 'pending')
+  assert.deepEqual(queued[0].args, { run })
+  assert(queued[0].options.runAfter > 0)
+  await settle(success(clear), 'initial')
+  assert.equal(tables.firstClears.length, 0)
+  await settle(failed)
+  assert(queued[1].options.runAfter > queued[0].options.runAfter)
+  await settle(success(clear))
+  await settle(success(clear))
+  assert.equal(row().verified, 'ok')
+  assert.equal(tables.firstClears.length, 1)
+})
+test('exhausted backoff preserves the claim and permits a single owner retry', async (t) => {
+  const { ctx, settle, queued, row } = await fixture(t)
+  for (let i = 0; i < 10 && row().workId; i++)
+    await settle({ kind: 'failed', error: 'CPU allowance unavailable' })
+  assert.equal(row().verified, 'pending')
+  assert(!row().workId && queued.length > 0 && queued.length < 10)
+  const before = queued.length
+  await runs.retry._handler(ctx, { token, nonce })
+  await runs.retry._handler(ctx, { token, nonce })
+  assert.equal(queued.length, before + 1)
+  await settle(success(clear))
+  assert.equal(row().verified, 'ok')
+})
+test('invalid replay verdict and mismatched result remain permanent failures', async (t) => {
+  const { settle, row, queued, db, run } = await fixture(t)
+  for (const verdict of [null, { ...clear, cleared: false }, { ...clear, survivedFrames: 1199 }]) {
+    db.patch('runs', run, { verified: 'pending' })
+    await settle(success(verdict))
+    assert.equal(row().verified, 'failed')
+    assert.equal(row().failure, 'invalid replay')
+  }
+  assert.equal(queued.length, 0)
+})
+test('malformed, misbound and wrong-duration input logs never reach storage or the pool', async (t) => {
+  const { ctx, tables, queued, files, limitsSeen } = await fixture(t)
+  tables.runs.length = 0
+  for (const offset of [0, 4, 21, 52, 54, 56, 58, 60]) {
+    const inputs = encoded.slice()
+    new Uint8Array(inputs)[offset] = 255
+    await assert.rejects(runs.submit._handler(ctx, { ...claim, inputs }))
+  }
+  await assert.rejects(runs.submit._handler(ctx, { ...claim, inputs: encoded.slice(0, -1) }))
+  await assert.rejects(runs.submit._handler(ctx, { ...claim, claimedFrames: 1200, claimedClear: true }))
+  assert.deepEqual([tables.runs.length, files.length, queued.length, limitsSeen.length], [0, 0, 0, 0])
+})
+test('valid submissions charge player and global quotas exactly once per nonce', async (t) => {
+  const { ctx, tables, queued, limitsSeen } = await fixture(t)
+  tables.runs.length = 0
+  const first = await runs.submit._handler(ctx, claim)
+  assert.equal(await runs.submit._handler(ctx, claim), first)
+  assert.equal(queued.length, 1)
+  assert.deepEqual(
+    limitsSeen.map((r) => r.key),
+    ['submit', 'submitRun'],
+  )
+  assert(!limitsSeen[1].options.key && limitsSeen[1].options.throws)
+})
+
+test('a spent daily allowance defers pending work until the next UTC day', async (t) => {
+  const { db, settle, row, queued } = await fixture(t)
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 18, 22) })
+  process.env.QED_CPU_CAP = '54000'
+  db.insert('budget', { day: '2026-12-18', cpuSeconds: 53800 })
+  await settle({ kind: 'failed', error: 'CPU allowance unavailable' })
+  assert.equal(row().verified, 'pending')
+  assert.equal(queued[0].options.runAfter, 2 * 3600 * 1000)
+})

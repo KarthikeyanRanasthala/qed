@@ -1,7 +1,15 @@
 import { v } from 'convex/values'
 import { vOnCompleteArgs } from '@convex-dev/workpool'
-import { FRAMES, MAX_LOG } from '@qed/engine'
-import { mutation, internalMutation, query, internalQuery, type QueryCtx } from './_generated/server'
+import { decodeInputs, FRAMES, MAX_LOG } from '@qed/engine'
+import {
+  mutation,
+  internalMutation,
+  query,
+  internalQuery,
+  env,
+  type MutationCtx,
+  type QueryCtx,
+} from './_generated/server'
 import type { Id } from './_generated/dataModel'
 import { internal } from './_generated/api'
 import { sha, checkVector, requirePlayer, record } from './players'
@@ -14,6 +22,28 @@ async function find(ctx: QueryCtx, player: Id<'players'>, nonce: string) {
     .query('runs')
     .withIndex('by_nonce', (q) => q.eq('player', player).eq('nonce', nonce))
     .unique()
+}
+async function admitSubmission(ctx: MutationCtx, player: Id<'players'>) {
+  await limits.limit(ctx, 'submit', { key: player, throws: true })
+  await limits.limit(ctx, 'submitRun', { throws: true })
+}
+
+// Only transport/worker failures reach this backoff. A completed verification
+// returning null or a contradictory result is a terminal invalid replay.
+const backoff = [5000, 30000, 120000, 360000]
+async function enqueue(ctx: MutationCtx, run: Id<'runs'>, retries = 0, runAfter = 0) {
+  const workId = await verifyPool.enqueueAction(
+    ctx,
+    internal.daytona.verify,
+    { run },
+    {
+      retry: false,
+      runAfter,
+      onComplete: internal.runs.settle,
+      context: { run },
+    },
+  )
+  await ctx.db.patch('runs', run, { workId, retries })
 }
 export const submit = mutation({
   args: {
@@ -61,7 +91,13 @@ export const submit = mutation({
         throw Error('Nonce conflict')
       return previous._id
     }
-    await limits.limit(ctx, 'submit', { key: p._id, throws: true })
+    const moves = decodeInputs(inputs, claim.nonce, a.proofHash)
+    if (
+      claim.claimedClear !== (claim.claimedFrames === FRAMES) ||
+      moves.length !== claim.claimedFrames - Number(claim.claimedClear)
+    )
+      throw Error('Invalid replay duration')
+    await admitSubmission(ctx, p._id)
     const file = await ctx.storage.store(new Blob([inputs], { type: 'application/octet-stream' }))
     const run = await ctx.db.insert('runs', {
       player: p._id,
@@ -71,14 +107,19 @@ export const submit = mutation({
       ...claim,
       verified: 'pending',
     })
-    const workId = await verifyPool.enqueueAction(
-      ctx,
-      internal.daytona.verify,
-      { run },
-      { retry: false, onComplete: internal.runs.settle, context: { run } },
-    )
-    await ctx.db.patch('runs', run, { workId })
+    await enqueue(ctx, run)
     return run
+  },
+})
+// A long outage leaves an owner-retryable receipt, never a forged score.
+export const retry = mutation({
+  args: owner,
+  handler: async (ctx, { token, nonce }): Promise<void> => {
+    const p = await requirePlayer(ctx, token)
+    const r = await find(ctx, p._id, nonce)
+    if (!r || r.verified !== 'pending' || r.workId) return
+    await admitSubmission(ctx, p._id)
+    await enqueue(ctx, r._id)
   },
 })
 export const job = internalQuery({
@@ -116,14 +157,35 @@ export const settle = internalMutation({
     const r = await ctx.db.get('runs', run)
     if (!r || r.verified !== 'pending' || r.workId !== workId) return
     const verifiedAt = Date.now()
-    const value = result.kind === 'success' ? result.returnValue : null
     const a = await ctx.db.get('attacks', r.attack)
+    const bound =
+      a &&
+      a.status !== 'retired' &&
+      a.status !== 'review' &&
+      a.proofHash === r.proofHash &&
+      a.version === r.version
+    if (bound && result.kind !== 'success') {
+      const retries = r.retries ?? 0
+      if (retries >= backoff.length || result.kind === 'canceled') {
+        await ctx.db.patch('runs', run, { workId: undefined })
+        return
+      }
+      const day = new Date(verifiedAt).toISOString().slice(0, 10)
+      const budget = await ctx.db
+        .query('budget')
+        .withIndex('by_day', (q) => q.eq('day', day))
+        .unique()
+      // Used time cannot be reclaimed until midnight. Other outstanding reservations can drain sooner.
+      const spent = budget && budget.cpuSeconds + 300 > Number(env.QED_CPU_CAP)
+      const delay = spent
+        ? Math.max(backoff[retries], 86400000 - (verifiedAt % 86400000))
+        : backoff[retries]
+      await enqueue(ctx, run, retries + 1, delay)
+      return
+    }
+    const value = result.kind === 'success' ? result.returnValue : null
     if (
-      !a ||
-      a.status === 'retired' ||
-      a.status === 'review' ||
-      a.proofHash !== r.proofHash ||
-      a.version !== r.version ||
+      !bound ||
       !value ||
       value.cleared !== r.claimedClear ||
       value.survivedFrames !== r.claimedFrames ||
@@ -135,7 +197,7 @@ export const settle = internalMutation({
       await ctx.db.patch('runs', run, {
         verified: 'failed',
         verifiedAt,
-        failure: result.kind === 'success' ? 'invalid replay' : result.kind,
+        failure: 'invalid replay',
       })
       return
     }
@@ -166,6 +228,7 @@ export const status = query({
     return r
       ? {
           verified: r.verified,
+          canRetry: r.verified === 'pending' && !r.workId,
           cleared: r.cleared,
           survivedFrames: r.survivedFrames,
           shareId: r.shareId,

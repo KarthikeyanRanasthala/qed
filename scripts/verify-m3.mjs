@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { api } from '../convex/_generated/api.js'
-import { compile, decodeInputs, lemmas, reconstruct } from '@qed/engine'
+import { compile, decodeInputs, encodeInputs, lemmas, reconstruct } from '@qed/engine'
 import golden from '../packages/qed-engine/test/proofs.json' with { type: 'json' }
 import { player, submission, client, status, waitFor } from './replay-case.mjs'
 import { localURL, set, admin } from './local-env.mjs'
@@ -93,21 +93,30 @@ async function main() {
     claimedClear: true,
     claimedFrames: 1200,
   }
+  // Valid envelope and claimed duration, but stationary input cannot clear the attack.
+  forged.inputs = encodeInputs(
+    Array(1199).fill({ dx: 0, dy: 0, focus: false }),
+    forged.nonce,
+    forged.proofHash,
+  )
   const corrupt = await submission(b.token, invalid)
   new Uint8Array(corrupt.inputs)[60] = 2
   const truncated = await submission(b.token, invalid)
   truncated.inputs = truncated.inputs.slice(0, -1)
-  const invalids = [forged, corrupt, truncated]
-  await Promise.all(invalids.map(send))
-  const failures = await Promise.all(invalids.map(status))
-  assert(failures.every((r) => r.verified === 'failed' && r.failure === 'invalid replay'))
+  for (const malformed of [corrupt, truncated]) {
+    await assert.rejects(send(malformed))
+    assert.equal(await client.query(api.runs.status, { token: b.token, nonce: malformed.nonce }), null)
+  }
+  await send(forged)
+  const failure = await status(forged)
+  assert(failure.verified === 'failed' && failure.failure === 'invalid replay')
   assert.equal(audit(invalid).engravings, 0)
   assert.equal((await client.query(api.players.me, { token: b.token })).samples, 0)
   report.invalid = {
     number: invalid,
-    forged: failures[0].verified,
-    corrupt: failures[1].verified,
-    truncated: failures[2].verified,
+    forged: failure.verified,
+    corrupt: 'rejected before queue',
+    truncated: 'rejected before queue',
     engravings: 0,
   }
   console.log('Rejected false clear, bad flag, truncated log')

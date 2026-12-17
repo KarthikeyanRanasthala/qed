@@ -179,6 +179,11 @@ nav {
   height: 34px;
   padding: 0 14px;
 }
+.toolbar .play-waiting {
+  padding: 9px 16px;
+  min-height: 38px;
+  white-space: nowrap;
+}
 .pill[aria-pressed='true'] {
   color: var(--gold);
 }

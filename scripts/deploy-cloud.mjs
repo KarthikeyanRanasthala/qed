@@ -4,6 +4,8 @@ import { writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { nativeUrl, route } from '../convex/mastra/provider.ts'
 const dry = process.argv.includes('--dry-run')
+// Only the release command supplies this default. An unset backend cap still fails closed.
+process.env.QED_CPU_CAP ??= '54000'
 const dist = resolve('apps/web/dist')
 const convex = resolve('node_modules/.bin/convex')
 const production = [

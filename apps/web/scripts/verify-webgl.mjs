@@ -120,6 +120,60 @@ const state = (page) =>
       point: window.qed.run.point,
     }
   })
+// Exercise the commission UI from a recorded, verified score. No live services.
+async function commissionUI() {
+  const page = await launch()
+  const { results } = JSON.parse(await readFile(resolve('../../artifacts/m4_architect.json'), 'utf8'))
+  const attack = results.find((r) => r.attack).attack
+  await page.evaluate((source) => {
+    const g = window.qed
+    g.setCommission({ status: 'writing', ordinal: 1, source, family: 'rose' })
+    g.previewTime = 85
+    g.draw()
+  }, attack.source)
+  await sync(page)
+  const button = page.getByRole('button', { name: 'Play while waiting →' })
+  const padding = await button.evaluate((el) => {
+    const css = getComputedStyle(el)
+    return [css.paddingTop, css.paddingBottom, css.paddingLeft, css.paddingRight].map((x) =>
+      parseFloat(x),
+    )
+  })
+  assert(padding.every((n) => n >= 8))
+  await shot(page, 'synthesis_offline')
+  await button.click()
+  assert.equal((await state(page)).mode, 'play')
+  await page.evaluate((a) => window.qed.offer(a, true), attack)
+  await check(page, () => !!window.qed.proof)
+  await sync(page)
+  assert.match(await page.locator('.seal small').textContent(), /^Re-proved locally · [0-9.]+ ms$/)
+  assert.equal(
+    await page.locator('.computed').textContent(),
+    'Daytona proof · ' + Math.round(attack.elapsedMs) + ' ms · replayed',
+  )
+  await shot(page, 'personal_offline')
+  await page.evaluate(() => {
+    const g = window.qed
+    g.offer({ ...g.source.load(0), number: 1, elapsedMs: 73.4 }, false)
+  })
+  await check(page, () => !!window.qed.proof)
+  await sync(page)
+  assert.equal(await page.locator('.computed').textContent(), 'Seed proof · 73 ms · replayed')
+  const replay = await page.request.get(new URL('/r/' + '0'.repeat(32), base).href, {
+    headers: { accept: 'text/html' },
+  })
+  assert(replay.ok())
+  const html = await replay.text()
+  for (const tag of ['description', 'og:title', 'og:description', 'og:image'])
+    assert(html.includes('"' + tag + '"'))
+  assert(
+    html.includes(
+      'https://raw.githubusercontent.com/KarthikeyanRanasthala/qed/main/apps/web/artifacts/replay_lemma01.png',
+    ),
+  )
+  await page.close()
+  return { padding, localAndRemoteTiming: true, playWhileWaiting: true, replayPreview: true }
+}
 async function controls(page) {
   const result = {}
   const sound = page.getByRole('button', { name: 'Sound', exact: true })
@@ -488,6 +542,7 @@ async function benchmark(page) {
 try {
   const page = await launch()
   metrics.gl = await facts(page)
+  metrics.commission = await commissionUI()
   assert.equal(await page.getByLabel('Select lemma').locator('option').count(), 12)
   assert.ok(
     metrics.gl.version.includes('WebGL 2') && metrics.gl.programs > 10 && metrics.gl.glError === 0,

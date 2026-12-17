@@ -148,7 +148,7 @@ function Toolbar({ game, v }: Controls) {
     return (
       <div className="toolbar">
         <small>LIVE COMMISSION</small>
-        <button className="retry" onClick={() => game.start()}>
+        <button className="play-waiting pill" onClick={() => game.start()}>
           Play while waiting →
         </button>
       </div>

@@ -104,12 +104,16 @@ async function gate() {
       previous: previous[i],
       renew: round % 3 === 0,
     }))
-    const owners = admin('trials:start', { cases, warm: true })
-    const heating = await wait(() => {
-      const ms = admin('trials:heat', { owners })
-      return ms.every((n) => n !== 0) && ms
-    })
-    const ids = admin('trials:commission', { owners })
+    // Claim each warm worker before requesting another idle reservation.
+    const ids = [],
+      heating = []
+    for (const entry of cases) {
+      const owners = admin('trials:start', { cases: [entry], warm: true })
+      const ms = await wait(() => admin('trials:heat', { owners })[0])
+      assert(ms > 0, 'Warm worker expired')
+      heating.push(ms)
+      ids.push(...admin('trials:commission', { owners }))
+    }
     const rows = await wait(() => {
       const rows = admin('trials:results', { ids })
       return rows.every((r) => r.done) && rows

@@ -15,6 +15,8 @@ export const verifyPool = new Workpool(components.verifyPool, {
 export const limits = new RateLimiter(components.rateLimiter, {
   commission: { kind: 'fixed window', period: HOUR, rate: 3, start: 0 },
   global: { kind: 'fixed window', period: DAY, rate: 150, start: 0 },
+  // One verifier handles about six runs per minute. Allow a short burst across sessions.
+  submitRun: { kind: 'token bucket', rate: 6, period: MINUTE, capacity: 12 },
   submit: { kind: 'token bucket', rate: 12, period: MINUTE, capacity: 8 },
 })
 export const ranks = new TableAggregate<{

@@ -1,10 +1,12 @@
 import test from 'node:test'
+import { Agent } from '@mastra/core/agent'
+import { noopLogger } from '@mastra/core/logger'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
-import { route, provider, nativeUrl, localUrl } from '../convex/mastra/provider.ts'
+import { route, provider, providerDiagnostic, nativeUrl, localUrl } from '../convex/mastra/provider.ts'
 import { draw } from '../convex/mastra/bag.ts'
 import { sourcePrefix, writer } from '../convex/mastra/stream.ts'
 import { masks, primitiveDistance, novelty, targeting, favorite } from '../convex/mastra/scorers.ts'
@@ -168,4 +170,62 @@ test('quadrant ties, zero baselines, multiset multiplicity and independent infla
       y = Math.floor(i / 96) * 4 + 2
     assert.equal(mask[i], +shots.some((b) => (b.x - x) ** 2 + (b.y - y) ** 2 <= (b.bullet.r + 7) ** 2))
   }
+})
+
+test('provider diagnostics retain HTTP status and known error codes without leaking headers or remote text', () => {
+  for (const [statusCode, type] of [
+    [401, 'authentication_error'],
+    [404, 'not_found_error'],
+    [429, 'rate_limit_error'],
+  ]) {
+    const error = {
+      cause: {
+        statusCode,
+        data: { error: { type, message: 'sensitive' } },
+        headers: { authorization: 'sensitive' },
+        code: 'sensitive',
+      },
+    }
+    assert.deepEqual(providerDiagnostic(error), { status: statusCode, code: type })
+  }
+  assert.deepEqual(
+    providerDiagnostic({
+      status: 'sensitive',
+      code: 'sensitive',
+      name: 'sensitive',
+      message: 'sensitive',
+    }),
+    { status: null, code: 'provider_error' },
+  )
+  assert.deepEqual(providerDiagnostic({ cause: { code: 'ECONNREFUSED' } }), {
+    status: null,
+    code: 'ECONNREFUSED',
+  })
+})
+
+test('a native 401 stream exposes a safe diagnostic without the default SDK response dump', async (t) => {
+  const calls = []
+  const model = provider(route(nativeUrl), 'fixture-key', async (_, init) => {
+    calls.push(JSON.parse(init.body))
+    return Response.json(
+      { type: 'error', error: { type: 'authentication_error', message: 'private fixture body' } },
+      { status: 401 },
+    )
+  })
+  const agent = new Agent({ id: 'offline', name: 'offline', instructions: 'Offline fixture', model })
+  agent.__setLogger(noopLogger)
+  const log = t.mock.method(console, 'error', () => {})
+  const output = await agent.stream('Check the error path', {
+    maxSteps: 1,
+    modelSettings: { maxOutputTokens: 1500, maxRetries: 0 },
+    providerOptions: { anthropic: { effort: 'low', thinking: { type: 'adaptive' } } },
+  })
+  const diagnostics = []
+  for await (const part of output.fullStream)
+    if (part.type === 'error') diagnostics.push(providerDiagnostic(part.payload.error))
+  await output.usage
+  assert.deepEqual(diagnostics, [{ status: 401, code: 'authentication_error' }])
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].max_tokens, 1500)
+  assert.equal(log.mock.callCount(), 0)
 })
