@@ -2,23 +2,24 @@
 
 - **Project:** Q.E.D.
 - **Event:** Build Break
-- **What it does:** Players dodge a proven bullet pattern, compare their run with a surviving route and share verified replays.
+- **What it does:** Players dodge a boss that writes proven attacks around their movement, compare escape routes and share verified replays.
 - **Live app:** not deployed
 - **Repo:** https://github.com/KarthikeyanRanasthala/qed
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
 - **Components:** @convex-dev/workpool, @convex-dev/rate-limiter, @convex-dev/aggregate, @convex-dev/persistent-text-streaming
-- **Partner stack:** convex, daytona
+- **Partner stack:** convex, daytona, mastra
 - **Convex features:** schema, indexes, realtime queries, mutations, actions, crons, scheduled functions, vector search, file storage
 - **Auth:** Other (anonymous session capability)
-- **AI models:** none
+- **AI models:** anthropic/claude-sonnet-5-5
 - **Started:** 2026-12-17T18:18:53Z
-- **Last updated:** 2026-12-17T19:29:24Z
+- **Last updated:** 2026-12-17T20:04:33Z
 
 ## Partner evidence
 
-- **Convex:** The optional local backend stores proof files, streams library scores and updates verified records and First Clear plaques across clients (`convex/convex.config.ts`, `convex/schema.ts`, `convex/seed.ts`, `convex/commission.ts`, `convex/runs.ts`, `apps/web/src/live.tsx`).
-- **Daytona:** The connected referee checks proofs and replays inputs in network-blocked US sandboxes, then deletes them (`convex/daytona.ts`, `convex/sandboxes.ts`, `sandbox/runner.mjs`, `sandbox/verifyRun.mjs`).
+- **Convex:** The local backend streams drafts, stores proofs, selects library fallbacks and records verified clears (`convex/convex.config.ts`, `convex/schema.ts`, `convex/commission.ts`, `convex/runs.ts`, `apps/web/src/live.tsx`).
+- **Daytona:** Isolated US sandboxes interpret restricted scores, prove survival and verify replays before deletion (`convex/daytona.ts`, `convex/sandboxes.ts`, `sandbox/interpret.mjs`, `sandbox/runner.mjs`, `sandbox/verifyRun.mjs`).
+- **Mastra:** The Architect streams scores through LiteLLM, calls the prover and revises rejected drafts using counterexamples (`convex/mastra/architect.ts`, `convex/mastra/provider.ts`, `convex/mastra/tools/prove.ts`, `convex/mastra/scorers.ts`, `convex/mastra/evolve.ts`).
 
 ## Log
 
@@ -55,3 +56,12 @@ Two browser clients saw the results and replayed shared runs beside the witness.
 The sandbox inventory was empty after forced failure and browser checks
 (`scripts/verify-m3.mjs`, `apps/web/scripts/verify-live.mjs`, `artifacts/m3_verify.json`,
 `artifacts/m3_web.json`, `artifacts/m3_inventory.json`).
+
+### 2026-12-17 - 676f2ae
+
+Proved 29 of 30 personal commissions locally, with 4.840 s median and 7.653 s
+p90 from warm dispatch. Mean danger in the favorite quadrant was 2.133× the
+seed baseline. Verified a repair, stream resume, a shared clear and fallback.
+All five slots were free after cleanup. Public deployment remains pending
+(`scripts/verify-m4.mjs`, `artifacts/m4_architect.json`, `artifacts/m4_drills.json`,
+`artifacts/m4_web.json`, `artifacts/m4_interactions.json`, `artifacts/m4_inventory.json`).

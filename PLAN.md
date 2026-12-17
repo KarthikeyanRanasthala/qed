@@ -2,7 +2,7 @@
 
 A boss writes an attack. Before it can fire, it must show one route through all 1,200 ticks. On impact, the player sees both runs side by side.
 
-**Current boundary, 17 December 2026 UTC** — M3 connects the WebGL2 game to an anonymous local Convex backend and real US Daytona sandboxes. The referee verifies logs, records first clears and serves revocable replays. The second-death flow rechecks a library score. New score generation, speculative warming for the Architect and public hosting remain M4 work.
+**Current boundary, 17 December 2026 UTC** — M4 runs locally with anonymous Convex, US Daytona and Mastra through LiteLLM. Verified deaths drive a live personal score, a bounded proof and optional repair. The [release guide](README.md#one-command-cloud-deploy) covers native Anthropic, production seeding and Vercel. Public deployment, native model access and human evaluation are pending.
 
 ## Contract between milestones
 
@@ -88,13 +88,14 @@ failure = {reason:"no-path"|"idle"|"syntax"|"budget"|"diversity"|"payload"|"repl
            frame?:n, lastCount?:n, lastBounds?:n[4], detail:s}
 
 players {sessionHash:s, handle:s, fingerprint:vector, samples:n, deaths:n,
-         recent:id(attacks)[], current?:id(attacks), next?:id(attacks)}
+         recent:id(attacks)[], current?:id(attacks), next?:id(attacks),
+         bag?:family[], assigned?:family[], owner?:id(owners)}
   by_session(sessionHash)
 
 attacks {number:n, title:s, family:family, motif:s, author:"seed"|"architect"|"evolve",
          owner?:id(players), parents:id(attacks)[], code:s, codeHash:s, version:s,
          proofHash:s, proof:proof, timeline:file, witness:file, counts:file, river:file,
-         dangerVec:vector, matchVec:vector, status:"proven"|"legendary"|"retired"}
+         dangerVec:vector, matchVec:vector, status:"proven"|"review"|"legendary"|"retired"}
   by_number(number), by_hash(proofHash), by_code(codeHash), by_status(status)
   vector by_danger(vectorField=matchVec, dimensions=24, filterFields=[status,family])
 
@@ -107,14 +108,20 @@ runs {player:id(players), attack:id(attacks), nonce:s, version:s, proofHash:s,
 firstClears {attack:id(attacks), player:id(players), run:id(runs), at:n}
   by_attack(attack)
 
-commissions {player:id(players), nonce:s, family:family, profile:vector, draftCount:n,
+owners {player:id(players), day:s, workId?:s, commission?:id(commissions), reserved:n,
+        expires:n, ready?:n, done?:b, lease?:id(sandboxes), generation?:n}
+  by_player(player)
+
+commissions {owner?:id(owners), player:id(players), nonce:s, family:family, profile:vector, draftCount:n,
              status:"queued"|"writing"|"proving"|"ready"|"library"|"failed",
-             deadline:n, selected?:id(attacks), late?:id(attacks), lease?:id(sandboxes)}
+             deadline:n, selected?:id(attacks), late?:id(attacks), lease?:id(sandboxes),
+             history?:id(attacks)[], finished?:n, reason?:s, fallbackAt?:n, searched?:b}
   by_nonce(player,nonce), by_player(player), by_status(status,deadline)
 
 drafts {commission:id(commissions), ordinal:n, streamId:s, nextChunk:n, code:s,
         status:"writing"|"proving"|"proven"|"rejected"|"error", failure?:failure,
-        counts?:file, targeting?:n, baseline?:n, lift?:n, novelty?:n, proofHash?:s}
+        counts?:file, countBytes?:bytes, elapsedMs?:n, targeting?:n, baseline?:n,
+        lift?:n, quadrant?:n, quadrantLift?:n, novelty?:n, proofHash?:s}
   by_commission(commission,ordinal)
 
 sandboxes {slot:"prove0"|"prove1"|"prove2"|"verify0"|"evolve0", cpu:n, generation:n,
@@ -207,4 +214,5 @@ Use `@daytonaio/sdk@0.242.0` in Node actions, US target. Pin a Linux snapshot by
 - [x] **M1 · Foundation.** Public workspace, byte-identical skill copies, locked clean install, strict TypeScript ESM, 30 tests on Node 24 and 26, independent scalar comparison of 12,902,400 bits, 12/12 proven hashes, no false witnesses, no idle clears and all QER2 payloads within budget. Anonymous Convex boot, persistence, component registration and isolated engine parity verified outside the repo.
 - [x] **M2 · Playable art direction.** Ship the local twelve-lemma game, proof paper, controls, river, replay and audio. Snapshot each lemma at four fixed ticks, inspect at desktop, touch and 2× DPR. Require readable shape and player contrast at peak load. Target steady 60 fps with p95 frame time ≤16.7 ms on the reference hardware, measured over three complete runs after warm-up. Exercise shader compilation and context recovery in Chrome headless with WebGL2. Record GPU and browser versions. Check muted launch, keyboard navigation, reduced motion, retry during freeze and witness scrubbing. Replay 20 input fixtures identically in Chrome, Firefox and Safari. [Measured on Apple M4 Pro](apps/web/artifacts/m2_verify.json) with Chrome 159.0.8154.108 at 1440 × 900, all three keyboard clears ran at 60.002 fps and 16.670 ms p95 using a 0.005 ms clock. See the [peak contact sheet](apps/web/artifacts/lemmas_12.png) and [verification instructions](README.md#test-and-verify).
 - [x] **M3 · Convex and the replay referee.** Register and exercise all four components, seed storage idempotently, test two reactive clients, reconnects, transactional first-clear races, malformed logs and replay parity. Match 12/12 sandbox hashes, warm proof p95 ≤1.5 s including execution, peak ≤9 vCPU, zero orphaned sandboxes and zero forged clears. Measure resource costs before setting spend caps. [Three batches](artifacts/m3_verify.json) matched all twelve hashes with 725.91 ms nearest-rank warm p95 across 36 remote calls. The [initial twelve-call check](artifacts/m3_preflight.json) missed the target with a 1,701.60 ms outlier. Across all 60 calls including calibration, p95 was 725.91 ms. Two racing clears and two redelivered callbacks produced one engraving. Three invalid submissions produced zero. The backend gate consumed 302 measured lease vCPU-seconds with peak 2. The [inventory](artifacts/m3_inventory.json) was empty after the forced error and [browser checks](artifacts/m3_web.json).
-- [ ] **M4 · Personal boss and release.** Run 30 fresh commissions over three fixed synthetic profiles. Require ≥60% accepted within three attempts, p50 ≤15 s and p90 ≤20 s with failures counted as infinite and no library substitution in the measurement. Aim for mean quadrant lift ≥1.5×, ten screenshot-worthy patterns by blind review, no dual spirals, idle clears or false witnesses. Exercise a real repair, forced provider outage, stream resume, deadline races and budget fallback. Observe five novice players and check whether at least four recognize the witness. Before release confirm the public live URL, seed-only cold start, screenshot under 5 MB, replay sharing and evidence in `hackathon.md`. Add only exercised, checked-in partners in official order `convex, daytona, mastra`.
+- [x] **M4 · Personal boss and release preparation.** [30 fresh commissions](artifacts/m4_architect.json) across three profiles gave 29 personal proofs within three drafts (96.7%, target ≥60%). Failures count as infinite. No library substitution. Warm p50 was 4.840 s and p90 7.653 s against 15 s and 20 s limits. Mean favorite-quadrant lift was 2.133× against 1.5×. All six families passed with zero false witnesses, idle clears or dual spirals. The [earlier cohort](artifacts/m4_first_cohort.json) missed the lift gate. [Drills](artifacts/m4_drills.json) covered counterexample repair, outage, a late proof, rate limit and budget fallback. [Chrome](artifacts/m4_web.json) resumed a live draft and played it. [Additional checks](artifacts/m4_interactions.json) verified a full personal clear, sharing, revocation and manual requests. The [gallery image](artifacts/gallery_hero.png) is under 5 MB. See [inventory](artifacts/m4_inventory.json) and [partner evidence](hackathon.md).
+- [ ] **Public release and human checks.** Obtain blind ratings for at least ten screenshot-worthy patterns on the [sheet](artifacts/m4_architect_30.png). Observe five novice players and check whether at least four recognize the witness. Confirm native model access, deploy, verify the public URL, seed-only cold start and replay links, then update the release evidence. The local test suite and deployment dry run leave these checks open.
