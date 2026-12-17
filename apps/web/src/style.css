@@ -937,3 +937,64 @@ footer small {
   margin-top: 8px;
   color: var(--paper);
 }
+
+.register {
+  display: grid;
+  gap: 7px;
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 0;
+  font: 500 11px/1.45 var(--mono);
+}
+.register .row {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.register strong {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #645d50;
+}
+.register[data-live='true'] strong,
+.outcome span {
+  color: #216554;
+}
+.engraving {
+  color: var(--red);
+  font: italic 600 15px var(--serif);
+}
+.ticker {
+  font: italic 16px/1.25 var(--serif);
+  color: #594f42;
+}
+.register a,
+.register button {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.register button {
+  justify-self: start;
+}
+.register button:hover,
+.register a:hover {
+  color: var(--ink);
+}
+@media (min-width: 841px) {
+  .paper:has(.register) :is(.theorem, .strip, .footprint, .listing) {
+    padding-block: clamp(10px, 1.35vh, 20px);
+  }
+  .paper:has(.register) .paperHead {
+    min-height: 54px;
+    height: 7vh;
+  }
+  .paper:has(.register) footer {
+    min-height: 36px;
+  }
+}
+
+.register summary {
+  cursor: pointer;
+}
+.register details .row {
+  margin-top: 6px;
+}

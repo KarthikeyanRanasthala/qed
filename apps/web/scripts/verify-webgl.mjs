@@ -7,7 +7,7 @@ import { lemmas } from '@qed/engine'
 import { PNG } from 'pngjs'
 import { fixturesPlugin, parity } from './parity.mjs'
 
-const folder = resolve('artifacts')
+const folder = resolve(process.argv.includes('--quick') ? '.cache/quick' : 'artifacts')
 await mkdir(folder, { recursive: true })
 const outDir = resolve('.cache/verify')
 const settings = {

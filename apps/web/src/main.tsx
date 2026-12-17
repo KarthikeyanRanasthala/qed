@@ -2,6 +2,7 @@ import { useLayoutEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Game } from './game'
 import { Paper, two, type Controls } from './Paper'
+import { Connection } from './live'
 import './style.css'
 
 function Speaker({ on }: { on: boolean }) {
@@ -53,10 +54,10 @@ function HUD({ game, v }: Controls) {
     <>
       {replay ? (
         <div className="death">
-          <h2>THERE WAS A WAY.</h2>
+          <h2>{v.shared === 'clear' ? 'TWO WAYS THROUGH.' : 'THERE WAS A WAY.'}</h2>
           <div className="panes">
             <label>
-              YOUR RUN <span>· {v.hit}</span>
+              {v.shared ? 'SHARED RUN' : 'YOUR RUN'} <span>· {v.recorded ?? v.hit}</span>
             </label>
             <label>
               THE WITNESS <span>· {v.tick}</span>
@@ -186,7 +187,7 @@ function App() {
       return
     }
     setGame(g)
-    if (import.meta.env.MODE === 'verify') Object.assign(window, { qed: g })
+    if (['verify', 'm3'].includes(import.meta.env.MODE)) Object.assign(window, { qed: g })
     return () => g.dispose()
   }, [])
   const v = game?.snapshot()
@@ -213,4 +214,8 @@ function App() {
     </main>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(
+  <Connection>
+    <App />
+  </Connection>,
+)

@@ -18,6 +18,7 @@ export interface Frame {
   showRiver: boolean
   sparks: Spark[]
   witness: boolean
+  recorded?: { position: Point; tick: number; hit: boolean; focus?: boolean }
   hit?: { tick: number; point: Point; progress: number }
   split: number
   reduced: boolean
@@ -207,8 +208,8 @@ export class Arena {
     }
     for (let i = 0; i < (k > 0 ? 2 : 1); i++) {
       const frozen = k > 0 && i === 0
-      const tick = frozen ? f.hit!.tick : f.tick,
-        point = frozen ? f.hit!.point : f.player
+      const tick = frozen ? (f.recorded?.tick ?? f.hit!.tick) : f.tick,
+        point = frozen ? (f.recorded?.position ?? f.hit!.point) : f.player
       const witness = f.witness && !frozen
       const pulse = this.pulse[tick]
       this.field.player.set(...point)
@@ -239,8 +240,8 @@ export class Arena {
       const u = (this.output.material as T.ShaderMaterial).uniforms
       u.plate.value = this.target.texture
       u.player.value.set(...point)
-      u.alert.value = +(frozen || (!witness && f.alert))
-      u.halo.value = f.focus && !witness ? 6 : 9
+      u.alert.value = +(frozen ? (f.recorded?.hit ?? true) : !witness && f.alert)
+      u.halo.value = (frozen && f.recorded ? f.recorded.focus : f.focus) && !witness ? 6 : 9
       u.witness.value = +witness
       u.impact.value = (f.hit?.progress ?? 0) * (1 - k)
       u.reduced.value = +f.reduced

@@ -1,3 +1,4 @@
+import { Live, connected } from './live'
 import { Fragment, memo, useState } from 'react'
 import { CELL, FRAMES, families, type Part } from '@qed/engine'
 import type { Game, View } from './game'
@@ -147,7 +148,7 @@ function Strip({ game, v, commission }: { game: Game; v: View; commission?: Comm
     </div>
   )
 }
-function Footprint({ profile }: { profile?: number[] }) {
+function Footprint({ profile, verified }: { profile?: number[]; verified?: boolean }) {
   const [cell, setCell] = useState<number>()
   const values = profile?.slice(0, 16) ?? Array(16).fill(0)
   const pct = (n: number) => (n * 100).toFixed(1) + '%'
@@ -160,9 +161,12 @@ function Footprint({ profile }: { profile?: number[] }) {
         </h3>
         <p>
           {cell !== undefined
-            ? label(cell) + ' · ' + pct(values[cell]) + ' of last run'
+            ? label(cell) +
+              ' · ' +
+              pct(values[cell]) +
+              (verified ? ' of verified ticks' : ' of last run')
             : profile
-              ? 'Last run · ' +
+              ? (verified ? 'Verified · ' : 'Last run · ') +
                 pct(Math.max(...values)) +
                 ' in ' +
                 label(values.indexOf(Math.max(...values)))
@@ -326,7 +330,13 @@ export function Paper({ game, v }: Controls) {
         <Listing attack={attack} active={v.active} commission={v.commission} />
       </section>
       <Strip game={game} v={v} commission={v.commission} />
-      <Footprint profile={v.profile} />
+      {connected ? (
+        <Live game={game} v={v}>
+          {(profile, verified) => <Footprint profile={profile} verified={verified} />}
+        </Live>
+      ) : (
+        <Footprint profile={v.profile} />
+      )}
       <footer className="row">
         <small>QED1 · {attack.hash.slice(0, 10)}</small>
         <span>∎</span>

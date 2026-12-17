@@ -1,4 +1,4 @@
-import { FRAMES, FPS, START, type Point } from '@qed/engine'
+import { FRAMES, FPS, START, decodeInputs, reconstruct, type Point } from '@qed/engine'
 import { Arena, type Frame } from './scene/arena'
 import { Run, quantize, schedule } from './run'
 import { Synth } from './audio'
@@ -55,6 +55,8 @@ export class Game {
   run!: Run
   // The verification entry can drive the same accumulator with a manual clock.
   manual = false
+  onFinish?: (run: Run, attack: Attack, number: number) => void
+  private shared?: ReturnType<typeof reconstruct>
   onTick?: () => void
   onFrame?: (ms: number) => void
 
@@ -178,7 +180,37 @@ export class Game {
     this.dirty = true
     this.notify()
   }
+  watchReplay(replay: {
+    number: number
+    version: string
+    proofHash: string
+    inputs: ArrayBuffer
+    nonce: string
+    cleared: boolean
+    survivedFrames: number
+  }) {
+    const index = replay.number - 1
+    const attack = this.source.load(index)
+    if (attack.hash !== replay.proofHash || attack.version !== replay.version)
+      throw Error('Unknown proof')
+    const inputs = decodeInputs(replay.inputs, replay.nonce, replay.proofHash)
+    const r = reconstruct(attack.events, inputs)
+    if (r.cleared !== replay.cleared || r.survivedFrames !== replay.survivedFrames)
+      throw Error('Replay mismatch')
+    this.select(index)
+    this.shared = r
+    this.mode = 'replay'
+    this.elapsed = 900
+    this.speed = 1
+    this.cursor = 0
+    this.changed()
+  }
+  private leaveShare() {
+    if (this.shared) history.replaceState(null, '', '/')
+    this.shared = undefined
+  }
   select(index: number) {
+    this.leaveShare()
     this.release()
     this.worker?.terminate()
     this.index = index
@@ -240,6 +272,7 @@ export class Game {
   start() {
     if (this.lost) return
     this.release()
+    this.leaveShare()
     this.mode = 'play'
     this.run = new Run(this.attack.events)
     this.cursor = this.elapsed = 0
@@ -308,7 +341,13 @@ export class Game {
     return this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')
   }
   private get moving() {
-    return !this.paused && !this.lost && this.mode !== 'ready' && this.mode !== 'clear'
+    return (
+      (!this.shared || !!this.proof) &&
+      !this.paused &&
+      !this.lost &&
+      this.mode !== 'ready' &&
+      this.mode !== 'clear'
+    )
   }
   private get split() {
     return this.mode === 'replay'
@@ -334,6 +373,8 @@ export class Game {
       grazes: this.run.grazes,
       profile: this.profile,
       lost: this.lost,
+      shared: this.shared?.cleared ? 'clear' : this.shared ? 'death' : undefined,
+      recorded: this.shared ? Math.min(this.cursor, this.shared.samples.length - 1) : undefined,
       hit: this.run.result === 'hit' ? this.run.tick : null,
       focus: this.focus,
       warning: this.warning,
@@ -356,6 +397,7 @@ export class Game {
     if (this.run.grazes > g) this.synth.graze()
     if (this.run.result) {
       this.profile = this.run.profile
+      this.onFinish?.(this.run, this.attack, this.index + 1)
       this.mode = this.run.result === 'hit' ? 'impact' : 'clear'
       this.release(true)
       if (this.mode === 'impact') this.synth.impact()
@@ -425,6 +467,13 @@ export class Game {
         this.run.result === 'hit'
           ? { point: this.run.point, tick: this.run.tick, progress: u * u * (3 - 2 * u) }
           : undefined,
+      recorded: this.shared
+        ? {
+            ...this.shared.samples[Math.min(this.cursor, this.shared.samples.length - 1)],
+            tick: Math.min(this.cursor, this.shared.samples.length - 1),
+            hit: !this.shared.cleared && this.cursor >= this.shared.survivedFrames,
+          }
+        : undefined,
       split: this.split,
       reduced: this.reduced.matches,
       commission: this.commission,
