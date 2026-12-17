@@ -1,0 +1,216 @@
+import { useLayoutEffect, useState, useRef } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Game } from './game'
+import { Paper, two, type Controls } from './Paper'
+import './style.css'
+
+function Speaker({ on }: { on: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M2 8h3l5-4v12l-5-4H2Z" />
+      {on ? <path d="M13 7q3 3 0 6M16 4q6 6 0 12" /> : <path d="m13.5 8 4.5 4.5M18 8l-4.5 4.5" />}
+    </svg>
+  )
+}
+function Header({ game, v }: Controls) {
+  return (
+    <header className="row">
+      <div className="brand">
+        <span>Q.E.D.</span>
+        <small>A proof of survival</small>
+      </div>
+      <nav>
+        <button aria-label="Sound" className="pill" aria-pressed={v.sound} onClick={() => game.sound()}>
+          <Speaker on={v.sound} />
+          {v.sound ? 'Sound on' : 'Sound off'}
+        </button>
+        <button
+          className="pause"
+          aria-label={v.paused ? 'Resume' : v.mode === 'ready' || v.mode === 'clear' ? 'Play' : 'Pause'}
+          onClick={() => game.toggle()}
+        >
+          {v.paused || v.mode === 'ready' || v.mode === 'clear' ? '▶' : 'Ⅱ'}
+        </button>
+      </nav>
+    </header>
+  )
+}
+function HUD({ game, v }: Controls) {
+  const replay = v.mode === 'replay',
+    preview = v.mode === 'ready',
+    inspect = v.mode === 'inspect'
+  return (
+    <>
+      {replay ? (
+        <div className="death">
+          <h2>THERE WAS A WAY.</h2>
+          <div className="panes">
+            <label>
+              YOUR RUN <span>· {v.hit}</span>
+            </label>
+            <label>
+              THE WITNESS <span>· {v.tick}</span>
+            </label>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="frame">
+            <b />
+            <b />
+            <b />
+            <b />
+            {[0, 64, 128, 192, 256, 320, 384, 448].map((y) => (
+              <span key={y} style={{ top: (y / 448) * 100 + '%' }}>
+                {String(y).padStart(3, '0')}
+              </span>
+            ))}
+          </div>
+          <div className="hud row">
+            <div>
+              <small>{preview ? 'Preview' : inspect ? 'Witness' : 'Survival'}</small>
+              <div>{preview ? v.attack.id : (v.tick / 60).toFixed(2) + ' s'}</div>
+            </div>
+            <div>
+              <small>Graze</small>
+              <div>
+                <em>✦</em> {String(v.grazes).padStart(3, '0')}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+      {v.alert && <div className="warning">Uncertified · no proven path</div>}
+      {v.lost ? (
+        <div className="center">Graphics context lost. Waiting for recovery…</div>
+      ) : v.paused && !replay && !inspect ? (
+        <button className="center" onClick={() => game.toggle()}>
+          Paused · Resume ▶
+        </button>
+      ) : v.mode === 'clear' ? (
+        <button className="center clear" onClick={() => game.start()}>
+          ∎ Q.E.D.<small>All 1,200 ticks survived. Play again ↻</small>
+        </button>
+      ) : null}
+    </>
+  )
+}
+function Toolbar({ game, v }: Controls) {
+  const replay = v.mode === 'replay',
+    inspect = v.mode === 'inspect',
+    preview = v.mode === 'ready'
+  return (
+    <div className="toolbar">
+      {replay || inspect ? (
+        <div className="transport">
+          <button aria-label={v.paused ? 'Play witness' : 'Pause witness'} onClick={() => game.toggle()}>
+            {v.paused ? '▶' : 'Ⅱ'}
+          </button>
+          <button aria-label="Playback speed" onClick={() => game.toggleSpeed()}>
+            {v.speed}×
+          </button>
+          <input
+            aria-label="Witness timeline"
+            type="range"
+            min="0"
+            max="1199"
+            value={v.tick}
+            onChange={(e) => game.seek(+e.target.value)}
+          />
+          <small>{two(Math.floor(v.tick / 60))} / 20 s</small>
+          {inspect && <button onClick={() => game.leaveInspect()}>Back</button>}
+        </div>
+      ) : (
+        <div className="keys">
+          <span>
+            <kbd>WASD</kbd> Move
+          </span>
+          <span>
+            <kbd>Shift</kbd> Focus
+          </span>
+          <span>
+            <kbd>R</kbd> Retry
+          </span>
+        </div>
+      )}
+      <div className="actions">
+        {preview ? (
+          <button className="start" onClick={() => game.start()}>
+            ▶ &nbsp; Begin run
+          </button>
+        ) : (
+          <button className="retry" onClick={() => game.start()}>
+            ↻ Retry
+          </button>
+        )}
+        <button
+          aria-pressed={v.follow}
+          onClick={() => game.toggleFollow()}
+          title="Show the next 24 ticks of the witness during play"
+        >
+          <span className="switch" /> Follow proof
+        </button>
+        <button
+          aria-pressed={v.river}
+          onClick={() => game.toggleRiver()}
+          title="Show the River of Survival"
+        >
+          <span className="switch" /> River
+        </button>
+      </div>
+    </div>
+  )
+}
+function App() {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [game, setGame] = useState<Game>()
+  const [, refresh] = useState(0)
+  const [failed, setFailed] = useState(false)
+  useLayoutEffect(() => {
+    let g: Game
+    try {
+      g = new Game(canvas.current!, () => refresh((i) => i + 1))
+    } catch (e) {
+      if (!(e instanceof Error && e.message === 'WebGL2 unavailable')) console.error(e)
+      setFailed(true)
+      return
+    }
+    setGame(g)
+    if (import.meta.env.MODE === 'verify') Object.assign(window, { qed: g })
+    return () => g.dispose()
+  }, [])
+  const v = game?.snapshot()
+  return (
+    <main>
+      <article className={'arena ' + (v?.mode ?? 'loading')}>
+        {game && v && <Header game={game} v={v} />}
+        <div className="stage">
+          <canvas
+            ref={canvas}
+            tabIndex={0}
+            aria-label="Survive for twenty seconds. Move with WASD, arrows or drag. Shift to focus, Space to pause and R to retry."
+          />
+          {game && v && <HUD game={game} v={v} />}
+          {failed && (
+            <div className="center">
+              WebGL2 is unavailable. Enable hardware acceleration, restart your browser and reload.
+            </div>
+          )}
+        </div>
+        {game && v && <Toolbar game={game} v={v} />}
+      </article>
+      {game && v && <Paper game={game} v={v} />}
+    </main>
+  )
+}
+createRoot(document.getElementById('root')!).render(<App />)
