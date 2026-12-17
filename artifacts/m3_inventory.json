@@ -1,0 +1,61 @@
+{
+  "snapshotCount": 16,
+  "snapshotCpu": [
+    1,
+    1,
+    4,
+    1,
+    2,
+    16,
+    2,
+    4,
+    2,
+    4,
+    1,
+    16,
+    16,
+    8,
+    1,
+    1
+  ],
+  "image": "node@sha256:5d33add4a73ccf344c582ccb0cf5c7adb26596b3e82e9cfc859e75febc7843c4",
+  "runnerSha256": "a63f33e4e2cc2a2e5a884f5187fd056d1ffc0b691f03d63abecadea313f8c7e9",
+  "before": {
+    "count": 0,
+    "cpu": 0,
+    "states": [],
+    "running": 0
+  },
+  "afterProofs": {
+    "count": 0,
+    "cpu": 0,
+    "states": [],
+    "running": 0
+  },
+  "afterRuns": {
+    "count": 0,
+    "cpu": 0,
+    "states": [],
+    "running": 0
+  },
+  "afterForcedError": {
+    "count": 0,
+    "cpu": 0,
+    "states": [],
+    "running": 0
+  },
+  "final": {
+    "count": 0,
+    "cpu": 0,
+    "states": [],
+    "running": 0
+  },
+  "afterBrowser": {
+    "utc": "2026-12-17T19:28:19.739Z",
+    "count": 0,
+    "running": 0,
+    "cpu": 0,
+    "states": [],
+    "freeSlots": 5
+  }
+}
