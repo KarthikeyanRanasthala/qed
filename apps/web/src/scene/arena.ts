@@ -96,6 +96,7 @@ export class Arena {
   private scene = new T.Scene()
   private camera = new T.OrthographicCamera(0, W, HEAD, -H, 0.1, 260)
   private field = new Field()
+  private emitter = new T.Vector2()
   private boss = new Obelisk()
   private shots = new Shots(this.scene)
   private renderer: T.WebGLRenderer
@@ -145,10 +146,7 @@ export class Arena {
     this.active = active
     this.pulse = pulse
     const initial = attack.events[0]
-    this.field.center.set(
-      initial.x > 0 && initial.x < W ? initial.x : 192,
-      initial.y > 12 ? initial.y : 136,
-    )
+    this.emitter.set(initial.x > 0 && initial.x < W ? initial.x : 192, initial.y > 12 ? initial.y : 136)
   }
   resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas
@@ -213,16 +211,25 @@ export class Arena {
       const witness = f.witness && !frozen
       const pulse = this.pulse[tick]
       this.field.player.set(...point)
+      if (f.commission) this.field.center.set(W / 2, 192)
+      else this.field.center.copy(this.emitter)
       this.field.update(tick, f.proof, pulse, f.showRiver)
       this.boss.animate(
-        tick + f.previewTime,
+        (f.commission ? 0 : tick) + f.previewTime,
         pulse,
         f.commission?.source.split('\n') ?? this.lines,
         this.active[tick],
-        f.commission?.status === 'writing',
+        !!f.commission,
       )
-      this.shots.draw(this.cursors[i](tick), tick, point, this.level < 2, witness ? [] : f.sparks)
-      if (f.proof && (witness || f.follow) && !frozen) this.shots.route(f.proof.path, tick, !witness)
+      this.shots.draw(
+        f.commission ? [] : this.cursors[i](tick),
+        tick,
+        point,
+        this.level < 2,
+        witness ? [] : f.sparks,
+      )
+      if (!f.commission && f.proof && (witness || f.follow) && !frozen)
+        this.shots.route(f.proof.path, tick, !witness)
       renderer.setRenderTarget(this.target)
       renderer.clear()
       renderer.render(this.scene, this.camera)

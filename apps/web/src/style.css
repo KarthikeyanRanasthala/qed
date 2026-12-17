@@ -998,3 +998,250 @@ footer small {
 .register details .row {
   margin-top: 6px;
 }
+
+/* The synthesis chamber shares the obelisk, camera and projection with play. */
+.forge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 17%, #06070b52 51%, #06070bef 77%);
+  text-align: center;
+}
+.forge-title,
+.forge-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.forge-title {
+  top: 5%;
+}
+.forge-title small,
+.forge-caption b,
+.draft-steps,
+.computed,
+.lift,
+.status-dot,
+.toolbar > small {
+  font: 500 10px/1.5 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.forge-title small,
+.forge-caption b,
+.toolbar > small {
+  color: var(--gold);
+  letter-spacing: 0.21em;
+}
+.forge-title h2 {
+  font: 480 clamp(28px, 3.25vw, 56px) / 1.12 var(--serif);
+  margin: 11px 0 0;
+  letter-spacing: -0.035em;
+}
+.forge-caption {
+  bottom: 4%;
+}
+.forge-caption p {
+  font: italic clamp(15px, 1.45vw, 22px) / 1.15 var(--serif);
+  margin: 10px auto 0;
+  max-width: 90%;
+  color: #f9e8cb;
+}
+.engraver {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(var(--board) * 0.87);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e2a24957;
+  border-radius: 50%;
+  box-shadow:
+    0 0 60px #dd770412,
+    inset 0 0 40px #e981071a;
+  background: repeating-conic-gradient(from 0deg, #efbf706b 0deg 0.22deg, transparent 0.22deg 3deg);
+  mask-image: radial-gradient(
+    circle,
+    transparent 26%,
+    black 27%,
+    #0004 28%,
+    transparent 29%,
+    transparent 46%,
+    black 47%,
+    black 100%
+  );
+}
+.engraver .rosette {
+  width: 96%;
+  color: #f6b25d;
+  opacity: 0.48;
+  animation: orbit 44s linear infinite;
+}
+.engraver:before,
+.engraver:after {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border: 1px solid #ffb93688;
+  border-radius: 50%;
+  box-shadow: 0 0 15px #ffac4220;
+}
+.engraver:after {
+  inset: 13%;
+  border-style: dashed;
+  animation: orbit 32s linear infinite reverse;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.drafting .title {
+  min-height: 95px;
+}
+.draft-steps {
+  display: flex;
+  justify-content: space-between;
+  margin: 18px 0 8px;
+  color: #807562;
+  letter-spacing: 0.02em;
+}
+.draft-steps span {
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
+}
+.draft-steps span:first-child,
+.draft-steps .current {
+  color: var(--red);
+  border-color: currentColor;
+}
+.authored .code {
+  max-height: clamp(138px, 21vh, 228px);
+  min-height: 76px;
+}
+.authored .code > div {
+  padding-block: 1px;
+  gap: 7px;
+}
+.authored code,
+.authored .no {
+  font-size: clamp(10px, 2.75cqw, 12px);
+  line-height: 1.4;
+}
+.authored .code .removed {
+  background: #b9342415;
+  border-color: #aa3224;
+}
+.authored .code .added {
+  background: #00745113;
+  border-color: #007451;
+}
+.authored .code :is(.added, .removed) span {
+  color: inherit;
+}
+.authored .origin {
+  letter-spacing: 0.055em;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.flood .plot {
+  animation: drawProof 0.85s cubic-bezier(0.23, 0.75, 0.4, 1) both;
+}
+@keyframes drawProof {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.awaiting {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  color: #746551;
+  font-style: italic;
+}
+.computed,
+.lift {
+  display: block;
+  letter-spacing: 0;
+  margin-top: 5px;
+  color: #086358;
+}
+.lift {
+  color: var(--red);
+}
+.rejection {
+  color: var(--red);
+  font: italic 16px var(--serif);
+  margin: 10px 0 0;
+}
+.heat .target {
+  border-color: #aa3224b3;
+}
+.summon button:disabled {
+  opacity: 0.55;
+}
+.summon {
+  padding-top: 3px;
+}
+.authored .ticker {
+  font-size: 14px;
+}
+@media (min-width: 841px) {
+  .paper.authored:has(.register) :is(.theorem, .strip, .footprint, .listing) {
+    padding-block: 9px;
+  }
+  .authored .heat {
+    width: 60px;
+  }
+  .authored .register {
+    gap: 4px;
+    padding-block: 8px;
+  }
+  .authored .rosette {
+    max-width: 88px;
+  }
+  .authored .theorem p {
+    margin-top: 7px;
+  }
+  .authored .stats {
+    margin-top: 12px;
+  }
+  .authored .graph {
+    height: 48px;
+  }
+  .authored .register {
+    font-size: 10.5px;
+  }
+}
+@media (max-width: 840px) {
+  .forge-title {
+    top: 4%;
+  }
+  .forge-caption {
+    bottom: 1%;
+  }
+  .forge-title small,
+  .forge-caption b {
+    font-size: 9px;
+  }
+  .forge-caption p {
+    margin-top: 3px;
+    font-size: 14px;
+  }
+  .engraver {
+    width: calc(var(--board) * 0.78);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .engraver:after,
+  .engraver .rosette,
+  .flood .plot {
+    animation: none;
+  }
+}

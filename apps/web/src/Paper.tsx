@@ -1,5 +1,6 @@
+import { diff } from './diff'
 import { Live, connected } from './live'
-import { Fragment, memo, useState } from 'react'
+import { Fragment, memo, useState, useRef, useEffect } from 'react'
 import { CELL, FRAMES, families, type Part } from '@qed/engine'
 import type { Game, View } from './game'
 import type { CommissionViewState } from './source'
@@ -29,36 +30,28 @@ function partCode({ primitive, ...fields }: Part) {
   })
   return primitive + '({ ' + args.join(', ') + ' })'
 }
-export function diff(before: string, after: string) {
-  const old = before.split('\n'),
-    next = after.split('\n')
-  let first = 0,
-    end = 0
-  while (first < old.length && old[first] === next[first]) first++
-  while (
-    end < Math.min(old.length, next.length) - first &&
-    old[old.length - end - 1] === next[next.length - end - 1]
-  )
-    end++
-  return [
-    ...old.slice(0, first).map((s) => '  ' + s),
-    ...old.slice(first, old.length - end).map((s) => '− ' + s),
-    ...next.slice(first, next.length - end).map((s) => '+ ' + s),
-    ...next.slice(next.length - end).map((s) => '  ' + s),
-  ]
-}
 const Listing = memo(function Listing({
   attack,
   active,
   commission,
 }: Pick<View, 'attack' | 'active' | 'commission'>) {
+  const listing = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = listing.current
+    if (el) el.scrollTop = commission ? el.scrollHeight : 0
+  }, [commission?.source, attack.hash])
   const lines = commission
     ? commission.previous !== undefined
       ? diff(commission.previous, commission.source)
       : commission.source.split('\n')
-    : attack.score.parts.map(partCode)
+    : (attack.source?.split('\n') ?? attack.score.parts.map(partCode))
+  let part = -1
+  const partOf = lines.map((line) => {
+    if (/^\s*(?:ring|petal|fan|cross|spiral|curtain|rain|orbit)\s*\(/.test(line)) part++
+    return part
+  })
   return (
-    <div className="code" tabIndex={0} aria-label="Attack score">
+    <div className="code" ref={listing} tabIndex={0} aria-label="Attack score">
       {lines.map((line, i) => (
         <div
           className={
@@ -68,7 +61,7 @@ const Listing = memo(function Listing({
                 : line[0] === '+'
                   ? 'added'
                   : ''
-              : active & (1 << i)
+              : partOf[i] >= 0 && active & (1 << partOf[i])
                 ? 'firing'
                 : ''
           }
@@ -109,8 +102,8 @@ const CountPath = memo(function CountPath({ counts }: { counts: Uint16Array }) {
   )
 })
 function Strip({ game, v, commission }: { game: Game; v: View; commission?: CommissionViewState }) {
-  const counts = commission?.counts ?? v.proof?.counts,
-    t = v.tick
+  const counts = commission ? commission.counts : v.proof?.counts,
+    t = commission?.failedAt ?? v.tick
   return (
     <div className="strip">
       <div className="row">
@@ -121,9 +114,16 @@ function Strip({ game, v, commission }: { game: Game; v: View; commission?: Comm
           {counts ? fmt(counts[t]) : '—'} <b>at t = {t}</b>
         </span>
       </div>
-      <div className="graph">
-        {counts && <CountPath counts={counts} />}
-        <div className="cursor" style={{ left: (t / 1199) * 100 + '%' }} />
+      <div
+        key={
+          commission ? String(commission.ordinal) + String(!!counts) : v.attack.hash + String(!!counts)
+        }
+        className={'graph ' + (commission || v.attack.source ? 'flood' : '')}
+      >
+        {counts ? <CountPath counts={counts} /> : <span className="awaiting">Awaiting proof data</span>}
+        {(!commission || commission.failedAt !== undefined) && (
+          <div className="cursor" style={{ left: ((commission?.failedAt ?? t) / 1199) * 100 + '%' }} />
+        )}
         <input
           aria-label="Seek proof by tick"
           aria-valuetext={'Tick ' + t + ', ' + (counts?.[t] ?? 0) + ' globally viable cells'}
@@ -131,7 +131,7 @@ function Strip({ game, v, commission }: { game: Game; v: View; commission?: Comm
           min="0"
           max={FRAMES - 1}
           value={t}
-          disabled={!v.proof}
+          disabled={!v.proof || !!commission}
           onChange={(e) => game.seek(+e.target.value)}
         />
       </div>
@@ -140,15 +140,28 @@ function Strip({ game, v, commission }: { game: Game; v: View; commission?: Comm
           <span key={n}>{n}s</span>
         ))}
       </div>
-      {commission?.failedAt !== undefined && (
-        <button onClick={() => game.seek(commission.failedAt!)}>
-          Spawn frontier empty at {commission.failedAt}
-        </button>
+      {commission?.rejection && (
+        <p className="rejection">
+          {commission.interrupted ? 'Interrupted' : 'Rejected'} · {commission.rejection}
+        </p>
+      )}
+      {(commission?.elapsedMs ?? (!commission && v.attack.elapsedMs)) && (
+        <small className="computed">
+          Computed in {Math.round(commission?.elapsedMs ?? v.attack.elapsedMs!)} ms · replayed
+        </small>
       )}
     </div>
   )
 }
-function Footprint({ profile, verified }: { profile?: number[]; verified?: boolean }) {
+function Footprint({
+  profile,
+  verified,
+  attack,
+}: {
+  profile?: number[]
+  verified?: boolean
+  attack?: View['attack']
+}) {
   const [cell, setCell] = useState<number>()
   const values = profile?.slice(0, 16) ?? Array(16).fill(0)
   const pct = (n: number) => (n * 100).toFixed(1) + '%'
@@ -172,11 +185,23 @@ function Footprint({ profile, verified }: { profile?: number[]; verified?: boole
                 label(values.indexOf(Math.max(...values)))
               : 'Complete a run to map your movement.'}
         </p>
+        {attack?.origin === 'Commission' && attack.lift && (
+          <small className="lift">
+            {['Upper left', 'Upper right', 'Bottom left', 'Bottom right'][attack.quadrant!]} ·{' '}
+            {attack.lift.toFixed(2)}× targeting
+          </small>
+        )}
       </div>
       <div className="heat" aria-label="4 by 4 occupancy" onMouseLeave={() => setCell(undefined)}>
         {values.map((n, i) => (
           <span
             tabIndex={0}
+            className={
+              attack?.origin === 'Commission' &&
+              attack.quadrant === Math.floor(i / 8) * 2 + Math.floor((i % 4) / 2)
+                ? 'target'
+                : ''
+            }
             key={i}
             style={{ background: 'rgba(173,47,30,' + (0.045 + n * 0.9) + ')' }}
             aria-label={label(i) + ' ' + pct(n)}
@@ -220,13 +245,23 @@ export const Rosette = memo(function Rosette({ index = 0 }: { index?: number }) 
   )
 })
 export function Paper({ game, v }: Controls) {
-  const { attack, index, proof } = v,
+  const { attack, index, commission } = v,
+    proof = commission ? undefined : v.proof,
     list = game.source.catalog
   function change(i: number) {
-    game.select((i + list.length) % list.length)
+    game.select(
+      index >= list.length && i >= list.length
+        ? i > index
+          ? 0
+          : list.length - 1
+        : (i + list.length) % list.length,
+    )
   }
   return (
-    <aside className="paper" aria-label="Proof sheet">
+    <aside
+      className={'paper ' + (commission || attack.source ? 'authored' : '')}
+      aria-label="Proof sheet"
+    >
       <div className="paperHead row">
         <strong>Proof sheet</strong>
         <div className="bookNav">
@@ -244,6 +279,11 @@ export function Paper({ game, v }: Controls) {
                 e.target.blur()
               }}
             >
+              {index >= list.length && (
+                <option value={index}>
+                  {attack.id} · {attack.title}
+                </option>
+              )}
               {Object.keys(families).map((family) => (
                 <optgroup key={family} label={family.toUpperCase()}>
                   {list.map((l, i) =>
@@ -262,68 +302,104 @@ export function Paper({ game, v }: Controls) {
           </button>
         </div>
       </div>
-      <div className="theorem">
-        <div className="title">
-          <div>
-            <div className="origin">
-              <strong>{attack.score.family}</strong> <span>·</span>{' '}
-              {attack.origin === 'Seed' ? 'Seed library' : attack.origin}
+      {commission ? (
+        <div className="theorem drafting">
+          <div className="title">
+            <div>
+              <div className="origin">
+                <strong>{commission.family}</strong> · Personal commission
+              </div>
+              <h1 className="long">Draft {commission.ordinal} / 3</h1>
             </div>
-            <h1 className={attack.title.length > 12 ? 'long' : ''}>{attack.title}</h1>
+            <Rosette index={commission.ordinal} />
           </div>
-          <Rosette index={index} />
-        </div>
-        <p>
-          {proof
-            ? 'There exists a path through all 1,200 ticks.'
-            : v.warning
-              ? 'Proof unavailable.'
-              : 'Checking the path through all 1,200 ticks…'}
-        </p>
-        <div
-          style={{ visibility: proof ? 'visible' : 'hidden' }}
-          className="math"
-          aria-label="There exists a path gamma with strictly positive clearance for every tick from 0 to 1199"
-        >
-          ∃ <i>γ</i> &nbsp; ∀ <i>t</i> ∈ {'{0, …, 1199}'}, &nbsp; <i>d</i>(<i>γ</i>(<i>t</i>), <i>B</i>
-          <sub>t</sub>) &gt; 0
-        </div>
-        <div className="stats">
-          <div>
-            Narrowest gap
-            <b title={'At tick ' + proof?.narrowest.frame}>
-              {proof ? proof.narrowest.cells * CELL : '—'} <small>px</small>
-            </b>
-          </div>
-          <div>
-            Min. clearance
-            <b
-              title={
-                proof ? proof.verification.margin + ' px at tick ' + proof.verification.closest : ''
-              }
-            >
-              {proof ? proof.verification.margin.toFixed(3) : '—'} <small>px</small>
-            </b>
-          </div>
-          <div className="seal">
-            {proof ? (
-              <Fragment key={attack.hash}>
-                <div className="stamp">∎ Q.E.D.</div>
-                <small>Proved in {proof.ms.toFixed(1)} ms</small>
-              </Fragment>
-            ) : v.warning ? (
-              'Unverified'
-            ) : (
-              'Verifying…'
-            )}
+          <p>
+            {commission.status === 'queued'
+              ? commission.rejection
+                ? 'Waiting for a library match.'
+                : 'Preparing the prover…'
+              : commission.status === 'proving'
+                ? 'Checking every tick in Daytona…'
+                : commission.previous
+                  ? 'Revising the rejected score.'
+                  : 'The Architect is writing for your movement.'}
+          </p>
+          <div className="draft-steps">
+            <span>01 · Compose</span>
+            <span className={commission.status === 'proving' ? 'current' : ''}>02 · Prove</span>
+            <span>03 · Replay</span>
           </div>
         </div>
-        {v.warning && <p role="alert">{v.warning}</p>}
-      </div>
+      ) : (
+        <div className="theorem">
+          <div className="title">
+            <div>
+              <div className="origin">
+                <strong>{attack.score.family}</strong> <span>·</span>{' '}
+                {attack.origin === 'Seed'
+                  ? 'Seed library'
+                  : attack.origin === 'Commission'
+                    ? 'Personal · Written for you'
+                    : v.shared
+                      ? 'Shared replay'
+                      : 'Library fallback'}
+              </div>
+              <h1 className={attack.title.length > 12 ? 'long' : ''}>{attack.title}</h1>
+            </div>
+            <Rosette index={index} />
+          </div>
+          <p>
+            {proof
+              ? 'There exists a path through all 1,200 ticks.'
+              : v.warning
+                ? 'Proof unavailable.'
+                : 'Checking the path through all 1,200 ticks…'}
+          </p>
+          <div
+            style={{ visibility: proof ? 'visible' : 'hidden' }}
+            className="math"
+            aria-label="There exists a path gamma with strictly positive clearance for every tick from 0 to 1199"
+          >
+            ∃ <i>γ</i> &nbsp; ∀ <i>t</i> ∈ {'{0, …, 1199}'}, &nbsp; <i>d</i>(<i>γ</i>(<i>t</i>), <i>B</i>
+            <sub>t</sub>) &gt; 0
+          </div>
+          <div className="stats">
+            <div>
+              Narrowest gap
+              <b title={'At tick ' + proof?.narrowest.frame}>
+                {proof ? proof.narrowest.cells * CELL : '—'} <small>px</small>
+              </b>
+            </div>
+            <div>
+              Min. clearance
+              <b
+                title={
+                  proof ? proof.verification.margin + ' px at tick ' + proof.verification.closest : ''
+                }
+              >
+                {proof ? proof.verification.margin.toFixed(3) : '—'} <small>px</small>
+              </b>
+            </div>
+            <div className="seal">
+              {proof ? (
+                <Fragment key={attack.hash}>
+                  <div className="stamp">∎ Q.E.D.</div>
+                  <small>Proved in {proof.ms.toFixed(1)} ms</small>
+                </Fragment>
+              ) : v.warning ? (
+                'Unverified'
+              ) : (
+                'Verifying…'
+              )}
+            </div>
+          </div>
+          {v.warning && <p role="alert">{v.warning}</p>}
+        </div>
+      )}
       <section className="listing">
         <div className="row">
           <h3>
-            <i>I.</i> Attack score
+            <i>I.</i> {commission?.previous ? 'Repair diff' : commission ? 'Live score' : 'Attack score'}
           </h3>
           <small>{v.commission?.status ?? attack.score.parts.length + ' parts'}</small>
         </div>
@@ -332,7 +408,9 @@ export function Paper({ game, v }: Controls) {
       <Strip game={game} v={v} commission={v.commission} />
       {connected ? (
         <Live game={game} v={v}>
-          {(profile, verified) => <Footprint profile={profile} verified={verified} />}
+          {(profile, verified) => (
+            <Footprint profile={profile} verified={verified} attack={commission ? undefined : attack} />
+          )}
         </Live>
       ) : (
         <Footprint profile={v.profile} />
@@ -341,7 +419,8 @@ export function Paper({ game, v }: Controls) {
         <small>QED1 · {attack.hash.slice(0, 10)}</small>
         <span>∎</span>
         <small>
-          Folio {two(index + 1)} / {two(list.length)}
+          Folio {two(index + 1)}
+          {index < list.length ? ' / ' + two(list.length) : ''}
         </small>
       </footer>
     </aside>

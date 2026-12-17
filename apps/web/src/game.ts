@@ -4,6 +4,8 @@ import { Run, quantize, schedule } from './run'
 import { Synth } from './audio'
 import {
   seeds,
+  delivered,
+  type OfferedLemma,
   type Attack,
   type AttackSource,
   type Certificate,
@@ -181,6 +183,7 @@ export class Game {
     this.notify()
   }
   watchReplay(replay: {
+    delivery?: OfferedLemma
     number: number
     version: string
     proofHash: string
@@ -190,14 +193,14 @@ export class Game {
     survivedFrames: number
   }) {
     const index = replay.number - 1
-    const attack = this.source.load(index)
+    const attack = replay.delivery ? delivered(replay.delivery, 'Library') : this.source.load(index)
     if (attack.hash !== replay.proofHash || attack.version !== replay.version)
       throw Error('Unknown proof')
     const inputs = decodeInputs(replay.inputs, replay.nonce, replay.proofHash)
     const r = reconstruct(attack.events, inputs)
     if (r.cleared !== replay.cleared || r.survivedFrames !== replay.survivedFrames)
       throw Error('Replay mismatch')
-    this.select(index)
+    this.select(index, attack)
     this.shared = r
     this.mode = 'replay'
     this.elapsed = 900
@@ -209,12 +212,16 @@ export class Game {
     if (this.shared) history.replaceState(null, '', '/')
     this.shared = undefined
   }
-  select(index: number) {
+  offer(a: OfferedLemma, personal: boolean) {
+    this.select(a.number - 1, delivered(a, personal ? 'Commission' : 'Library'))
+  }
+  select(index: number, remote?: Attack) {
+    this.commission = undefined
     this.leaveShare()
     this.release()
     this.worker?.terminate()
     this.index = index
-    this.attack = this.source.load(index)
+    this.attack = remote ?? this.source.load(index)
     this.run = new Run(this.attack.events)
     this.mode = 'ready'
     this.paused = false
@@ -226,7 +233,7 @@ export class Game {
     // Only reuse bundled, immutable scores. A remote delivery has to prove
     // its own version, events and bytes even if its claimed hash is familiar.
     this.proof =
-      this.source === seeds && this.attack.version === 'QED1' && !this.attack.encoded
+      !remote && this.source === seeds && this.attack.version === 'QED1' && !this.attack.encoded
         ? this.cache.get(this.attack.hash)
         : undefined
     this.cursor = plates[index] ?? 230
@@ -239,15 +246,17 @@ export class Game {
         worker.terminate()
         this.worker = undefined
         if (!proof) {
-          if (this.cache.size && index !== this.good) this.select(this.good)
+          if (remote || (this.cache.size && index !== this.good)) this.select(this.good)
           this.warning = 'Proof check failed. Reload to try again.'
         } else {
           this.proof = proof
-          this.cache.set(this.attack.hash, proof)
+          if (!remote) this.cache.set(this.attack.hash, proof)
+          if (remote && this.mode === 'ready')
+            this.cursor = Math.max(230, Math.min(1120, proof.peakFrame))
           if (this.source !== seeds && this.cache.size > 1) {
             for (const hash of this.cache.keys()) if (hash !== this.attack.hash) this.cache.delete(hash)
           }
-          this.good = index
+          if (!remote) this.good = index
           if (!this.paused && !document.hidden) this.synth.stamp()
         }
         this.changed()
@@ -256,12 +265,20 @@ export class Game {
       worker.onerror = () => finish()
       worker.postMessage(this.attack)
     } else {
-      this.good = index
+      if (!remote) this.good = index
       this.synth.stamp()
     }
     this.changed()
   }
   setCommission(value?: CommissionViewState) {
+    if (value && !this.commission) {
+      this.release()
+      this.cursor = 0
+      this.elapsed = 0
+      this.previewTime = 0
+      this.mode = 'ready'
+      this.paused = false
+    }
     this.commission = value
     this.changed()
   }
@@ -271,6 +288,7 @@ export class Game {
   }
   start() {
     if (this.lost) return
+    this.commission = undefined
     this.release()
     this.leaveShare()
     this.mode = 'play'
@@ -455,16 +473,16 @@ export class Game {
     const f: Frame = {
       previewTime: preview ? this.previewTime : 0,
       tick: this.cursor,
-      player,
+      player: this.commission ? [-900, -900] : player,
       proof: this.proof,
       alert: this.run.outside || this.mode === 'impact',
       focus: this.focus,
       follow: this.follow,
-      showRiver: this.river,
+      showRiver: !this.commission && this.river,
       sparks: this.run.sparks,
       witness,
       hit:
-        this.run.result === 'hit'
+        !this.commission && this.run.result === 'hit'
           ? { point: this.run.point, tick: this.run.tick, progress: u * u * (3 - 2 * u) }
           : undefined,
       recorded: this.shared

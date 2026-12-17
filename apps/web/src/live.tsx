@@ -74,7 +74,9 @@ function RecordSheet({ game, v, children }: LiveProps) {
   const paper = useQuery(api.lemma.paper, { number: v.index + 1 })
   const links = useQuery(api.runs.links, me ? { token } : 'skip')
   const recent = useQuery(api.feed.recent, {})
-  const boss = useQuery(api.boss.current, { token })
+  const summon = useMutation(api.commission.summon)
+  const shown = useRef('')
+  const [busy, setBusy] = useState(false)
   const commission = useQuery(api.commission.view, { token })
   const result = useQuery(api.runs.status, claim && me ? { token, nonce: claim.nonce } : 'skip')
   const replay = useQuery(api.attacks.lookupByShare, link ? { shareId: link } : 'skip')
@@ -130,7 +132,70 @@ function RecordSheet({ game, v, children }: LiveProps) {
   const verified = result?.verified === 'ok'
   const live = online && me && paper?.proofHash === v.attack.hash
   const mine = claim?.number === v.index + 1 && !v.shared
-  const next = boss?.next
+  const active =
+    !!commission && !commission.attack && ['queued', 'writing', 'proving'].includes(commission.status)
+  const eligible = !!me && me.deaths >= 2
+  const offered = commission?.late ?? commission?.attack
+  useEffect(() => {
+    if (
+      !commission ||
+      (link && location.pathname !== '/') ||
+      v.shared ||
+      ['play', 'inspect', 'impact'].includes(v.mode)
+    )
+      return
+    const key = commission.selected
+      ? commission.id + '/' + commission.selected
+      : [
+          commission.id,
+          commission.status,
+          commission.ordinal,
+          commission.source,
+          commission.draft,
+          commission.selected,
+        ].join('/')
+    if (key === shown.current) return
+    shown.current = key
+    const f = commission.failure
+    const rejection = f
+      ? f.reason === 'no-path'
+        ? 'No proven path at t = ' + ((f.frame ?? 0) / 60).toFixed(1) + ' s'
+        : f.reason === 'idle'
+          ? 'Idle clear rejected'
+          : f.detail
+      : undefined
+    if (active) {
+      game.setCommission({
+        status: commission.status,
+        source: commission.source,
+        family: commission.family,
+        previous: commission.previous,
+        ordinal: commission.ordinal ?? 1,
+        failedAt: f?.frame,
+        rejection,
+        interrupted: commission.interrupted,
+        counts: commission.counts ? new Uint16Array(commission.counts) : undefined,
+        elapsedMs: commission.elapsedMs,
+      })
+    } else if (commission.attack) {
+      try {
+        game.offer(commission.attack, commission.status === 'ready')
+      } catch {
+        game.setCommission()
+        setError('Unable to read proof')
+      }
+    } else game.setCommission()
+  }, [game, commission, active, v.mode, v.shared])
+  const request = async () => {
+    setBusy(true)
+    try {
+      await summon({ token, nonce: random(16) })
+    } catch {
+      setError('Could not commission a lemma')
+    } finally {
+      setBusy(false)
+    }
+  }
   const others = links?.filter((r) => !mine || r.nonce !== claim?.nonce)
   const toggleShare = async (nonce: string, enabled: boolean) => {
     try {
@@ -143,7 +208,13 @@ function RecordSheet({ game, v, children }: LiveProps) {
   return (
     <>
       {children(me?.samples ? me.fingerprint : v.profile, !!me?.samples)}
-      <section className="register" aria-label="World record" data-live={!!live}>
+      <section
+        className="register"
+        aria-label="World record"
+        data-live={!!live}
+        data-commission={commission?.id}
+        data-stage={commission?.status}
+      >
         <div className="row">
           <strong>{live ? '● Live' : '○ Local'}</strong>
           {live && (
@@ -201,15 +272,30 @@ function RecordSheet({ game, v, children }: LiveProps) {
           </details>
         )}
         {error && <div role="status">{error}</div>}
-        {live &&
-          commission?.status === 'library' &&
-          next &&
-          next.number !== v.index + 1 &&
-          next.number <= game.source.catalog.length && (
-            <button onClick={() => game.select(next.number - 1)}>
-              Suggested lemma · {next.title} →
-            </button>
-          )}
+        {live && eligible && !v.shared && (
+          <div className="row summon">
+            {active ? (
+              <span className="status-dot">Architect · {commission.status}</span>
+            ) : (
+              <button disabled={busy} onClick={request}>
+                Summon personal lemma
+              </button>
+            )}
+            {commission?.status === 'library' && <span>Library · {commission.reason}</span>}
+            {offered &&
+              !active &&
+              !['play', 'impact', 'inspect'].includes(v.mode) &&
+              offered.hash !== v.attack.hash && (
+                <button
+                  onClick={() =>
+                    game.offer(offered, !!commission?.late || commission?.status === 'ready')
+                  }
+                >
+                  Load {offered.title} →
+                </button>
+              )}
+          </div>
+        )}
       </section>
     </>
   )

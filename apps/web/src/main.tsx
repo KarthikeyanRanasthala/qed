@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Game } from './game'
-import { Paper, two, type Controls } from './Paper'
+import { Paper, Rosette, two, type Controls } from './Paper'
 import { Connection } from './live'
 import './style.css'
 
@@ -47,6 +47,43 @@ function Header({ game, v }: Controls) {
   )
 }
 function HUD({ game, v }: Controls) {
+  if (v.commission) {
+    const c = v.commission
+    return (
+      <div className="forge">
+        <div className="forge-title">
+          <small>THE ARCHITECT · {c.family?.toUpperCase()}</small>
+          <h2>
+            {c.status === 'queued'
+              ? 'Preparing the next lemma'
+              : c.status === 'proving'
+                ? 'Testing the path'
+                : c.previous
+                  ? 'Repairing the score'
+                  : 'Writing your lemma'}
+          </h2>
+        </div>
+        <div className="engraver">
+          <Rosette
+            index={['rose', 'curtain', 'fan', 'lattice', 'orbital', 'vortex'].indexOf(
+              c.family ?? 'rose',
+            )}
+          />
+        </div>
+        <div className="forge-caption">
+          <b>◇ &nbsp; DRAFT {two(c.ordinal ?? 1)} / 03 &nbsp; ◇</b>
+          <p>
+            {c.rejection ??
+              (c.status === 'queued'
+                ? 'Preparing the prover…'
+                : c.status === 'proving'
+                  ? 'Daytona · Checking 1,200 ticks'
+                  : 'Composing around your movement')}
+          </p>
+        </div>
+      </div>
+    )
+  }
   const replay = v.mode === 'replay',
     preview = v.mode === 'ready',
     inspect = v.mode === 'inspect'
@@ -107,6 +144,15 @@ function HUD({ game, v }: Controls) {
   )
 }
 function Toolbar({ game, v }: Controls) {
+  if (v.commission)
+    return (
+      <div className="toolbar">
+        <small>LIVE COMMISSION</small>
+        <button className="retry" onClick={() => game.start()}>
+          Play while waiting →
+        </button>
+      </div>
+    )
   const replay = v.mode === 'replay',
     inspect = v.mode === 'inspect',
     preview = v.mode === 'ready'

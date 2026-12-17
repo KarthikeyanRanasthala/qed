@@ -11,7 +11,7 @@ function shard(points: Point[], i: number) {
     bevelThickness: 1.1,
   })
   const rock = new T.ShaderMaterial({
-    uniforms: { index: { value: i } },
+    uniforms: { index: { value: i }, forge: { value: 0 } },
     vertexShader: `
       varying vec3 N,P;
       void main(){
@@ -21,7 +21,7 @@ function shard(points: Point[], i: number) {
       }`,
     fragmentShader: `
       varying vec3 N,P;
-      uniform float index;
+      uniform float index,forge;
       void main(){
         vec3 n=normalize(N);
         float noise=fract(sin(dot(floor(P.xy*4.),vec2(18.62,17.21)))*2753.);
@@ -30,7 +30,7 @@ function shard(points: Point[], i: number) {
         vec3 c=vec3(.048,.079,.141)*(.04+max(0.,light)*1.6+.37*fract(index*.4)+.13*noise);
         c+=vec3(.47,.6,.84)*pow(max(0.,light),6.);
         c+=vec3(1.,.47,.085)*(fleck+(1.-smoothstep(.25,.95,n.z))*(.32+1.9*max(0.,-light)));
-        gl_FragColor=vec4(c,1.);
+        c+=forge*vec3(2.6,.53,.043)*pow(1.-abs(n.z),2.)*(.37+.63*max(0.,-n.y));gl_FragColor=vec4(c,1.);
       }`,
   })
   return new T.Mesh(g, rock)
@@ -152,12 +152,16 @@ export class Obelisk {
   }
   animate(t: number, pulse: number, lines: string[], active: number, writing = false) {
     const phase = t * 0.018
-    this.group.position.y = 31 + Math.sin(phase) * 1.1
-    this.group.rotation.y = 0.17 * Math.sin(phase * 0.7) + (writing ? phase : 0)
-    this.uniforms.pulse.value = pulse
+    this.group.position.y = writing ? -192 + 4 * Math.sin(phase) : 31 + Math.sin(phase) * 1.1
+    this.group.scale.set(writing ? 3.45 : 1.23, writing ? 3.14 : 1.03, writing ? 2.4 : 1)
+    this.group.rotation.y = (writing ? 0.86 : 0.17) * Math.sin(phase * 0.7)
+    this.uniforms.pulse.value = writing ? 1 + Math.sin(phase * 3) : pulse
     this.shards.forEach((mesh, i) => {
+      mesh.material.uniforms.forge.value = writing ? 1.2 + 0.72 * Math.sin(phase * 3 + i * 0.52) : 0
       const [x, y] = pieces[i][0]
-      const drift = (writing ? 0.49 : 0.016 + 0.013 * pulse) + (i > 5 ? 0.09 * Math.sin(i + phase) : 0)
+      const drift =
+        (writing ? 0.59 + 0.12 * Math.sin(phase * 2) : 0.016 + 0.013 * pulse) +
+        (i > 5 ? 0.09 * Math.sin(i + phase) : 0)
       mesh.position.set(x * drift, y * drift, (i % 3) * 0.4)
       mesh.rotation.set(
         0.16 * Math.sin(i * 7.3 + phase * 0.35),
