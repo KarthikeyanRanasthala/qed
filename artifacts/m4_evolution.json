@@ -1,0 +1,30 @@
+{
+  "utc": "2026-12-17T20:02:28.171Z",
+  "disabledSkipped": true,
+  "enabled": true,
+  "duplicateSkipped": true,
+  "slots": [
+    "evolve0"
+  ],
+  "leaseSeconds": 32,
+  "pending": [
+    {
+      "hash": "ed48670db50e8f27ea10852a7525cd11d1ea48d1e917a7a98b6ac3bc9ba64a28",
+      "title": "Lunar Crescents",
+      "parents": [
+        "c17dfa1f3e2124f3fd797e0926bcdaff3ded68b46c4595692492cb4e5ecbf8e0",
+        "9dc0684edfbd771651a796d5b43f9456791cd1ccea0a800a37e593674170124d"
+      ],
+      "peak": 330,
+      "idleHit": 67,
+      "marginPx": 4.033568419652642,
+      "novelty": 0.4654289681665973,
+      "lift": 2.0567978415504267
+    }
+  ],
+  "after": {
+    "count": 0,
+    "running": 0,
+    "cpu": 0
+  }
+}

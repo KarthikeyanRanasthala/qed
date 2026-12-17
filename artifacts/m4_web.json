@@ -1,0 +1,30 @@
+{
+  "utc": "2026-12-17T19:56:39.931Z",
+  "browser": "159.0.8154.108",
+  "errors": [],
+  "deaths": [
+    100,
+    100
+  ],
+  "beforeReload": {
+    "status": "writing",
+    "draft": 1,
+    "chars": 22
+  },
+  "chosen": {
+    "origin": "Commission",
+    "hash": "2735a3bb71f24732c814d321ca293666d567b961fa7f41e05f794950d212601a",
+    "title": "Ember Tessellation",
+    "lift": 1.3914337445803127,
+    "quadrant": 3,
+    "quadrantLift": 2.494933959420202
+  },
+  "resumed": true,
+  "webgl2": true,
+  "play": {
+    "frame": 290,
+    "mode": "play",
+    "hash": "2735a3bb71f24732c814d321ca293666d567b961fa7f41e05f794950d212601a"
+  },
+  "heroBytes": 1186356
+}

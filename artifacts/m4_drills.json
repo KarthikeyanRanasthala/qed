@@ -1,0 +1,251 @@
+{
+  "utc": "2026-12-17T19:55:30.593Z",
+  "repair": {
+    "attack": {
+      "author": "architect",
+      "elapsedMs": 107.756353,
+      "hash": "c7eb9ed1011beef09d4ee35b3e64d81d33d794544393c05e1b1ba3f51075bf04",
+      "lift": 1.2965269695935018,
+      "novelty": 1,
+      "number": 76,
+      "peakFrame": 118,
+      "quadrant": 2,
+      "quadrantLift": 2.349095269395495,
+      "score": {
+        "family": "fan",
+        "parts": [
+          {
+            "every": 90,
+            "n": 8,
+            "phase": 90,
+            "primitive": "ring",
+            "speed": 2,
+            "until": 1,
+            "x": 194,
+            "y": 246
+          },
+          {
+            "angle": {
+              "amplitude": 28,
+              "base": 270,
+              "degrees": 15,
+              "phase": 35
+            },
+            "every": 11,
+            "n": 16,
+            "primitive": "fan",
+            "r": 4.2,
+            "speed": 2.2,
+            "spread": 88,
+            "x": {
+              "amplitude": 40,
+              "base": 98,
+              "degrees": 11,
+              "phase": 20
+            },
+            "y": 426
+          },
+          {
+            "every": 42,
+            "n": 21,
+            "phase": 25,
+            "primitive": "ring",
+            "r": 4.4,
+            "speed": 1.8,
+            "turn": 17,
+            "x": 98,
+            "y": 310
+          }
+        ]
+      },
+      "source": "// Violet Quills\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nfan({\nx:wave(98,40,11,20),y:426,n:16,\nangle:wave(270,28,15,35),spread:88,every:11,speed:2.2,r:4.2\n})\nring({\nx:98,y:310,n:21,every:42,\nturn:17,phase:25,speed:1.8,r:4.4\n})",
+      "title": "Violet Quills",
+      "version": "QED1"
+    },
+    "attempts": [
+      {
+        "chunks": 10,
+        "code": "// Ember Quills\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nring({x:194,y:386,n:8,every:200,until:1,speed:2})\nfan({\nx:wave(98,40,11,20),y:426,n:16,\nangle:wave(270,28,15,35),spread:88,every:11,speed:2.2,r:4.2\n})\nring({\nx:98,y:310,n:21,every:42,\nturn:17,phase:25,speed:1.8,r:4.4\n})",
+        "counts": true,
+        "failure": {
+          "detail": "Open a gap in the last surviving band before this frame.",
+          "frame": 0,
+          "reason": "no-path"
+        },
+        "ms": 106.39324699999999,
+        "status": "rejected"
+      },
+      {
+        "chunks": 9,
+        "code": "// Violet Quills\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nfan({\nx:wave(98,40,11,20),y:426,n:16,\nangle:wave(270,28,15,35),spread:88,every:11,speed:2.2,r:4.2\n})\nring({\nx:98,y:310,n:21,every:42,\nturn:17,phase:25,speed:1.8,r:4.4\n})",
+        "counts": true,
+        "ms": 107.756353,
+        "status": "proven"
+      }
+    ],
+    "done": true,
+    "fallbackMs": null,
+    "family": "fan",
+    "late": false,
+    "ms": 15959,
+    "readyMs": 7923,
+    "status": "ready",
+    "tokens": 3995,
+    "diff": [
+      "− // Ember Quills",
+      "+ // Violet Quills",
+      "  ring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})",
+      "− ring({x:194,y:386,n:8,every:200,until:1,speed:2})",
+      "  fan({",
+      "  x:wave(98,40,11,20),y:426,n:16,",
+      "  angle:wave(270,28,15,35),spread:88,every:11,speed:2.2,r:4.2",
+      "  })",
+      "  ring({",
+      "  x:98,y:310,n:21,every:42,",
+      "  turn:17,phase:25,speed:1.8,r:4.4",
+      "  })"
+    ]
+  },
+  "outage": {
+    "attack": null,
+    "attempts": [
+      {
+        "chunks": 0,
+        "code": "",
+        "counts": false,
+        "failure": {
+          "detail": "Provider unavailable",
+          "reason": "budget"
+        },
+        "status": "error"
+      }
+    ],
+    "done": true,
+    "fallbackMs": 20014,
+    "family": "lattice",
+    "late": false,
+    "ms": null,
+    "readyMs": 9056,
+    "reason": "provider",
+    "searched": true,
+    "status": "library",
+    "tokens": 4000
+  },
+  "late": {
+    "attack": {
+      "author": "architect",
+      "elapsedMs": 128.779283,
+      "hash": "1da4f7278762f14347c688fa715abdd005c231766dc9bfaf6b584e269bc51fc2",
+      "lift": 1.3408223651613487,
+      "novelty": 1,
+      "number": 77,
+      "peakFrame": 104,
+      "quadrant": 3,
+      "quadrantLift": 2.450834417832782,
+      "score": {
+        "family": "vortex",
+        "parts": [
+          {
+            "every": 90,
+            "n": 8,
+            "phase": 90,
+            "primitive": "ring",
+            "speed": 2,
+            "until": 1,
+            "x": 194,
+            "y": 246
+          },
+          {
+            "every": 6,
+            "n": 9,
+            "primitive": "spiral",
+            "r": 4.2,
+            "speed": 1.6,
+            "turn": -6,
+            "x": {
+              "amplitude": 6,
+              "base": 288,
+              "degrees": 5,
+              "phase": 0
+            },
+            "y": {
+              "amplitude": 5,
+              "base": 308,
+              "degrees": 7,
+              "phase": 0
+            }
+          },
+          {
+            "every": 46,
+            "n": 28,
+            "primitive": "ring",
+            "r": 4.4,
+            "speed": 1.8,
+            "turn": -11,
+            "x": {
+              "amplitude": 8,
+              "base": 284,
+              "degrees": 3,
+              "phase": 0
+            },
+            "y": 312
+          }
+        ]
+      },
+      "source": "// Ember Vortex\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nspiral({x:wave(288,6,5),y:wave(308,5,7),n:9,\nturn:-6,every:6,speed:1.6,r:4.2})\nring({x:wave(284,8,3),y:312,n:28,\nevery:46,turn:-11,speed:1.8,r:4.4})",
+      "title": "Ember Vortex",
+      "version": "QED1"
+    },
+    "attempts": [
+      {
+        "chunks": 6,
+        "code": "// Ember Vortex\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nspiral({x:wave(288,6,5),y:wave(308,5,7),n:9,\nturn:-6,every:6,speed:1.6,r:4.2})\nring({x:wave(284,8,3),y:312,n:28,\nevery:46,turn:-11,speed:1.8,r:4.4})",
+        "counts": true,
+        "ms": 128.779283,
+        "status": "proven"
+      }
+    ],
+    "done": true,
+    "fallbackMs": 20013,
+    "family": "vortex",
+    "late": true,
+    "ms": 20367,
+    "nextMatchesLate": true,
+    "readyMs": 9298,
+    "reason": "deadline",
+    "searched": true,
+    "status": "library",
+    "tokens": 1796
+  },
+  "budget": {
+    "attack": null,
+    "attempts": [],
+    "done": true,
+    "fallbackMs": 16,
+    "family": "lattice",
+    "late": false,
+    "ms": null,
+    "readyMs": null,
+    "reason": "budget",
+    "searched": true,
+    "status": "library"
+  },
+  "rateLimit": {
+    "attack": null,
+    "attempts": [],
+    "done": true,
+    "fallbackMs": 15,
+    "family": "fan",
+    "late": false,
+    "ms": null,
+    "readyMs": null,
+    "reason": "rate limit",
+    "searched": true,
+    "status": "library"
+  },
+  "after": {
+    "count": 0,
+    "running": 0,
+    "cpu": 0
+  }
+}

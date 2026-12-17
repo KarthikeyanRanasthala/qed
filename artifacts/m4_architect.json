@@ -1,0 +1,3095 @@
+{
+  "started": "2026-12-17T19:48:09.138Z",
+  "model": "anthropic/claude-sonnet-5-5",
+  "profiles": [
+    {
+      "name": "bottom-left camper",
+      "profile": [
+        0,
+        0,
+        0,
+        0,
+        0.01,
+        0.01,
+        0.01,
+        0.01,
+        0.1,
+        0.09,
+        0.03,
+        0.01,
+        0.46,
+        0.19,
+        0.06,
+        0.02,
+        0.9,
+        0.6,
+        0.03,
+        0.1,
+        0.05,
+        0.05,
+        0.5,
+        0.01
+      ]
+    },
+    {
+      "name": "center weaver",
+      "profile": [
+        0.01,
+        0.03,
+        0.03,
+        0.01,
+        0.02,
+        0.23,
+        0.15,
+        0.02,
+        0.03,
+        0.18,
+        0.13,
+        0.02,
+        0.02,
+        0.06,
+        0.05,
+        0.01,
+        0.1,
+        0.3,
+        0.75,
+        0.6,
+        0.42,
+        0.15,
+        0.02,
+        0.48
+      ]
+    },
+    {
+      "name": "right-edge runner",
+      "profile": [
+        0,
+        0.01,
+        0.02,
+        0.09,
+        0,
+        0.01,
+        0.03,
+        0.17,
+        0,
+        0.02,
+        0.04,
+        0.25,
+        0,
+        0.01,
+        0.05,
+        0.3,
+        0.05,
+        0.1,
+        0.91,
+        0.2,
+        0.77,
+        0.1,
+        0.85,
+        0.36
+      ]
+    }
+  ],
+  "results": [
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 140.720132,
+        "hash": "0d3e33b62f9d0143d285895e2797ac00407197566c1f2f17379362e1a8bb38da",
+        "lift": 1.4970529083255302,
+        "novelty": 1,
+        "number": 44,
+        "peakFrame": 246,
+        "quadrant": 2,
+        "quadrantLift": 2.656643455498874,
+        "score": {
+          "family": "rose",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "depth": 0.52,
+              "every": 27,
+              "lobes": 7,
+              "n": 44,
+              "primitive": "petal",
+              "r": 4.6,
+              "speed": 1.95,
+              "turn": 11,
+              "x": {
+                "amplitude": 6,
+                "base": 100,
+                "degrees": 7,
+                "phase": 20
+              },
+              "y": {
+                "amplitude": 5,
+                "base": 308,
+                "degrees": 9,
+                "phase": 0
+              }
+            },
+            {
+              "every": 48,
+              "n": 19,
+              "phase": 15,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.6,
+              "turn": -7,
+              "x": {
+                "amplitude": 5,
+                "base": 96,
+                "degrees": 5,
+                "phase": 40
+              },
+              "y": 312
+            }
+          ]
+        },
+        "source": "// Crimson Vespers\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\npetal({x:wave(100,6,7,20),y:wave(308,5,9,0),n:44,lobes:7,\ndepth:0.52,turn:11,every:27,speed:1.95,r:4.6})\nring({x:wave(96,5,5,40),y:312,n:19,\nevery:48,turn:-7,speed:1.6,r:4.2,phase:15})",
+        "title": "Crimson Vespers",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 6,
+          "code": "// Crimson Vespers\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\npetal({x:wave(100,6,7,20),y:wave(308,5,9,0),n:44,lobes:7,\ndepth:0.52,turn:11,every:27,speed:1.95,r:4.6})\nring({x:wave(96,5,5,40),y:312,n:19,\nevery:48,turn:-7,speed:1.6,r:4.2,phase:15})",
+          "counts": true,
+          "ms": 140.720132,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "rose",
+      "late": false,
+      "ms": 4035,
+      "readyMs": -2681,
+      "status": "ready",
+      "tokens": 1824,
+      "margin": 4.033454054081693,
+      "peak": 354,
+      "peakFrame": 432,
+      "idleHit": 67,
+      "riverBytes": 95683,
+      "validated": true,
+      "round": 1,
+      "profile": 0,
+      "preheatMs": 7055.53076171875
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 127.72241499999998,
+        "hash": "e94814c6750d6b58a465b91a543f06b5204df2872b2bb00433c1338797b85bba",
+        "lift": 1.0704171727627263,
+        "novelty": 1,
+        "number": 46,
+        "peakFrame": 85,
+        "quadrant": 0,
+        "quadrantLift": 1.7301291176226123,
+        "score": {
+          "family": "orbital",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 7,
+              "life": 117,
+              "n": 11,
+              "offset": 97,
+              "primitive": "orbit",
+              "r": 4.4,
+              "radius": 46,
+              "speed": 1.5,
+              "turn": 9,
+              "x": {
+                "amplitude": 8,
+                "base": 151,
+                "degrees": 7,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 178,
+                "degrees": 5,
+                "phase": 40
+              }
+            },
+            {
+              "every": 44,
+              "life": 117,
+              "n": 24,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.8,
+              "turn": -13,
+              "x": {
+                "amplitude": 6,
+                "base": 153,
+                "degrees": 6,
+                "phase": 20
+              },
+              "y": 178
+            },
+            {
+              "every": 50,
+              "life": 117,
+              "n": 22,
+              "phase": 30,
+              "primitive": "ring",
+              "r": 4.6,
+              "speed": 1.7,
+              "turn": 17,
+              "x": 149,
+              "y": {
+                "amplitude": 8,
+                "base": 176,
+                "degrees": 4,
+                "phase": 0
+              }
+            }
+          ]
+        },
+        "source": "// Lunar Tides\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\norbit({life:117,x:wave(151,8,7),y:wave(178,6,5,40),\nn:11,radius:46,offset:97,turn:9,\nevery:7,speed:1.5,r:4.4})\nring({life:117,x:wave(153,6,6,20),y:178,\nn:24,every:44,turn:-13,\nspeed:1.8,r:4.2})\nring({life:117,x:149,y:wave(176,8,4),\nn:22,every:50,turn:17,phase:30,\nspeed:1.7,r:4.6})",
+        "title": "Lunar Tides",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 11,
+          "code": "// Lunar Tides\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\norbit({life:117,x:wave(151,8,7),y:wave(178,6,5,40),\nn:11,radius:46,offset:97,turn:9,\nevery:7,speed:1.5,r:4.4})\nring({life:117,x:wave(153,6,6,20),y:178,\nn:24,every:44,turn:-13,\nspeed:1.8,r:4.2})\nring({life:117,x:149,y:wave(176,8,4),\nn:22,every:50,turn:17,phase:30,\nspeed:1.7,r:4.6})",
+          "counts": true,
+          "ms": 127.72241499999998,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "orbital",
+      "late": false,
+      "ms": 7653,
+      "readyMs": -1092,
+      "status": "ready",
+      "tokens": 1911,
+      "margin": 4.7703296142690075,
+      "peak": 320,
+      "peakFrame": 750,
+      "idleHit": 67,
+      "riverBytes": 90730,
+      "validated": true,
+      "round": 1,
+      "profile": 1,
+      "preheatMs": 8644.52880859375
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 123.79619500000001,
+        "hash": "bf320833d1b8210d3ea7c00326274df994f4c90bbf83ae99099c4bd3c042cbf4",
+        "lift": 1.3191751531790232,
+        "novelty": 1,
+        "number": 45,
+        "peakFrame": 722,
+        "quadrant": 3,
+        "quadrantLift": 2.360186158162615,
+        "score": {
+          "family": "fan",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "angle": {
+                "amplitude": 28,
+                "base": 268,
+                "degrees": 15,
+                "phase": 70
+              },
+              "every": 11,
+              "n": 16,
+              "primitive": "fan",
+              "r": 4.4,
+              "speed": 2.2,
+              "spread": 88,
+              "x": {
+                "amplitude": 40,
+                "base": 290,
+                "degrees": 11,
+                "phase": 35
+              },
+              "y": 420
+            },
+            {
+              "every": 42,
+              "n": 21,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.8,
+              "turn": 17,
+              "x": 282,
+              "y": 316
+            }
+          ]
+        },
+        "source": "// Ember Cartography\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nfan({x:wave(290,40,11,35),y:420,n:16,\nangle:wave(268,28,15,70),spread:88,\nevery:11,speed:2.2,r:4.4})\nring({x:282,y:316,n:21,\nevery:42,turn:17,\nspeed:1.8,r:4.2})",
+        "title": "Ember Cartography",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 8,
+          "code": "// Ember Cartography\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nfan({x:wave(290,40,11,35),y:420,n:16,\nangle:wave(268,28,15,70),spread:88,\nevery:11,speed:2.2,r:4.4})\nring({x:282,y:316,n:21,\nevery:42,turn:17,\nspeed:1.8,r:4.2})",
+          "counts": true,
+          "ms": 123.79619500000001,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "fan",
+      "late": false,
+      "ms": 4325,
+      "readyMs": -1120,
+      "status": "ready",
+      "tokens": 1809,
+      "margin": 4.350424517697527,
+      "peak": 351,
+      "peakFrame": 297,
+      "idleHit": 67,
+      "riverBytes": 108030,
+      "validated": true,
+      "round": 1,
+      "profile": 2,
+      "preheatMs": 8616.52783203125
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 129.924283,
+        "hash": "b00afd881489c5dc35cf9d5a0c61dcb1ca3ce1af5d57cf204eedb41350de393c",
+        "lift": 1.527909432961608,
+        "novelty": 0.4577609460834747,
+        "number": 48,
+        "peakFrame": 166,
+        "quadrant": 2,
+        "quadrantLift": 2.672681667427842,
+        "score": {
+          "family": "orbital",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 7,
+              "n": 11,
+              "offset": 122,
+              "primitive": "orbit",
+              "r": 4.6,
+              "radius": 45,
+              "speed": 1.5,
+              "turn": 9,
+              "x": {
+                "amplitude": 6,
+                "base": 100,
+                "degrees": 240,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 5,
+                "base": 308,
+                "degrees": 300,
+                "phase": 0
+              }
+            },
+            {
+              "every": 45,
+              "n": 24,
+              "phase": 7,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.8,
+              "turn": -13,
+              "x": {
+                "amplitude": 5,
+                "base": 96,
+                "degrees": 180,
+                "phase": 0
+              },
+              "y": 312
+            }
+          ]
+        },
+        "source": "// Lunar Ripples\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\norbit({x:wave(100,6,240),y:wave(308,5,300),n:11,\nradius:45,offset:122,turn:9,every:7,speed:1.5,r:4.6})\nring({x:wave(96,5,180),y:312,n:24,\nevery:45,turn:-13,speed:1.8,r:4.2,phase:7})",
+        "title": "Lunar Ripples",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 6,
+          "code": "// Lunar Ripples\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\norbit({x:wave(100,6,240),y:wave(308,5,300),n:11,\nradius:45,offset:122,turn:9,every:7,speed:1.5,r:4.6})\nring({x:wave(96,5,180),y:312,n:24,\nevery:45,turn:-13,speed:1.8,r:4.2,phase:7})",
+          "counts": true,
+          "ms": 129.924283,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "orbital",
+      "late": false,
+      "ms": 4089,
+      "readyMs": -2862,
+      "status": "ready",
+      "tokens": 1827,
+      "margin": 4.001246941847946,
+      "peak": 339,
+      "peakFrame": 721,
+      "idleHit": 65,
+      "riverBytes": 107995,
+      "validated": true,
+      "round": 2,
+      "profile": 0,
+      "preheatMs": 6945.763916015625
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 118.60468499999999,
+        "hash": "3f4fd457560cb5f17b8b58bdf5520e396d4de43c6596b8ff514a0772e0ed251b",
+        "lift": 1.1257376303062487,
+        "novelty": 0.49384358320858074,
+        "number": 47,
+        "peakFrame": 85,
+        "quadrant": 0,
+        "quadrantLift": 1.5359067998852822,
+        "score": {
+          "family": "vortex",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 6,
+              "life": 100,
+              "n": 9,
+              "primitive": "spiral",
+              "r": 4.4,
+              "speed": 1.5,
+              "turn": 8,
+              "x": {
+                "amplitude": 8,
+                "base": 151,
+                "degrees": 5,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 178,
+                "degrees": 7,
+                "phase": 40
+              }
+            },
+            {
+              "every": 46,
+              "life": 100,
+              "n": 28,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.8,
+              "turn": -11,
+              "x": {
+                "amplitude": 6,
+                "base": 153,
+                "degrees": 3,
+                "phase": 90
+              },
+              "y": 178
+            }
+          ]
+        },
+        "source": "// Hollow Vortex\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nspiral({life:100,x:wave(151,8,5),y:wave(178,6,7,40),\nn:9,turn:8,every:6,speed:1.5,r:4.4})\nring({life:100,x:wave(153,6,3,90),y:178,\nn:28,every:46,turn:-11,speed:1.8,r:4.2})",
+        "title": "Hollow Vortex",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 6,
+          "code": "// Hollow Vortex\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nspiral({life:100,x:wave(151,8,5),y:wave(178,6,7,40),\nn:9,turn:8,every:6,speed:1.5,r:4.4})\nring({life:100,x:wave(153,6,3,90),y:178,\nn:28,every:46,turn:-11,speed:1.8,r:4.2})",
+          "counts": true,
+          "ms": 118.60468499999999,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "vortex",
+      "late": false,
+      "ms": 3717,
+      "readyMs": -1626,
+      "status": "ready",
+      "tokens": 1841,
+      "margin": 4.7703296142690075,
+      "peak": 242,
+      "peakFrame": 96,
+      "idleHit": 67,
+      "riverBytes": 75403,
+      "validated": true,
+      "round": 2,
+      "profile": 1,
+      "preheatMs": 8181.76318359375
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 113.06766700000001,
+        "hash": "aeb04acaa3fd795e46a3ed2820d049e5b6e21c9c59b33fbe2fa77ebf271a4145",
+        "lift": 1.398697086139568,
+        "novelty": 0.6812611640068438,
+        "number": 49,
+        "peakFrame": 95,
+        "quadrant": 3,
+        "quadrantLift": 2.2243873417716467,
+        "score": {
+          "family": "curtain",
+          "parts": [
+            {
+              "every": 90,
+              "phase": 90,
+              "primitive": "cross",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "edge": "bottom",
+              "every": 27,
+              "gap": {
+                "amplitude": 64,
+                "base": 98,
+                "degrees": 47,
+                "phase": 30
+              },
+              "n": 32,
+              "primitive": "curtain",
+              "r": 4.2,
+              "speed": 2.2,
+              "width": 152
+            },
+            {
+              "every": 5,
+              "phase": 20,
+              "primitive": "cross",
+              "r": 4.4,
+              "speed": 1.5,
+              "turn": 11,
+              "x": 290,
+              "y": 304
+            }
+          ]
+        },
+        "source": "// Amber Curtain\ncross({x:194,y:246,phase:90,every:90,until:1,speed:2})\ncurtain({edge:'bottom',n:32,\ngap:wave(98,64,47,30),width:152,\nevery:27,speed:2.2,r:4.2})\ncross({x:290,y:304,turn:11,phase:20,\nevery:5,speed:1.5,\nr:4.4})",
+        "title": "Amber Curtain",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 8,
+          "code": "// Amber Curtain\ncross({x:194,y:246,phase:90,every:90,until:1,speed:2})\ncurtain({edge:'bottom',n:32,\ngap:wave(98,64,47,30),width:152,\nevery:27,speed:2.2,r:4.2})\ncross({x:290,y:304,turn:11,phase:20,\nevery:5,speed:1.5,\nr:4.4})",
+          "counts": true,
+          "ms": 113.06766700000001,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "curtain",
+      "late": false,
+      "ms": 6817,
+      "readyMs": -750,
+      "status": "ready",
+      "tokens": 1834,
+      "margin": 4.129607230614805,
+      "peak": 284,
+      "peakFrame": 330,
+      "idleHit": 67,
+      "riverBytes": 80231,
+      "validated": true,
+      "round": 2,
+      "profile": 2,
+      "preheatMs": 9057.762451171875
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 123.551097,
+        "hash": "6e385deabfca2a528608f16a207d3542ec1ff2dc6bc222ee04da9388edb59aaf",
+        "lift": 1.483646953505896,
+        "novelty": 0.46757045128491065,
+        "number": 50,
+        "peakFrame": 139,
+        "quadrant": 2,
+        "quadrantLift": 2.405125862044068,
+        "score": {
+          "family": "vortex",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 6,
+              "n": 9,
+              "primitive": "spiral",
+              "r": 4.2,
+              "speed": 1.6,
+              "turn": 6,
+              "x": {
+                "amplitude": 5,
+                "base": 100,
+                "degrees": 7,
+                "phase": 30
+              },
+              "y": {
+                "amplitude": 4,
+                "base": 308,
+                "degrees": 5,
+                "phase": 80
+              }
+            },
+            {
+              "every": 46,
+              "n": 28,
+              "primitive": "ring",
+              "r": 4.4,
+              "speed": 1.85,
+              "turn": -11,
+              "x": {
+                "amplitude": 6,
+                "base": 96,
+                "degrees": 9,
+                "phase": 45
+              },
+              "y": 310
+            }
+          ]
+        },
+        "source": "// Ember Vortex\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nspiral({x:wave(100,5,7,30),y:wave(308,4,5,80),\nn:9,turn:6,every:6,speed:1.6,r:4.2})\nring({x:wave(96,6,9,45),y:310,\nn:28,every:46,turn:-11,speed:1.85,r:4.4})",
+        "title": "Ember Vortex",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 7,
+          "code": "// Ember Vortex\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nspiral({x:wave(100,5,7,30),y:wave(308,4,5,80),\nn:9,turn:6,every:6,speed:1.6,r:4.2})\nring({x:wave(96,6,9,45),y:310,\nn:28,every:46,turn:-11,speed:1.85,r:4.4})",
+          "counts": true,
+          "ms": 123.551097,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "vortex",
+      "late": false,
+      "ms": 3517,
+      "readyMs": -1366,
+      "status": "ready",
+      "tokens": 1817,
+      "margin": 4.00720230609842,
+      "peak": 300,
+      "peakFrame": 414,
+      "idleHit": 62,
+      "riverBytes": 102053,
+      "validated": true,
+      "round": 3,
+      "profile": 0,
+      "preheatMs": 7592.136962890625
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 104.19186899999998,
+        "hash": "51f6a72dcedf34a3c15053bc7f66eea8bb44a192fc6b68317ecfd27d6f8f944e",
+        "lift": 1.1663729717837545,
+        "novelty": 0.4351549462978457,
+        "number": 51,
+        "peakFrame": 85,
+        "quadrant": 0,
+        "quadrantLift": 1.1597699350555506,
+        "score": {
+          "family": "fan",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "angle": {
+                "amplitude": 29,
+                "base": 92,
+                "degrees": 15,
+                "phase": 40
+              },
+              "every": 10,
+              "life": 100,
+              "n": 15,
+              "primitive": "fan",
+              "r": 4.4,
+              "speed": 2.2,
+              "spread": 90,
+              "x": {
+                "amplitude": 40,
+                "base": 153,
+                "degrees": 11,
+                "phase": 25
+              },
+              "y": 96
+            },
+            {
+              "every": 42,
+              "life": 100,
+              "n": 21,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.8,
+              "turn": 17,
+              "x": 145,
+              "y": 184
+            }
+          ]
+        },
+        "source": "// Amber Quills\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nfan({life:100,x:wave(153,40,11,25),y:96,\nn:15,angle:wave(92,29,15,40),\nspread:90,every:10,speed:2.2,r:4.4})\nring({life:100,x:145,y:184,\nn:21,every:42,turn:17,\nspeed:1.8,r:4.2})",
+        "title": "Amber Quills",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 8,
+          "code": "// Amber Quills\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nfan({life:100,x:wave(153,40,11,25),y:96,\nn:15,angle:wave(92,29,15,40),\nspread:90,every:10,speed:2.2,r:4.4})\nring({life:100,x:145,y:184,\nn:21,every:42,turn:17,\nspeed:1.8,r:4.2})",
+          "counts": true,
+          "ms": 104.19186899999998,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "fan",
+      "late": false,
+      "ms": 4246,
+      "readyMs": -1993,
+      "status": "ready",
+      "tokens": 1860,
+      "margin": 4.7703296142690075,
+      "peak": 218,
+      "peakFrame": 90,
+      "idleHit": 67,
+      "riverBytes": 55784,
+      "validated": true,
+      "round": 3,
+      "profile": 1,
+      "preheatMs": 6965.13623046875
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 119.25759500000001,
+        "hash": "f8c63c8e4c90e668f59cdfb1c467da325d2e075290718f1753d3fdeebeb4b981",
+        "lift": 1.32357915484605,
+        "novelty": 0.5276560989683224,
+        "number": 52,
+        "peakFrame": 88,
+        "quadrant": 3,
+        "quadrantLift": 2.239533690840746,
+        "score": {
+          "family": "lattice",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 5,
+              "primitive": "cross",
+              "r": 4.4,
+              "speed": 1.6,
+              "turn": 9,
+              "x": {
+                "amplitude": 8,
+                "base": 246,
+                "degrees": 5,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 308,
+                "degrees": 7,
+                "phase": 0
+              }
+            },
+            {
+              "every": 7,
+              "primitive": "cross",
+              "r": 4.2,
+              "speed": 1.7,
+              "turn": -5,
+              "x": {
+                "amplitude": 8,
+                "base": 326,
+                "degrees": -5,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 312,
+                "degrees": -7,
+                "phase": 0
+              }
+            },
+            {
+              "every": 45,
+              "n": 24,
+              "phase": 11,
+              "primitive": "ring",
+              "r": 4.1,
+              "speed": 1.7,
+              "turn": 16,
+              "x": {
+                "amplitude": 6,
+                "base": 286,
+                "degrees": 4,
+                "phase": 0
+              },
+              "y": 310
+            }
+          ]
+        },
+        "source": "// Argent Lattice\nring({x:194,y:246,n:8,phase:90,\nevery:90,until:1,\nspeed:2})\ncross({x:wave(246,8,5),y:wave(308,6,7),\nturn:9,every:5,\nspeed:1.6,r:4.4})\ncross({x:wave(326,8,-5),y:wave(312,6,-7),\nturn:-5,every:7,\nspeed:1.7,r:4.2})\nring({x:wave(286,6,4),y:310,n:24,\nphase:11,turn:16,every:45,\nspeed:1.7,r:4.1})",
+        "title": "Argent Lattice",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 13,
+          "code": "// Argent Lattice\nring({x:194,y:246,n:8,phase:90,\nevery:90,until:1,\nspeed:2})\ncross({x:wave(246,8,5),y:wave(308,6,7),\nturn:9,every:5,\nspeed:1.6,r:4.4})\ncross({x:wave(326,8,-5),y:wave(312,6,-7),\nturn:-5,every:7,\nspeed:1.7,r:4.2})\nring({x:wave(286,6,4),y:310,n:24,\nphase:11,turn:16,every:45,\nspeed:1.7,r:4.1})",
+          "counts": true,
+          "ms": 119.25759500000001,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "lattice",
+      "late": false,
+      "ms": 6915,
+      "readyMs": -1867,
+      "status": "ready",
+      "tokens": 1919,
+      "margin": 4.000586595481868,
+      "peak": 278,
+      "peakFrame": 675,
+      "idleHit": 67,
+      "riverBytes": 98376,
+      "validated": true,
+      "round": 3,
+      "profile": 2,
+      "preheatMs": 7091.135498046875
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 128.833781,
+        "hash": "2f41f6d91962b8cb2b5a2ae29bf4616a603956e4a2bcc076141b7b300096a536",
+        "lift": 1.473214178011279,
+        "novelty": 0.5267397883144556,
+        "number": 53,
+        "peakFrame": 91,
+        "quadrant": 2,
+        "quadrantLift": 2.12160964862602,
+        "score": {
+          "family": "lattice",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 6,
+              "phase": 20,
+              "primitive": "cross",
+              "r": 4.4,
+              "speed": 1.6,
+              "turn": 6,
+              "x": {
+                "amplitude": 8,
+                "base": 58,
+                "degrees": 5,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 308,
+                "degrees": 7,
+                "phase": 30
+              }
+            },
+            {
+              "every": 7,
+              "phase": 45,
+              "primitive": "cross",
+              "r": 4.6,
+              "speed": 1.5,
+              "turn": -6,
+              "x": {
+                "amplitude": 8,
+                "base": 138,
+                "degrees": -5,
+                "phase": 90
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 312,
+                "degrees": -7,
+                "phase": 60
+              }
+            },
+            {
+              "every": 45,
+              "n": 24,
+              "phase": 10,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.7,
+              "turn": 13,
+              "x": {
+                "amplitude": 6,
+                "base": 98,
+                "degrees": 4,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 5,
+                "base": 310,
+                "degrees": 6,
+                "phase": 45
+              }
+            }
+          ]
+        },
+        "source": "// Argent Lattice\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\ncross({x:wave(58,8,5),y:wave(308,6,7,30),\nturn:6,phase:20,\nevery:6,speed:1.6,r:4.4})\ncross({x:wave(138,8,-5,90),y:wave(312,6,-7,60),\nturn:-6,phase:45,\nevery:7,speed:1.5,r:4.6})\nring({x:wave(98,6,4),y:wave(310,5,6,45),\nn:24,turn:13,phase:10,\nevery:45,speed:1.7,r:4.2})",
+        "title": "Argent Lattice",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 11,
+          "code": "// Argent Lattice\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\ncross({x:wave(58,8,5),y:wave(308,6,7,30),\nturn:6,phase:20,\nevery:6,speed:1.6,r:4.4})\ncross({x:wave(138,8,-5,90),y:wave(312,6,-7,60),\nturn:-6,phase:45,\nevery:7,speed:1.5,r:4.6})\nring({x:wave(98,6,4),y:wave(310,5,6,45),\nn:24,turn:13,phase:10,\nevery:45,speed:1.7,r:4.2})",
+          "counts": true,
+          "ms": 128.833781,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "lattice",
+      "late": false,
+      "ms": 4831,
+      "readyMs": -2029,
+      "status": "ready",
+      "tokens": 1950,
+      "margin": 4.004311211857699,
+      "peak": 265,
+      "peakFrame": 630,
+      "idleHit": 67,
+      "riverBytes": 91448,
+      "validated": true,
+      "round": 4,
+      "profile": 0,
+      "preheatMs": 7243.351806640625
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 138.70852,
+        "hash": "8ae010d7ff7f9900b9da494d99ee98af9f4708ef9e53c1b106c11cd272caa4ef",
+        "lift": 1.0758190989749106,
+        "novelty": 0.6625047283079938,
+        "number": 55,
+        "peakFrame": 85,
+        "quadrant": 0,
+        "quadrantLift": 1.3290756891502409,
+        "score": {
+          "family": "curtain",
+          "parts": [
+            {
+              "every": 90,
+              "phase": 90,
+              "primitive": "cross",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "edge": "left",
+              "every": 26,
+              "gap": {
+                "amplitude": 25,
+                "base": 410,
+                "degrees": 37,
+                "phase": 20
+              },
+              "life": 134,
+              "n": 32,
+              "primitive": "curtain",
+              "r": 4.2,
+              "speed": 2.3,
+              "width": 220
+            },
+            {
+              "every": 5,
+              "life": 100,
+              "phase": 25,
+              "primitive": "cross",
+              "r": 4.4,
+              "speed": 1.35,
+              "turn": 7,
+              "x": {
+                "amplitude": 8,
+                "base": 168,
+                "degrees": 53,
+                "phase": 30
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 196,
+                "degrees": 41,
+                "phase": 10
+              }
+            }
+          ]
+        },
+        "source": "// Amber Curtain\ncross({x:194,y:246,phase:90,every:90,until:1,speed:2})\ncurtain({edge:'left',n:32,gap:wave(410,25,37,20),\nwidth:220,every:26,\nspeed:2.3,r:4.2,life:134})\ncross({x:wave(168,8,53,30),y:wave(196,6,41,10),turn:7,\nphase:25,every:5,\nspeed:1.35,r:4.4,life:100})",
+        "title": "Amber Curtain",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 8,
+          "code": "// Amber Curtain\ncross({x:194,y:246,phase:90,every:90,until:1,speed:2})\ncurtain({edge:'left',n:32,gap:wave(410,25,37,20),\nwidth:220,every:26,\nspeed:2.3,r:4.2,life:134})\ncross({x:wave(168,8,53,30),y:wave(196,6,41,10),turn:7,\nphase:25,every:5,\nspeed:1.35,r:4.4,life:100})",
+          "counts": true,
+          "ms": 138.70852,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "curtain",
+      "late": false,
+      "ms": 8167,
+      "readyMs": -1282,
+      "status": "ready",
+      "tokens": 1904,
+      "margin": 4.7703296142690075,
+      "peak": 214,
+      "peakFrame": 130,
+      "idleHit": 67,
+      "riverBytes": 52636,
+      "validated": true,
+      "round": 4,
+      "profile": 1,
+      "preheatMs": 7990.349853515625
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 129.978656,
+        "hash": "6221a60b4e5f2a03b2a8358ca96364cb2dbc37b1c0a0c0cabc04a52993193c92",
+        "lift": 1.352296918011215,
+        "novelty": 0.4618928792799149,
+        "number": 54,
+        "peakFrame": 121,
+        "quadrant": 3,
+        "quadrantLift": 2.648318724927913,
+        "score": {
+          "family": "orbital",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 7,
+              "n": 11,
+              "offset": 104,
+              "primitive": "orbit",
+              "r": 4.4,
+              "radius": 46,
+              "speed": 1.55,
+              "turn": 9,
+              "x": {
+                "amplitude": 8,
+                "base": 288,
+                "degrees": 240,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 308,
+                "degrees": 300,
+                "phase": 40
+              }
+            },
+            {
+              "every": 44,
+              "n": 24,
+              "phase": 17,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.75,
+              "turn": -13,
+              "x": {
+                "amplitude": 10,
+                "base": 282,
+                "degrees": 360,
+                "phase": 90
+              },
+              "y": {
+                "amplitude": 8,
+                "base": 314,
+                "degrees": 280,
+                "phase": 0
+              }
+            }
+          ]
+        },
+        "source": "// Lunar Vigil\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\norbit({x:wave(288,8,240),y:wave(308,6,300,40),n:11,radius:46,offset:104,\nturn:9,every:7,speed:1.55,r:4.4})\nring({x:wave(282,10,360,90),y:wave(314,8,280),n:24,every:44,\nturn:-13,phase:17,speed:1.75,r:4.2})",
+        "title": "Lunar Vigil",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 6,
+          "code": "// Lunar Vigil\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\norbit({x:wave(288,8,240),y:wave(308,6,300,40),n:11,radius:46,offset:104,\nturn:9,every:7,speed:1.55,r:4.4})\nring({x:wave(282,10,360,90),y:wave(314,8,280),n:24,every:44,\nturn:-13,phase:17,speed:1.75,r:4.2})",
+          "counts": true,
+          "ms": 129.978656,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "orbital",
+      "late": false,
+      "ms": 6763,
+      "readyMs": -1076,
+      "status": "ready",
+      "tokens": 1859,
+      "margin": 4.015875067645579,
+      "peak": 318,
+      "peakFrame": 924,
+      "idleHit": 67,
+      "riverBytes": 108660,
+      "validated": true,
+      "round": 4,
+      "profile": 2,
+      "preheatMs": 8196.348876953125
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 124.819808,
+        "hash": "d5dff90bf10fc45dba953f9b456ed3b0dfca7c69cdce22cb804da1a79ac5e8db",
+        "lift": 1.2710654641850392,
+        "novelty": 0.4677116102980741,
+        "number": 56,
+        "peakFrame": 1036,
+        "quadrant": 2,
+        "quadrantLift": 2.4310475262929523,
+        "score": {
+          "family": "fan",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "angle": {
+                "amplitude": 28,
+                "base": 268,
+                "degrees": 15,
+                "phase": 25
+              },
+              "every": 10,
+              "n": 16,
+              "primitive": "fan",
+              "r": 4.2,
+              "speed": 2.2,
+              "spread": 88,
+              "x": {
+                "amplitude": 44,
+                "base": 102,
+                "degrees": 11,
+                "phase": 40
+              },
+              "y": 424
+            },
+            {
+              "every": 42,
+              "n": 21,
+              "primitive": "ring",
+              "r": 4.6,
+              "speed": 1.8,
+              "turn": 17,
+              "x": 96,
+              "y": 314
+            }
+          ]
+        },
+        "source": "// Ember Quills\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nfan({x:wave(102,44,11,40),y:424,n:16,\nangle:wave(268,28,15,25),spread:88,every:10,speed:2.2,r:4.2})\nring({x:96,y:314,n:21,every:42,turn:17,speed:1.8,r:4.6})",
+        "title": "Ember Quills",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 5,
+          "code": "// Ember Quills\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nfan({x:wave(102,44,11,40),y:424,n:16,\nangle:wave(268,28,15,25),spread:88,every:10,speed:2.2,r:4.2})\nring({x:96,y:314,n:21,every:42,turn:17,speed:1.8,r:4.6})",
+          "counts": true,
+          "ms": 124.819808,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "fan",
+      "late": false,
+      "ms": 3516,
+      "readyMs": -1931,
+      "status": "ready",
+      "tokens": 1844,
+      "margin": 4.020322147558059,
+      "peak": 378,
+      "peakFrame": 420,
+      "idleHit": 33,
+      "riverBytes": 101733,
+      "validated": true,
+      "round": 5,
+      "profile": 0,
+      "preheatMs": 5431.404052734375
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 124.941078,
+        "hash": "7946497632bff3cf378a2758c57e717d26b038afe98625b6718b53667f341d69",
+        "lift": 1.120285941406069,
+        "novelty": 0.436422779044963,
+        "number": 58,
+        "peakFrame": 85,
+        "quadrant": 0,
+        "quadrantLift": 1.6104057886149155,
+        "score": {
+          "family": "rose",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "depth": 0.44,
+              "every": 24,
+              "life": 117,
+              "lobes": 7,
+              "n": 44,
+              "primitive": "petal",
+              "r": 4.6,
+              "speed": 2,
+              "turn": 17,
+              "x": {
+                "amplitude": 8,
+                "base": 151,
+                "degrees": 7,
+                "phase": 30
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 178,
+                "degrees": 5,
+                "phase": 0
+              }
+            },
+            {
+              "every": 48,
+              "life": 117,
+              "n": 19,
+              "phase": 20,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.6,
+              "turn": -11,
+              "x": {
+                "amplitude": 10,
+                "base": 151,
+                "degrees": 6,
+                "phase": 0
+              },
+              "y": 178
+            }
+          ]
+        },
+        "source": "// Crimson Halos\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\npetal({life:117,x:wave(151,8,7,30),y:wave(178,6,5,0),\nn:44,lobes:7,depth:0.44,turn:17,every:24,\nspeed:2,r:4.6})\nring({life:117,x:wave(151,10,6,0),y:178,\nn:19,every:48,turn:-11,phase:20,\nspeed:1.6,r:4.2})",
+        "title": "Crimson Halos",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 8,
+          "code": "// Crimson Halos\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\npetal({life:117,x:wave(151,8,7,30),y:wave(178,6,5,0),\nn:44,lobes:7,depth:0.44,turn:17,every:24,\nspeed:2,r:4.6})\nring({life:117,x:wave(151,10,6,0),y:178,\nn:19,every:48,turn:-11,phase:20,\nspeed:1.6,r:4.2})",
+          "counts": true,
+          "ms": 124.941078,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "rose",
+      "late": false,
+      "ms": 7078,
+      "readyMs": -1168,
+      "status": "ready",
+      "tokens": 1898,
+      "margin": 4.7703296142690075,
+      "peak": 280,
+      "peakFrame": 96,
+      "idleHit": 67,
+      "riverBytes": 86433,
+      "validated": true,
+      "round": 5,
+      "profile": 1,
+      "preheatMs": 6194.4033203125
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 143.919194,
+        "hash": "52f5cac747ee531388a0242ff33eb2abe408196d46f47edf825ba4d886d5d808",
+        "lift": 1.3595723183168362,
+        "novelty": 0.46002881135857077,
+        "number": 57,
+        "peakFrame": 636,
+        "quadrant": 3,
+        "quadrantLift": 2.6574163502282486,
+        "score": {
+          "family": "rose",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "depth": 0.44,
+              "every": 27,
+              "lobes": 7,
+              "n": 44,
+              "phase": 17,
+              "primitive": "petal",
+              "r": 4.6,
+              "speed": 1.95,
+              "turn": 11,
+              "x": {
+                "amplitude": 6,
+                "base": 288,
+                "degrees": 7,
+                "phase": 20
+              },
+              "y": {
+                "amplitude": 5,
+                "base": 309,
+                "degrees": 9,
+                "phase": 70
+              }
+            },
+            {
+              "every": 48,
+              "n": 19,
+              "phase": 31,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.6,
+              "turn": -14,
+              "x": {
+                "amplitude": 8,
+                "base": 281,
+                "degrees": 6,
+                "phase": 40
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 314,
+                "degrees": 8,
+                "phase": 10
+              }
+            }
+          ]
+        },
+        "source": "// Crimson Vespers\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\npetal({x:wave(288,6,7,20),y:wave(309,5,9,70),\nn:44,lobes:7,depth:0.44,turn:11,phase:17,\nevery:27,speed:1.95,r:4.6})\nring({x:wave(281,8,6,40),y:wave(314,6,8,10),\nn:19,every:48,turn:-14,phase:31,\nspeed:1.6,r:4.2})",
+        "title": "Crimson Vespers",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 8,
+          "code": "// Crimson Vespers\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\npetal({x:wave(288,6,7,20),y:wave(309,5,9,70),\nn:44,lobes:7,depth:0.44,turn:11,phase:17,\nevery:27,speed:1.95,r:4.6})\nring({x:wave(281,8,6,40),y:wave(314,6,8,10),\nn:19,every:48,turn:-14,phase:31,\nspeed:1.6,r:4.2})",
+          "counts": true,
+          "ms": 143.919194,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "rose",
+      "late": false,
+      "ms": 4761,
+      "readyMs": -2589,
+      "status": "ready",
+      "tokens": 1881,
+      "margin": 4.033573767878076,
+      "peak": 337,
+      "peakFrame": 918,
+      "idleHit": 67,
+      "riverBytes": 96015,
+      "validated": true,
+      "round": 5,
+      "profile": 2,
+      "preheatMs": 4773.402587890625
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 125.973661,
+        "hash": "9fc418c3e2b105d9ee4f65bb9a9baa710b0c160bc6a9206decdd60b002d8175d",
+        "lift": 1.506564235170189,
+        "novelty": 0.53512195304674,
+        "number": 60,
+        "peakFrame": 72,
+        "quadrant": 2,
+        "quadrantLift": 2.3593335546290914,
+        "score": {
+          "family": "curtain",
+          "parts": [
+            {
+              "every": 90,
+              "phase": 90,
+              "primitive": "cross",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "edge": "bottom",
+              "every": 27,
+              "gap": {
+                "amplitude": 72,
+                "base": 286,
+                "degrees": 39,
+                "phase": 25
+              },
+              "n": 32,
+              "primitive": "curtain",
+              "r": 4.3,
+              "speed": 2.1,
+              "width": 152
+            },
+            {
+              "every": 5,
+              "phase": 35,
+              "primitive": "cross",
+              "r": 4.4,
+              "speed": 1.5,
+              "turn": 17,
+              "x": {
+                "amplitude": 6,
+                "base": 100,
+                "degrees": 53,
+                "phase": 40
+              },
+              "y": {
+                "amplitude": 5,
+                "base": 308,
+                "degrees": 47,
+                "phase": 70
+              }
+            }
+          ]
+        },
+        "source": "// Amber Curtain\ncross({x:194,y:246,phase:90,every:90,until:1,speed:2})\ncurtain({edge:'bottom',n:32,\ngap:wave(286,72,39,25),width:152,\nevery:27,speed:2.1,r:4.3})\ncross({x:wave(100,6,53,40),y:wave(308,5,47,70),\nturn:17,phase:35,every:5,\nspeed:1.5,r:4.4})",
+        "title": "Amber Curtain",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 8,
+          "code": "// Amber Curtain\ncross({x:194,y:246,phase:90,every:90,until:1,speed:2})\ncurtain({edge:'bottom',n:32,\ngap:wave(286,72,39,25),width:152,\nevery:27,speed:2.1,r:4.3})\ncross({x:wave(100,6,53,40),y:wave(308,5,47,70),\nturn:17,phase:35,every:5,\nspeed:1.5,r:4.4})",
+          "counts": true,
+          "ms": 125.973661,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "curtain",
+      "late": false,
+      "ms": 6094,
+      "readyMs": -2962,
+      "status": "ready",
+      "tokens": 1893,
+      "margin": 4.0000000000000115,
+      "peak": 287,
+      "peakFrame": 350,
+      "idleHit": 27,
+      "riverBytes": 87289,
+      "validated": true,
+      "round": 6,
+      "profile": 0,
+      "preheatMs": 4484.0380859375
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 117.27654700000001,
+        "hash": "880b0666806d09152348cb10a5c97462b0709ce9a47c8425a7feb7c19b7ec5c8",
+        "lift": 1.0968011111016012,
+        "novelty": 0.49025080293140244,
+        "number": 61,
+        "peakFrame": 85,
+        "quadrant": 0,
+        "quadrantLift": 1.488042448644613,
+        "score": {
+          "family": "lattice",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 5,
+              "life": 117,
+              "primitive": "cross",
+              "r": 4.4,
+              "speed": 1.6,
+              "turn": 9,
+              "x": {
+                "amplitude": 8,
+                "base": 111,
+                "degrees": 40,
+                "phase": 20
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 178,
+                "degrees": 55,
+                "phase": 0
+              }
+            },
+            {
+              "every": 7,
+              "life": 117,
+              "primitive": "cross",
+              "r": 4.6,
+              "speed": 1.6,
+              "turn": -5,
+              "x": {
+                "amplitude": 8,
+                "base": 191,
+                "degrees": 40,
+                "phase": 200
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 180,
+                "degrees": 55,
+                "phase": 90
+              }
+            },
+            {
+              "every": 44,
+              "life": 117,
+              "n": 25,
+              "phase": 30,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.7,
+              "turn": 11,
+              "x": {
+                "amplitude": 10,
+                "base": 151,
+                "degrees": 70,
+                "phase": 0
+              },
+              "y": 178
+            }
+          ]
+        },
+        "source": "// Argent Lattice\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\ncross({life:117,x:wave(111,8,40,20),y:wave(178,6,55),\nturn:9,every:5,\nspeed:1.6,r:4.4})\ncross({life:117,x:wave(191,8,40,200),y:wave(180,6,55,90),\nturn:-5,every:7,\nspeed:1.6,r:4.6})\nring({life:117,x:wave(151,10,70),y:178,\nn:25,turn:11,phase:30,\nevery:44,speed:1.7,r:4.2})",
+        "title": "Argent Lattice",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 11,
+          "code": "// Argent Lattice\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\ncross({life:117,x:wave(111,8,40,20),y:wave(178,6,55),\nturn:9,every:5,\nspeed:1.6,r:4.4})\ncross({life:117,x:wave(191,8,40,200),y:wave(180,6,55,90),\nturn:-5,every:7,\nspeed:1.6,r:4.6})\nring({life:117,x:wave(151,10,70),y:178,\nn:25,turn:11,phase:30,\nevery:44,speed:1.7,r:4.2})",
+          "counts": true,
+          "ms": 117.27654700000001,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "lattice",
+      "late": false,
+      "ms": 7406,
+      "readyMs": -2032,
+      "status": "ready",
+      "tokens": 1995,
+      "margin": 4.7703296142690075,
+      "peak": 234,
+      "peakFrame": 135,
+      "idleHit": 67,
+      "riverBytes": 81583,
+      "validated": true,
+      "round": 6,
+      "profile": 1,
+      "preheatMs": 5414.037353515625
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 131.961391,
+        "hash": "769760694c135879b3b224ec408fb96a982bd7091d0ca64b138dc002898ce1ca",
+        "lift": 1.3352517707008624,
+        "novelty": 0.46600359411189557,
+        "number": 59,
+        "peakFrame": 100,
+        "quadrant": 3,
+        "quadrantLift": 2.464741813982691,
+        "score": {
+          "family": "vortex",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 6,
+              "n": 9,
+              "primitive": "spiral",
+              "r": 4.2,
+              "speed": 1.6,
+              "turn": -6,
+              "x": {
+                "amplitude": 6,
+                "base": 288,
+                "degrees": 7,
+                "phase": 30
+              },
+              "y": {
+                "amplitude": 5,
+                "base": 308,
+                "degrees": 9,
+                "phase": 80
+              }
+            },
+            {
+              "every": 42,
+              "n": 28,
+              "primitive": "ring",
+              "r": 4.4,
+              "speed": 1.9,
+              "turn": -11,
+              "x": {
+                "amplitude": 5,
+                "base": 284,
+                "degrees": 11,
+                "phase": 40
+              },
+              "y": 312
+            }
+          ]
+        },
+        "source": "// Ember Vortex\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nspiral({x:wave(288,6,7,30),y:wave(308,5,9,80),\nn:9,turn:-6,every:6,speed:1.6,r:4.2})\nring({x:wave(284,5,11,40),y:312,\nn:28,every:42,turn:-11,speed:1.9,r:4.4})",
+        "title": "Ember Vortex",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 6,
+          "code": "// Ember Vortex\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nspiral({x:wave(288,6,7,30),y:wave(308,5,9,80),\nn:9,turn:-6,every:6,speed:1.6,r:4.2})\nring({x:wave(284,5,11,40),y:312,\nn:28,every:42,turn:-11,speed:1.9,r:4.4})",
+          "counts": true,
+          "ms": 131.961391,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "vortex",
+      "late": false,
+      "ms": 4174,
+      "readyMs": -1428,
+      "status": "ready",
+      "tokens": 1850,
+      "margin": 4.043834748332515,
+      "peak": 306,
+      "peakFrame": 504,
+      "idleHit": 59,
+      "riverBytes": 102716,
+      "validated": true,
+      "round": 6,
+      "profile": 2,
+      "preheatMs": 6018.03662109375
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 130.112309,
+        "hash": "ed2cf1114c9b327e21e5c31013784e0b5bed41358f8eb169157984749522b256",
+        "lift": 1.5325999932506178,
+        "novelty": 0.33351145425271017,
+        "number": 63,
+        "peakFrame": 142,
+        "quadrant": 2,
+        "quadrantLift": 2.638989044484672,
+        "score": {
+          "family": "rose",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "depth": 0.45,
+              "every": 27,
+              "lobes": 7,
+              "n": 43,
+              "primitive": "petal",
+              "r": 4.4,
+              "speed": 1.95,
+              "turn": 11,
+              "x": {
+                "amplitude": 8,
+                "base": 98,
+                "degrees": 7,
+                "phase": 20
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 310,
+                "degrees": 5,
+                "phase": 0
+              }
+            },
+            {
+              "every": 44,
+              "n": 18,
+              "phase": 15,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.6,
+              "turn": -7,
+              "x": {
+                "amplitude": 6,
+                "base": 100,
+                "degrees": 9,
+                "phase": 0
+              },
+              "y": 312
+            },
+            {
+              "every": 64,
+              "from": 300,
+              "n": 17,
+              "phase": 33,
+              "primitive": "ring",
+              "r": 4.6,
+              "speed": 1.5,
+              "turn": 8,
+              "until": 720,
+              "x": 96,
+              "y": {
+                "amplitude": 8,
+                "base": 308,
+                "degrees": 6,
+                "phase": 40
+              }
+            }
+          ]
+        },
+        "source": "// Crimson Corolla\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\npetal({x:wave(98,8,7,20),y:wave(310,6,5),n:43,lobes:7,\ndepth:0.45,turn:11,every:27,speed:1.95,r:4.4})\nring({x:wave(100,6,9),y:312,n:18,\nevery:44,turn:-7,phase:15,speed:1.6,r:4.2})\nring({x:96,y:wave(308,8,6,40),n:17,\nevery:64,from:300,until:720,turn:8,phase:33,speed:1.5,r:4.6})",
+        "title": "Crimson Corolla",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 8,
+          "code": "// Crimson Corolla\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\npetal({x:wave(98,8,7,20),y:wave(310,6,5),n:43,lobes:7,\ndepth:0.45,turn:11,every:27,speed:1.95,r:4.4})\nring({x:wave(100,6,9),y:312,n:18,\nevery:44,turn:-7,phase:15,speed:1.6,r:4.2})\nring({x:96,y:wave(308,8,6,40),n:17,\nevery:64,from:300,until:720,turn:8,phase:33,speed:1.5,r:4.6})",
+          "counts": true,
+          "ms": 130.112309,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "rose",
+      "late": false,
+      "ms": 4840,
+      "readyMs": -587,
+      "status": "ready",
+      "tokens": 1973,
+      "margin": 4.03572360774133,
+      "peak": 372,
+      "peakFrame": 621,
+      "idleHit": 67,
+      "riverBytes": 96770,
+      "validated": true,
+      "round": 7,
+      "profile": 0,
+      "preheatMs": 6805.56787109375
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 120.16651999999999,
+        "hash": "8f22e584b4bd2e65cba1830863b45185e378fa5054f540a0626f99c02d6c50d3",
+        "lift": 1.0937692614910879,
+        "novelty": 0.32377638764942124,
+        "number": 62,
+        "peakFrame": 85,
+        "quadrant": 0,
+        "quadrantLift": 1.6061124011474792,
+        "score": {
+          "family": "orbital",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 7,
+              "life": 117,
+              "n": 11,
+              "offset": 108,
+              "primitive": "orbit",
+              "r": 4.2,
+              "radius": 46,
+              "speed": 1.55,
+              "turn": 9,
+              "x": {
+                "amplitude": 6,
+                "base": 154,
+                "degrees": 140,
+                "phase": 20
+              },
+              "y": {
+                "amplitude": 5,
+                "base": 176,
+                "degrees": 170,
+                "phase": 45
+              }
+            },
+            {
+              "every": 44,
+              "life": 117,
+              "n": 25,
+              "phase": 17,
+              "primitive": "ring",
+              "r": 4.6,
+              "speed": 1.7,
+              "turn": -13,
+              "x": {
+                "amplitude": 7,
+                "base": 147,
+                "degrees": 190,
+                "phase": 70
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 181,
+                "degrees": 130,
+                "phase": 10
+              }
+            }
+          ]
+        },
+        "source": "// Lunar Braid\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\norbit({life:117,x:wave(154,6,140,20),y:wave(176,5,170,45),\nn:11,radius:46,offset:108,turn:9,every:7,speed:1.55,r:4.2})\nring({life:117,x:wave(147,7,190,70),y:wave(181,6,130,10),\nn:25,every:44,turn:-13,phase:17,speed:1.7,r:4.6})",
+        "title": "Lunar Braid",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 6,
+          "code": "// Lunar Braid\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\norbit({life:117,x:wave(154,6,140,20),y:wave(176,5,170,45),\nn:11,radius:46,offset:108,turn:9,every:7,speed:1.55,r:4.2})\nring({life:117,x:wave(147,7,190,70),y:wave(181,6,130,10),\nn:25,every:44,turn:-13,phase:17,speed:1.7,r:4.6})",
+          "counts": true,
+          "ms": 120.16651999999999,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "orbital",
+      "late": false,
+      "ms": 3815,
+      "readyMs": -959,
+      "status": "ready",
+      "tokens": 1928,
+      "margin": 4.7703296142690075,
+      "peak": 263,
+      "peakFrame": 133,
+      "idleHit": 67,
+      "riverBytes": 86418,
+      "validated": true,
+      "round": 7,
+      "profile": 1,
+      "preheatMs": 6433.56689453125
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 139.357896,
+        "hash": "f6da1b485d9cb378bbc68d7b2c0fa0a0d6bc1ae445101fa618555f33c3fb8493",
+        "lift": 1.3286741023663768,
+        "novelty": 0.3928816815841134,
+        "number": 64,
+        "peakFrame": 212,
+        "quadrant": 3,
+        "quadrantLift": 2.860833266663967,
+        "score": {
+          "family": "orbital",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 7,
+              "n": 11,
+              "offset": 112,
+              "primitive": "orbit",
+              "r": 4.5,
+              "radius": 46,
+              "speed": 1.5,
+              "turn": 9,
+              "x": {
+                "amplitude": 6,
+                "base": 286,
+                "degrees": 240,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 5,
+                "base": 310,
+                "degrees": 300,
+                "phase": 40
+              }
+            },
+            {
+              "every": 44,
+              "n": 24,
+              "phase": 17,
+              "primitive": "ring",
+              "r": 4,
+              "speed": 1.8,
+              "turn": -13,
+              "x": {
+                "amplitude": 8,
+                "base": 284,
+                "degrees": 360,
+                "phase": 0
+              },
+              "y": 310
+            },
+            {
+              "every": 52,
+              "from": 120,
+              "n": 22,
+              "phase": 31,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.7,
+              "turn": 7,
+              "x": 290,
+              "y": {
+                "amplitude": 6,
+                "base": 308,
+                "degrees": 420,
+                "phase": 90
+              }
+            },
+            {
+              "every": 64,
+              "from": 300,
+              "n": 12,
+              "phase": 12,
+              "primitive": "ring",
+              "r": 4,
+              "speed": 1.6,
+              "turn": 5,
+              "until": 720,
+              "x": 280,
+              "y": 314
+            }
+          ]
+        },
+        "source": "// Lunar Vespers\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\norbit({x:wave(286,6,240),y:wave(310,5,300,40),n:11,radius:46,offset:112,\nturn:9,every:7,speed:1.5,r:4.5})\nring({x:wave(284,8,360),y:310,n:24,every:44,\nturn:-13,phase:17,speed:1.8,r:4})\nring({x:290,y:wave(308,6,420,90),n:22,every:52,\nturn:7,phase:31,speed:1.7,r:4.2,from:120})\nring({x:280,y:314,n:12,every:64,\nturn:5,phase:12,speed:1.6,r:4,from:300,until:720})",
+        "title": "Lunar Vespers",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 10,
+          "code": "// Lunar Vespers\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\norbit({x:wave(286,6,240),y:wave(310,5,300,40),n:11,radius:46,offset:112,\nturn:9,every:7,speed:1.5,r:4.5})\nring({x:wave(284,8,360),y:310,n:24,every:44,\nturn:-13,phase:17,speed:1.8,r:4})\nring({x:290,y:wave(308,6,420,90),n:22,every:52,\nturn:7,phase:31,speed:1.7,r:4.2,from:120})\nring({x:280,y:314,n:12,every:64,\nturn:5,phase:12,speed:1.6,r:4,from:300,until:720})",
+          "counts": true,
+          "ms": 139.357896,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "orbital",
+      "late": false,
+      "ms": 5265,
+      "readyMs": -2019,
+      "status": "ready",
+      "tokens": 2018,
+      "margin": 4.009997038784762,
+      "peak": 415,
+      "peakFrame": 441,
+      "idleHit": 64,
+      "riverBytes": 107075,
+      "validated": true,
+      "round": 7,
+      "profile": 2,
+      "preheatMs": 5373.56591796875
+    },
+    {
+      "attack": null,
+      "attempts": [
+        {
+          "chunks": 0,
+          "code": "",
+          "counts": false,
+          "failure": {
+            "detail": "Deadline",
+            "reason": "timeout"
+          },
+          "status": "error"
+        },
+        {
+          "chunks": 0,
+          "code": "",
+          "counts": false,
+          "failure": {
+            "detail": "Deadline",
+            "reason": "timeout"
+          },
+          "status": "error"
+        },
+        {
+          "chunks": 0,
+          "code": "",
+          "counts": false,
+          "failure": {
+            "detail": "Deadline",
+            "reason": "timeout"
+          },
+          "status": "error"
+        }
+      ],
+      "done": true,
+      "fallbackMs": 20013,
+      "family": "vortex",
+      "late": false,
+      "ms": null,
+      "readyMs": -2059,
+      "reason": "deadline",
+      "searched": true,
+      "status": "library",
+      "tokens": 19350,
+      "round": 8,
+      "profile": 0,
+      "preheatMs": 6168.447021484375
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 106.011637,
+        "hash": "ce78fab6a1349ac8e3820f18e875986d94da1b218c5a58a2b1549f9d04117b19",
+        "lift": 1.0654296432146175,
+        "novelty": 0.3925108993954358,
+        "number": 65,
+        "peakFrame": 85,
+        "quadrant": 0,
+        "quadrantLift": 1.3698889287423182,
+        "score": {
+          "family": "curtain",
+          "parts": [
+            {
+              "every": 90,
+              "phase": 90,
+              "primitive": "cross",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "edge": "left",
+              "every": 25,
+              "gap": {
+                "amplitude": 31,
+                "base": 410,
+                "degrees": 37,
+                "phase": 0
+              },
+              "life": 120,
+              "n": 32,
+              "primitive": "curtain",
+              "r": 4.2,
+              "speed": 2.3,
+              "width": 220
+            },
+            {
+              "every": 5,
+              "life": 100,
+              "primitive": "cross",
+              "r": 4.6,
+              "speed": 1.35,
+              "turn": 7,
+              "x": 168,
+              "y": 192
+            },
+            {
+              "every": 64,
+              "from": 300,
+              "life": 90,
+              "phase": 35,
+              "primitive": "cross",
+              "r": 4.4,
+              "speed": 1.15,
+              "turn": -13,
+              "until": 720,
+              "x": 180,
+              "y": 204
+            }
+          ]
+        },
+        "source": "// Amber Curtains\ncross({x:194,y:246,phase:90,every:90,until:1,speed:2})\ncurtain({edge:'left',n:32,gap:wave(410,31,37),\nwidth:220,every:25,\nspeed:2.3,r:4.2,life:120})\ncross({x:168,y:192,turn:7,\nevery:5,speed:1.35,\nr:4.6,life:100})\ncross({x:180,y:204,turn:-13,phase:35,\nevery:64,from:300,until:720,\nspeed:1.15,r:4.4,life:90})",
+        "title": "Amber Curtains",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 11,
+          "code": "// Amber Curtains\ncross({x:194,y:246,phase:90,every:90,until:1,speed:2})\ncurtain({edge:'left',n:32,gap:wave(410,31,37),\nwidth:220,every:25,\nspeed:2.3,r:4.2,life:120})\ncross({x:168,y:192,turn:7,\nevery:5,speed:1.35,\nr:4.6,life:100})\ncross({x:180,y:204,turn:-13,phase:35,\nevery:64,from:300,until:720,\nspeed:1.15,r:4.4,life:90})",
+          "counts": true,
+          "ms": 106.011637,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "curtain",
+      "late": false,
+      "ms": 4039,
+      "readyMs": -3361,
+      "status": "ready",
+      "tokens": 1994,
+      "margin": 4.7703296142690075,
+      "peak": 202,
+      "peakFrame": 364,
+      "idleHit": 67,
+      "riverBytes": 55279,
+      "validated": true,
+      "round": 8,
+      "profile": 1,
+      "preheatMs": 4866.4462890625
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 133.79411399999998,
+        "hash": "a27feee64ba292c394e858925314462a28ac7fee5deb58802b8e7d5d3f71be44",
+        "lift": 1.352362781037341,
+        "novelty": 0.45812682113792774,
+        "number": 66,
+        "peakFrame": 907,
+        "quadrant": 3,
+        "quadrantLift": 2.5242917568531955,
+        "score": {
+          "family": "fan",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "angle": {
+                "amplitude": 29,
+                "base": 268,
+                "degrees": 14,
+                "phase": 0
+              },
+              "every": 10,
+              "n": 15,
+              "primitive": "fan",
+              "r": 4.2,
+              "speed": 2.2,
+              "spread": 90,
+              "x": {
+                "amplitude": 38,
+                "base": 292,
+                "degrees": 11,
+                "phase": 0
+              },
+              "y": 424
+            },
+            {
+              "every": 40,
+              "n": 20,
+              "primitive": "ring",
+              "r": 4.4,
+              "speed": 1.75,
+              "turn": 17,
+              "x": 290,
+              "y": 314
+            }
+          ]
+        },
+        "source": "// Ember Tides\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nfan({x:wave(292,38,11),y:424,n:15,\nangle:wave(268,29,14),spread:90,\nevery:10,speed:2.2,r:4.2})\nring({x:290,y:314,n:20,\nevery:40,turn:17,\nspeed:1.75,r:4.4})",
+        "title": "Ember Tides",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 0,
+          "code": "",
+          "counts": false,
+          "failure": {
+            "detail": "Deadline",
+            "reason": "timeout"
+          },
+          "status": "error"
+        },
+        {
+          "chunks": 8,
+          "code": "// Ember Tides\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nfan({x:wave(292,38,11),y:424,n:15,\nangle:wave(268,29,14),spread:90,\nevery:10,speed:2.2,r:4.2})\nring({x:290,y:314,n:20,\nevery:40,turn:17,\nspeed:1.75,r:4.4})",
+          "counts": true,
+          "ms": 133.79411399999998,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "fan",
+      "late": false,
+      "ms": 14222,
+      "readyMs": -1238,
+      "status": "ready",
+      "tokens": 8761,
+      "margin": 4.269922758549232,
+      "peak": 358,
+      "peakFrame": 600,
+      "idleHit": 65,
+      "riverBytes": 102601,
+      "validated": true,
+      "round": 8,
+      "profile": 2,
+      "preheatMs": 6989.445556640625
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 126.71848599999998,
+        "hash": "7f9854c2942f94cf73df04bac7367b52bb0c086b73d0b535347f68190e67ae71",
+        "lift": 1.3245616748664963,
+        "novelty": 0.3070527833788432,
+        "number": 68,
+        "peakFrame": 419,
+        "quadrant": 2,
+        "quadrantLift": 2.4686798555401737,
+        "score": {
+          "family": "fan",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "angle": {
+                "amplitude": 29,
+                "base": 268,
+                "degrees": 15,
+                "phase": 50
+              },
+              "every": 10,
+              "n": 15,
+              "primitive": "fan",
+              "r": 4.2,
+              "speed": 2.2,
+              "spread": 90,
+              "x": {
+                "amplitude": 44,
+                "base": 96,
+                "degrees": 11,
+                "phase": 30
+              },
+              "y": 424
+            },
+            {
+              "every": 42,
+              "n": 21,
+              "phase": 23,
+              "primitive": "ring",
+              "r": 4.4,
+              "speed": 1.8,
+              "turn": 17,
+              "x": 100,
+              "y": 312
+            },
+            {
+              "every": 64,
+              "from": 300,
+              "n": 18,
+              "phase": 7,
+              "primitive": "ring",
+              "r": 4.6,
+              "speed": 1.6,
+              "turn": 29,
+              "until": 720,
+              "x": 96,
+              "y": 306
+            }
+          ]
+        },
+        "source": "// Ember Quills\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nfan({x:wave(96,44,11,30),y:424,\nn:15,angle:wave(268,29,15,50),\nspread:90,every:10,speed:2.2,r:4.2})\nring({x:100,y:312,n:21,\nevery:42,turn:17,phase:23,\nspeed:1.8,r:4.4})\nring({x:96,y:306,n:18,\nevery:64,from:300,until:720,\nturn:29,phase:7,speed:1.6,r:4.6})",
+        "title": "Ember Quills",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 11,
+          "code": "// Ember Quills\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nfan({x:wave(96,44,11,30),y:424,\nn:15,angle:wave(268,29,15,50),\nspread:90,every:10,speed:2.2,r:4.2})\nring({x:100,y:312,n:21,\nevery:42,turn:17,phase:23,\nspeed:1.8,r:4.4})\nring({x:96,y:306,n:18,\nevery:64,from:300,until:720,\nturn:29,phase:7,speed:1.6,r:4.6})",
+          "counts": true,
+          "ms": 126.71848599999998,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "fan",
+      "late": false,
+      "ms": 5654,
+      "readyMs": -758,
+      "status": "ready",
+      "tokens": 1959,
+      "margin": 4.051357683115254,
+      "peak": 385,
+      "peakFrame": 430,
+      "idleHit": 36,
+      "riverBytes": 102347,
+      "validated": true,
+      "round": 9,
+      "profile": 0,
+      "preheatMs": 8840.8330078125
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 124.279804,
+        "hash": "7a411c39930a1ddb9a3cb4cc1b9ff34d35a57bd76c22175f8be92594029f4b8d",
+        "lift": 1.123068302793818,
+        "novelty": 0.44262863128385027,
+        "number": 67,
+        "peakFrame": 85,
+        "quadrant": 0,
+        "quadrantLift": 1.4680258100459096,
+        "score": {
+          "family": "vortex",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 6,
+              "life": 100,
+              "n": 9,
+              "primitive": "spiral",
+              "r": 4.4,
+              "speed": 1.6,
+              "turn": 5,
+              "x": {
+                "amplitude": 8,
+                "base": 151,
+                "degrees": 5,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 178,
+                "degrees": 7,
+                "phase": 0
+              }
+            },
+            {
+              "every": 42,
+              "life": 100,
+              "n": 29,
+              "phase": 17,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.78,
+              "turn": -11,
+              "x": 157,
+              "y": 172
+            }
+          ]
+        },
+        "source": "// Ember Vortex\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nspiral({life:100,x:wave(151,8,5),y:wave(178,6,7),\nn:9,turn:5,every:6,speed:1.6,r:4.4})\nring({life:100,x:157,y:172,\nn:29,every:42,turn:-11,speed:1.78,r:4.2,phase:17})",
+        "title": "Ember Vortex",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 6,
+          "code": "// Ember Vortex\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\nspiral({life:100,x:wave(151,8,5),y:wave(178,6,7),\nn:9,turn:5,every:6,speed:1.6,r:4.4})\nring({life:100,x:157,y:172,\nn:29,every:42,turn:-11,speed:1.78,r:4.2,phase:17})",
+          "counts": true,
+          "ms": 124.279804,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "vortex",
+      "late": false,
+      "ms": 4011,
+      "readyMs": -2318,
+      "status": "ready",
+      "tokens": 1886,
+      "margin": 4.7703296142690075,
+      "peak": 245,
+      "peakFrame": 96,
+      "idleHit": 67,
+      "riverBytes": 72725,
+      "validated": true,
+      "round": 9,
+      "profile": 1,
+      "preheatMs": 7280.832275390625
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 112.081423,
+        "hash": "451e3a6f111ab6b386158b84100074eb627abb0ae29ac030497188a61a48248e",
+        "lift": 1.403297373666134,
+        "novelty": 0.526307730038872,
+        "number": 69,
+        "peakFrame": 420,
+        "quadrant": 3,
+        "quadrantLift": 2.3989061302632306,
+        "score": {
+          "family": "curtain",
+          "parts": [
+            {
+              "every": 90,
+              "phase": 90,
+              "primitive": "cross",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "edge": "bottom",
+              "every": 27,
+              "gap": {
+                "amplitude": 64,
+                "base": 98,
+                "degrees": 47,
+                "phase": 20
+              },
+              "n": 32,
+              "primitive": "curtain",
+              "r": 4.2,
+              "speed": 2.1,
+              "width": 152
+            },
+            {
+              "every": 5,
+              "phase": 35,
+              "primitive": "cross",
+              "r": 4.4,
+              "speed": 1.5,
+              "turn": 17,
+              "x": 288,
+              "y": 308
+            }
+          ]
+        },
+        "source": "// Amber Curtain\ncross({x:194,y:246,phase:90,every:90,until:1,speed:2})\ncurtain({edge:'bottom',n:32,\ngap:wave(98,64,47,20),width:152,\nevery:27,speed:2.1,r:4.2})\ncross({x:288,y:308,turn:17,\nphase:35,every:5,\nspeed:1.5,r:4.4})",
+        "title": "Amber Curtain",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 8,
+          "code": "// Amber Curtain\ncross({x:194,y:246,phase:90,every:90,until:1,speed:2})\ncurtain({edge:'bottom',n:32,\ngap:wave(98,64,47,20),width:152,\nevery:27,speed:2.1,r:4.2})\ncross({x:288,y:308,turn:17,\nphase:35,every:5,\nspeed:1.5,r:4.4})",
+          "counts": true,
+          "ms": 112.081423,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "curtain",
+      "late": false,
+      "ms": 6170,
+      "readyMs": -1802,
+      "status": "ready",
+      "tokens": 1891,
+      "margin": 4.003902490095598,
+      "peak": 287,
+      "peakFrame": 715,
+      "idleHit": 27,
+      "riverBytes": 88107,
+      "validated": true,
+      "round": 9,
+      "profile": 2,
+      "preheatMs": 7796.83154296875
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 124.58196299999999,
+        "hash": "cdff1578860d1a6cae6413bc68ecc2c8d169d6147b8cfe8afa17e3b6e7d477e3",
+        "lift": 1.4967734789030178,
+        "novelty": 0.36851916684884234,
+        "number": 70,
+        "peakFrame": 93,
+        "quadrant": 2,
+        "quadrantLift": 2.2713703574430775,
+        "score": {
+          "family": "curtain",
+          "parts": [
+            {
+              "every": 90,
+              "phase": 90,
+              "primitive": "cross",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "edge": "bottom",
+              "every": 26,
+              "gap": {
+                "amplitude": 72,
+                "base": 286,
+                "degrees": 39,
+                "phase": 0
+              },
+              "n": 32,
+              "primitive": "curtain",
+              "r": 4.1,
+              "speed": 2.1,
+              "width": 152
+            },
+            {
+              "every": 5,
+              "phase": 20,
+              "primitive": "cross",
+              "r": 4.4,
+              "speed": 1.5,
+              "turn": 11,
+              "x": 98,
+              "y": 310
+            },
+            {
+              "every": 64,
+              "from": 300,
+              "phase": 45,
+              "primitive": "cross",
+              "r": 4,
+              "speed": 1.3,
+              "turn": 17,
+              "until": 720,
+              "x": 96,
+              "y": 306
+            }
+          ]
+        },
+        "source": "// Amber Curtains\ncross({x:194,y:246,phase:90,every:90,until:1,speed:2})\ncurtain({edge:'bottom',n:32,\ngap:wave(286,72,39),width:152,\nevery:26,speed:2.1,r:4.1})\ncross({x:98,y:310,turn:11,\nphase:20,every:5,\nspeed:1.5,r:4.4})\ncross({x:96,y:306,turn:17,phase:45,\nevery:64,from:300,until:720,\nspeed:1.3,r:4})",
+        "title": "Amber Curtains",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 11,
+          "code": "// Amber Curtains\ncross({x:194,y:246,phase:90,every:90,until:1,speed:2})\ncurtain({edge:'bottom',n:32,\ngap:wave(286,72,39),width:152,\nevery:26,speed:2.1,r:4.1})\ncross({x:98,y:310,turn:11,\nphase:20,every:5,\nspeed:1.5,r:4.4})\ncross({x:96,y:306,turn:17,phase:45,\nevery:64,from:300,until:720,\nspeed:1.3,r:4})",
+          "counts": true,
+          "ms": 124.58196299999999,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "curtain",
+      "late": false,
+      "ms": 4521,
+      "readyMs": -2936,
+      "status": "ready",
+      "tokens": 1967,
+      "margin": 4.001775075321504,
+      "peak": 319,
+      "peakFrame": 625,
+      "idleHit": 27,
+      "riverBytes": 81842,
+      "validated": true,
+      "round": 10,
+      "profile": 0,
+      "preheatMs": 5325.604736328125
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 126.889235,
+        "hash": "101f11a337d69d883d92ceb4656cf2adf9e1039c264c7378c2bab4d7f44b2e32",
+        "lift": 1.1180828414113728,
+        "novelty": 0.3495890166909137,
+        "number": 72,
+        "peakFrame": 461,
+        "quadrant": 0,
+        "quadrantLift": 1.3635602707404024,
+        "score": {
+          "family": "lattice",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "every": 6,
+              "life": 100,
+              "primitive": "cross",
+              "r": 4.4,
+              "speed": 1.6,
+              "turn": 9,
+              "x": {
+                "amplitude": 6,
+                "base": 112,
+                "degrees": 170,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 5,
+                "base": 176,
+                "degrees": 130,
+                "phase": 40
+              }
+            },
+            {
+              "every": 6,
+              "life": 100,
+              "primitive": "cross",
+              "r": 4.4,
+              "speed": 1.6,
+              "turn": -9,
+              "x": {
+                "amplitude": 6,
+                "base": 190,
+                "degrees": 170,
+                "phase": 180
+              },
+              "y": {
+                "amplitude": 5,
+                "base": 180,
+                "degrees": 130,
+                "phase": 220
+              }
+            },
+            {
+              "every": 48,
+              "life": 100,
+              "n": 24,
+              "phase": 20,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.7,
+              "turn": 11,
+              "x": {
+                "amplitude": 5,
+                "base": 151,
+                "degrees": 210,
+                "phase": 90
+              },
+              "y": 178
+            },
+            {
+              "every": 64,
+              "from": 300,
+              "n": 12,
+              "phase": 45,
+              "primitive": "ring",
+              "r": 4,
+              "speed": 1.5,
+              "turn": 17,
+              "until": 720,
+              "x": {
+                "amplitude": 8,
+                "base": 151,
+                "degrees": 240,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 178,
+                "degrees": 200,
+                "phase": 60
+              }
+            }
+          ]
+        },
+        "source": "// Argent Lattice\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\ncross({life:100,x:wave(112,6,170),y:wave(176,5,130,40),\nturn:9,every:6,\nspeed:1.6,r:4.4})\ncross({life:100,x:wave(190,6,170,180),y:wave(180,5,130,220),\nturn:-9,every:6,\nspeed:1.6,r:4.4})\nring({life:100,x:wave(151,5,210,90),y:178,\nn:24,turn:11,phase:20,\nevery:48,speed:1.7,r:4.2})\nring({x:wave(151,8,240),y:wave(178,6,200,60),\nn:12,turn:17,phase:45,\nfrom:300,until:720,every:64,speed:1.5,r:4})",
+        "title": "Argent Lattice",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 14,
+          "code": "// Argent Lattice\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\ncross({life:100,x:wave(112,6,170),y:wave(176,5,130,40),\nturn:9,every:6,\nspeed:1.6,r:4.4})\ncross({life:100,x:wave(190,6,170,180),y:wave(180,5,130,220),\nturn:-9,every:6,\nspeed:1.6,r:4.4})\nring({life:100,x:wave(151,5,210,90),y:178,\nn:24,turn:11,phase:20,\nevery:48,speed:1.7,r:4.2})\nring({x:wave(151,8,240),y:wave(178,6,200,60),\nn:12,turn:17,phase:45,\nfrom:300,until:720,every:64,speed:1.5,r:4})",
+          "counts": true,
+          "ms": 126.889235,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "lattice",
+      "late": false,
+      "ms": 6172,
+      "readyMs": -1800,
+      "status": "ready",
+      "tokens": 2108,
+      "margin": 4.7703296142690075,
+      "peak": 234,
+      "peakFrame": 432,
+      "idleHit": 67,
+      "riverBytes": 75923,
+      "validated": true,
+      "round": 10,
+      "profile": 1,
+      "preheatMs": 6461.603759765625
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 153.688046,
+        "hash": "6031d7483fd8ac9646c10a23c72171889c15a706114b2ea1e677dd4c677bffbd",
+        "lift": 1.352825266943336,
+        "novelty": 0.3788169651392082,
+        "number": 71,
+        "peakFrame": 85,
+        "quadrant": 3,
+        "quadrantLift": 2.8001760470299346,
+        "score": {
+          "family": "rose",
+          "parts": [
+            {
+              "every": 90,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "depth": 0.46,
+              "every": 27,
+              "lobes": 7,
+              "n": 44,
+              "primitive": "petal",
+              "r": 4.4,
+              "speed": 2,
+              "turn": 11,
+              "x": {
+                "amplitude": 6,
+                "base": 288,
+                "degrees": 7,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 5,
+                "base": 308,
+                "degrees": 9,
+                "phase": 0
+              }
+            },
+            {
+              "every": 44,
+              "n": 18,
+              "phase": 20,
+              "primitive": "ring",
+              "r": 4.2,
+              "speed": 1.6,
+              "turn": -7,
+              "x": {
+                "amplitude": 8,
+                "base": 284,
+                "degrees": 5,
+                "phase": 0
+              },
+              "y": 312
+            },
+            {
+              "every": 58,
+              "from": 120,
+              "n": 17,
+              "phase": 35,
+              "primitive": "ring",
+              "r": 4.6,
+              "speed": 1.5,
+              "turn": 8,
+              "x": 292,
+              "y": {
+                "amplitude": 7,
+                "base": 306,
+                "degrees": 6,
+                "phase": 0
+              }
+            },
+            {
+              "every": 64,
+              "from": 300,
+              "n": 16,
+              "phase": 12,
+              "primitive": "ring",
+              "r": 4,
+              "speed": 1.55,
+              "turn": -5,
+              "until": 720,
+              "x": 286,
+              "y": 310
+            }
+          ]
+        },
+        "source": "// Crimson Vespers\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\npetal({x:wave(288,6,7),y:wave(308,5,9),n:44,lobes:7,depth:0.46,\nturn:11,every:27,speed:2,r:4.4})\nring({x:wave(284,8,5),y:312,n:18,\nevery:44,turn:-7,phase:20,speed:1.6,r:4.2})\nring({x:292,y:wave(306,7,6),n:17,\nevery:58,turn:8,phase:35,speed:1.5,r:4.6,from:120})\nring({x:286,y:310,n:16,\nevery:64,turn:-5,phase:12,speed:1.55,r:4,from:300,until:720})",
+        "title": "Crimson Vespers",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 10,
+          "code": "// Crimson Vespers\nring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})\npetal({x:wave(288,6,7),y:wave(308,5,9),n:44,lobes:7,depth:0.46,\nturn:11,every:27,speed:2,r:4.4})\nring({x:wave(284,8,5),y:312,n:18,\nevery:44,turn:-7,phase:20,speed:1.6,r:4.2})\nring({x:292,y:wave(306,7,6),n:17,\nevery:58,turn:8,phase:35,speed:1.5,r:4.6,from:120})\nring({x:286,y:310,n:16,\nevery:64,turn:-5,phase:12,speed:1.55,r:4,from:300,until:720})",
+          "counts": true,
+          "ms": 153.688046,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "rose",
+      "late": false,
+      "ms": 6104,
+      "readyMs": -1191,
+      "status": "ready",
+      "tokens": 2017,
+      "margin": 4.0180832241154825,
+      "peak": 419,
+      "peakFrame": 704,
+      "idleHit": 67,
+      "riverBytes": 97733,
+      "validated": true,
+      "round": 10,
+      "profile": 2,
+      "preheatMs": 7070.602783203125
+    }
+  ],
+  "summary": {
+    "total": 30,
+    "accepted": 29,
+    "rate": 0.9666666666666667,
+    "p50Ms": 4840,
+    "p90Ms": 7653,
+    "nullLatency": "infinite",
+    "fullColdP50Ms": 11898.76318359375,
+    "meanQuadrantLift": 2.1332823945641475,
+    "meanCosineLift": 1.2998242834356075,
+    "families": [
+      "rose",
+      "orbital",
+      "fan",
+      "vortex",
+      "curtain",
+      "lattice"
+    ],
+    "repairs": 0,
+    "tokens": 81568
+  },
+  "rateLimit": {
+    "attack": null,
+    "attempts": [],
+    "done": true,
+    "fallbackMs": 15,
+    "family": "fan",
+    "late": false,
+    "ms": null,
+    "readyMs": null,
+    "reason": "rate limit",
+    "searched": true,
+    "status": "library"
+  },
+  "usage": {
+    "vCPUSeconds": 1110,
+    "peak": 6
+  }
+}
