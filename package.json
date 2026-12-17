@@ -8,14 +8,18 @@
     "node": ">=24.17.0"
   },
   "scripts": {
-    "build": "pnpm -r run build",
-    "test": "pnpm -r run test",
-    "format:check": "prettier --check 'packages/**/*.{ts,mjs}' 'apps/web/{scripts,src}/**/*.{ts,tsx,mjs,css}' --ignore-path .gitignore",
+    "build": "pnpm runner && tsc -p convex && pnpm --filter @qed/web run build",
+    "test": "pnpm -r run test && node --test scripts/*.test.mjs",
+    "format:check": "prettier --check 'packages/**/*.{ts,mjs}' 'apps/web/{scripts,src}/**/*.{ts,tsx,mjs,css}' 'convex/*.ts' 'sandbox/*.mjs' 'scripts/*.mjs' --ignore-path .gitignore",
     "prove": "pnpm --filter @qed/engine run prove",
     "dev": "pnpm --filter @qed/engine run build && pnpm --filter @qed/web run dev",
-    "verify": "pnpm run build && pnpm --filter @qed/web run verify"
+    "verify": "pnpm run build && pnpm --filter @qed/web run verify",
+    "runner": "pnpm --filter @qed/engine run build && node scripts/build-runner.mjs",
+    "verify:m3": "pnpm build && node scripts/verify-m3.mjs && pnpm --filter @qed/web run verify:live && node scripts/check-inventory.mjs"
   },
   "devDependencies": {
+    "@types/node": "24.19.5",
+    "esbuild": "0.27.0",
     "prettier": "3.6.2",
     "typescript": "5.9.3"
   },
@@ -23,5 +27,15 @@
     "printWidth": 105,
     "singleQuote": true,
     "semi": false
+  },
+  "dependencies": {
+    "@convex-dev/aggregate": "0.4.1",
+    "@convex-dev/persistent-text-streaming": "0.3.5",
+    "@convex-dev/rate-limiter": "0.5.0",
+    "@convex-dev/workpool": "0.5.1",
+    "@daytonaio/sdk": "0.242.0",
+    "@qed/engine": "workspace:*",
+    "convex": "1.52.0",
+    "dotenv": "17.4.2"
   }
 }

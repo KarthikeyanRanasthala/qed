@@ -7,12 +7,14 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "verify": "node scripts/verify-webgl.mjs",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --test scripts/*.test.mjs",
+    "verify:live": "node scripts/verify-live.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@fontsource-variable/newsreader": "5.3.1",
     "@qed/engine": "workspace:*",
+    "convex": "1.52.0",
     "katex": "0.19.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

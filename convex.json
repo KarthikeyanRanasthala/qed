@@ -1,0 +1,4 @@
+{
+  "node": {"externalPackages":["@daytonaio/sdk"]},
+  "generateCommonJSApi": false
+}

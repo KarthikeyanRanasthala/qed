@@ -1,3 +1,12 @@
 packages:
   - packages/*
   - apps/*
+minimumReleaseAgeExclude:
+  - '@daytona/analytics-api-client@0.242.0'
+  - '@daytona/api-client@0.242.0'
+  - '@daytona/toolbox-api-client@0.242.0'
+  - '@daytonaio/sdk@0.242.0'
+  - convex@1.52.0
+allowBuilds:
+  esbuild: true
+  protobufjs: false

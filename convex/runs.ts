@@ -1,0 +1,230 @@
+import { v } from 'convex/values'
+import { vOnCompleteArgs } from '@convex-dev/workpool'
+import { FRAMES, MAX_LOG } from '@qed/engine'
+import { mutation, internalMutation, query, internalQuery, type QueryCtx } from './_generated/server'
+import type { Id } from './_generated/dataModel'
+import { internal } from './_generated/api'
+import { sha, checkVector, requirePlayer, record } from './players'
+import { dispatch } from './commission'
+import { limits, ranks, verifyPool } from './components'
+
+const owner = { token: v.string(), nonce: v.string() }
+async function find(ctx: QueryCtx, player: Id<'players'>, nonce: string) {
+  return await ctx.db
+    .query('runs')
+    .withIndex('by_nonce', (q) => q.eq('player', player).eq('nonce', nonce))
+    .unique()
+}
+export const submit = mutation({
+  args: {
+    ...owner,
+    number: v.number(),
+    version: v.string(),
+    proofHash: v.string(),
+    claimedFrames: v.number(),
+    claimedClear: v.boolean(),
+    inputs: v.bytes(),
+  },
+  handler: async (ctx, { token, number, inputs, ...claim }): Promise<Id<'runs'>> => {
+    if (
+      inputs.byteLength === 0 ||
+      inputs.byteLength > MAX_LOG ||
+      !Number.isInteger(claim.claimedFrames) ||
+      claim.claimedFrames < 1 ||
+      claim.claimedFrames > FRAMES ||
+      !/^[0-9a-f]{32}$/.test(claim.nonce)
+    )
+      throw Error('Invalid submission')
+    const p = await requirePlayer(ctx, token)
+    const a = await ctx.db
+      .query('attacks')
+      .withIndex('by_number', (q) => q.eq('number', number))
+      .unique()
+    if (
+      !a ||
+      a.status === 'retired' ||
+      a.version !== 'QED1' ||
+      a.version !== claim.version ||
+      a.proofHash !== claim.proofHash
+    )
+      throw Error('Unknown proof')
+    const inputsHash = await sha(inputs)
+    const previous = await find(ctx, p._id, claim.nonce)
+    if (previous) {
+      if (
+        previous.inputsHash !== inputsHash ||
+        previous.attack !== a._id ||
+        previous.claimedClear !== claim.claimedClear ||
+        previous.claimedFrames !== claim.claimedFrames
+      )
+        throw Error('Nonce conflict')
+      return previous._id
+    }
+    await limits.limit(ctx, 'submit', { key: p._id, throws: true })
+    const file = await ctx.storage.store(new Blob([inputs], { type: 'application/octet-stream' }))
+    const run = await ctx.db.insert('runs', {
+      player: p._id,
+      attack: a._id,
+      inputs: file,
+      inputsHash,
+      ...claim,
+      verified: 'pending',
+    })
+    const workId = await verifyPool.enqueueAction(
+      ctx,
+      internal.daytona.verify,
+      { run },
+      { retry: false, onComplete: internal.runs.settle, context: { run } },
+    )
+    await ctx.db.patch('runs', run, { workId })
+    return run
+  },
+})
+export const job = internalQuery({
+  args: { run: v.id('runs') },
+  handler: async (ctx, { run }) => {
+    const r = await ctx.db.get('runs', run)
+    if (!r || r.verified !== 'pending') return null
+    const a = await ctx.db.get('attacks', r.attack)
+    if (!a || a.version !== r.version || a.proofHash !== r.proofHash || a.status === 'retired')
+      return null
+    const { inputs, nonce, inputsHash, claimedFrames, claimedClear } = r
+    return {
+      timeline: a.timeline,
+      inputs,
+      meta: {
+        version: a.version,
+        proofHash: a.proofHash,
+        nonce,
+        inputsHash,
+        claimedFrames,
+        claimedClear,
+      },
+    }
+  },
+})
+export const settle = internalMutation({
+  args: vOnCompleteArgs(v.object({ run: v.id('runs') })),
+  handler: async (ctx, { workId, context: { run }, result }) => {
+    const r = await ctx.db.get('runs', run)
+    if (!r || r.verified !== 'pending' || r.workId !== workId) return
+    const verifiedAt = Date.now()
+    const value = result.kind === 'success' ? result.returnValue : null
+    const a = await ctx.db.get('attacks', r.attack)
+    if (
+      !a ||
+      a.status === 'retired' ||
+      a.proofHash !== r.proofHash ||
+      a.version !== r.version ||
+      !value ||
+      value.cleared !== r.claimedClear ||
+      value.survivedFrames !== r.claimedFrames ||
+      value.cleared !== (value.survivedFrames === FRAMES) ||
+      !Array.isArray(value.fingerprint) ||
+      value.fingerprint.length !== 24 ||
+      value.fingerprint.some((x: number) => !Number.isFinite(x) || x < 0 || x > 1)
+    ) {
+      await ctx.db.patch('runs', run, {
+        verified: 'failed',
+        verifiedAt,
+        failure: result.kind === 'success' ? 'invalid replay' : result.kind,
+      })
+      return
+    }
+    const { survivedFrames, cleared, fingerprint } = value
+    checkVector(fingerprint)
+    const fields = { verified: 'ok' as const, verifiedAt, survivedFrames, cleared, fingerprint }
+    await ctx.db.patch('runs', run, fields)
+    const accepted = { ...r, ...fields }
+    if (cleared) {
+      // This index range read participates in the same serializable write as the outcome.
+      const first = await ctx.db
+        .query('firstClears')
+        .withIndex('by_attack', (q) => q.eq('attack', r.attack))
+        .unique()
+      if (!first)
+        await ctx.db.insert('firstClears', { attack: r.attack, player: r.player, run, at: verifiedAt })
+    }
+    await ranks.insert(ctx, accepted)
+    await record(ctx, accepted, fingerprint)
+    if (!cleared) await dispatch(ctx, r.player, r.nonce, a.family)
+  },
+})
+export const status = query({
+  args: owner,
+  handler: async (ctx, { token, nonce }) => {
+    const p = await requirePlayer(ctx, token)
+    const r = await find(ctx, p._id, nonce)
+    return r
+      ? {
+          verified: r.verified,
+          cleared: r.cleared,
+          survivedFrames: r.survivedFrames,
+          shareId: r.shareId,
+          failure: r.failure,
+        }
+      : null
+  },
+})
+export const share = mutation({
+  args: { ...owner, enabled: v.boolean() },
+  handler: async (ctx, { token, nonce, enabled }) => {
+    const p = await requirePlayer(ctx, token)
+    const r = await find(ctx, p._id, nonce)
+    if (r?.verified !== 'ok') throw Error('Verified replay required')
+    if (!enabled) {
+      await ctx.db.patch('runs', r._id, { shareId: undefined, sharedLog: undefined })
+      return null
+    }
+    if (r.shareId) return r.shareId
+    const log = await ctx.storage.get(r.inputs)
+    if (!log) throw Error('Missing replay')
+    const sharedLog = await log.arrayBuffer()
+    if ((await sha(sharedLog)) !== r.inputsHash) throw Error('Replay changed')
+    // The public query never returns a permanent URL into private storage.
+    const shareId = crypto.randomUUID().replaceAll('-', '')
+    await ctx.db.patch('runs', r._id, { shareId, sharedLog })
+    return shareId
+  },
+})
+
+// A receipt for internal reconciliation and redelivery. It contains no session or raw log.
+export const receipt = internalQuery({
+  args: { run: v.id('runs') },
+  handler: async (ctx, { run }) => {
+    const r = await ctx.db.get('runs', run)
+    if (!r?.workId || r.verified !== 'ok') return null
+    return {
+      workId: r.workId,
+      context: { run },
+      result: {
+        kind: 'success' as const,
+        returnValue: {
+          survivedFrames: r.survivedFrames,
+          cleared: r.cleared,
+          fingerprint: r.fingerprint,
+        },
+      },
+    }
+  },
+})
+
+// Owners can revoke a link after reloading the game or starting another run.
+export const links = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const p = await requirePlayer(ctx, token)
+    const rows = await ctx.db
+      .query('runs')
+      .withIndex('by_player_share', (q) => q.eq('player', p._id).gt('shareId', ''))
+      .take(24)
+    return await Promise.all(
+      rows.map(async (r) => ({
+        nonce: r.nonce,
+        shareId: r.shareId!,
+        title: (await ctx.db.get('attacks', r.attack))!.title,
+        frames: r.survivedFrames!,
+      })),
+    )
+  },
+})
