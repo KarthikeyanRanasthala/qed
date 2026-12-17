@@ -99,18 +99,22 @@ function checkPart(p: Part) {
     fields.push('phase', 'turn')
     range(p.phase ?? 0, -3600, 3600, 'phase')
     range(p.turn ?? 0, -360, 360, 'turn')
-    if (p.primitive === 'spiral' && (!p.turn || p.turn % (360 / p.n) === 0))
+    // A fast train of turning rings is a spiral in disguise.
+    if (p.primitive === 'ring' && p.turn && p.every < 18)
+      throw new Error('rotating ring cadence overlaps spiral')
+    if (p.primitive === 'spiral' && (!p.turn || (p.turn * p.n) % 360 === 0))
       throw new Error('spiral must turn')
     if (p.primitive === 'orbit') {
       fields.push('radius', 'offset')
       range(p.radius, 1, W, 'radius')
       range(p.offset, -360, 360, 'offset')
-      if (!p.turn) throw new Error('orbit must turn')
+      if (!p.turn || (p.turn * p.n) % 360 === 0) throw new Error('orbit must turn')
     }
     if (p.primitive === 'petal') {
       fields.push('lobes', 'depth')
       range(p.lobes, 2, 12, 'lobes', true)
       range(p.depth, 0.05, 0.85, 'depth')
+      if (p.n < 3 * p.lobes) throw new Error('undersampled petal')
     }
   }
   keys(p, fields)

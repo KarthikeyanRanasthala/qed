@@ -126,3 +126,17 @@ test('family grammar, recent motifs, empty parts and token counterpoint are reje
     /empty part/,
   )
 })
+
+test('renaming a second spiral or using rotational symmetry cannot bypass the motif check', () => {
+  const spiral = { primitive: 'spiral', n: 6, every: 8, turn: 4, speed: 2 }
+  assert.throws(
+    () => compile({ family: 'vortex', parts: [spiral, { ...spiral, primitive: 'ring', turn: -4 }] }),
+    /cadence/,
+  )
+  assert.throws(() => compile({ family: 'vortex', parts: [{ ...spiral, turn: 60 }, ring] }), /turn/)
+  assert.throws(
+    () =>
+      compile({ family: 'rose', parts: [{ ...ring, primitive: 'petal', lobes: 5, depth: 0.4 }, fan] }),
+    /undersampled/,
+  )
+})
