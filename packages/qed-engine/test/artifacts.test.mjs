@@ -14,7 +14,7 @@ const make = () =>
     }),
   )
 
-test('QER1 matches scalar 3/4 pooling for every pixel on every even tick', async () => {
+test('QER2 matches scalar 3/4 pooling for every pixel on every even tick', async () => {
   const { river } = make(),
     before = river.slice()
   const packed = encodeRiver(river)
