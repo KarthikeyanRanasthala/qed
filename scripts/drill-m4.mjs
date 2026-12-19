@@ -44,7 +44,14 @@ try {
     data.repair.diff.some((line) => line.startsWith('− ')) &&
       data.repair.diff.some((line) => line.startsWith('+ ')),
   )
-  assert(outage.status === 'library' && outage.searched && outage.fallbackMs >= 20000 && !outage.attack)
+  assert(
+    outage.status === 'library' &&
+      outage.searched &&
+      outage.vectorMatches > 0 &&
+      outage.fromVector &&
+      outage.fallbackMs >= 20000 &&
+      !outage.attack,
+  )
   assert(
     late.status === 'library' &&
       late.searched &&
@@ -68,7 +75,7 @@ try {
     set('QED_TOKEN_CAP', String(previous.tokenCap))
   }
   data.rateLimit = JSON.parse(readFileSync('artifacts/m4_architect.json')).rateLimit
-  assert(data.rateLimit.reason === 'rate limit' && !data.rateLimit.attack)
+  assert(data.rateLimit.reason === 'rate limit' && data.rateLimit.commission === null)
   console.log('Proven repair, outage fallback, late publication, token budget, rate limit passed')
 } finally {
   const { count, running, cpu } = admin('daytona:audit')

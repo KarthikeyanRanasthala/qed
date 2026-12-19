@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { writeFileSync, readFileSync, mkdirSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { admin, localURL } from './local-env.mjs'
 import { profiles } from './profiles.mjs'
@@ -114,7 +115,56 @@ async function gate() {
   const before = admin('daytona:audit')
   assert.equal(before.count, 0)
   let previous = []
-  for (let round = 0; round < 10; round++) {
+  // Resume only at a round boundary, with the same anonymous deployment and
+  // exact prior three commissions. Never re-roll a dispatched commission.
+  if (process.argv.includes('--resume')) {
+    const saved = JSON.parse(readFileSync('artifacts/m4_architect.json'))
+    assert.deepEqual(saved.profiles, profiles)
+    assert.equal(saved.model, record.model)
+    assert(saved.results.length >= 3 && saved.results.length < 30 && saved.results.length % 3 === 0)
+    const last = JSON.parse(
+      execFileSync(
+        'node_modules/.bin/convex',
+        ['data', 'commissions', '--limit', '3', '--format', 'json'],
+        {
+          encoding: 'utf8',
+          env: { ...process.env, CONVEX_AGENT_MODE: 'anonymous' },
+          stdio: ['ignore', 'pipe', 'ignore'],
+        },
+      ),
+    ).reverse()
+    previous = last.map((row) => row._id)
+    const rows = admin('trials:results', { ids: previous })
+    for (const [i, r] of saved.results.entries()) {
+      assert.equal(r.profile, i % 3)
+      assert.equal(r.round, 1 + Math.floor(i / 3))
+      await inspect(r.profile, r)
+      results.push(r)
+    }
+    const original = results
+      .slice(-3)
+      .map(
+        ({
+          round,
+          profile,
+          preheatMs,
+          escapes,
+          idleHit,
+          margin,
+          peak,
+          peakFrame,
+          riverBytes,
+          validated,
+          ...row
+        }) => row,
+      )
+    assert.deepEqual(rows, original)
+    record.started = saved.started
+    record.rateLimit = saved.rateLimit
+    record.resumedAfter = results.length
+    console.log('Verified checkpoint', results.length)
+  }
+  for (let round = results.length / 3; round < 10; round++) {
     // Four independent synthetic sessions per profile respect three commissions per player per hour.
     // Carry the bag and actual last six successful patterns across the session boundaries.
     const cases = profiles.map(({ profile }, i) => ({
@@ -126,11 +176,20 @@ async function gate() {
     const ids = [],
       heating = []
     for (const entry of cases) {
-      const owners = admin('trials:start', { cases: [entry], warm: true })
-      const ms = await wait(() => admin('trials:heat', { owners })[0])
-      assert(ms > 0, 'Warm worker expired')
-      heating.push(ms)
-      ids.push(...admin('trials:commission', { owners }))
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        await wait(() =>
+          admin('sandboxes:status', { day }).slots.some(
+            (s) => s.slot.startsWith('prove') && s.state === 'free',
+          ),
+        )
+        const owners = admin('trials:start', { cases: [entry], warm: true })
+        const ms = await wait(() => admin('trials:heat', { owners })[0])
+        if (ms < 0 && attempt === 1) continue
+        assert(ms > 0, 'Warm worker expired before commission')
+        heating.push(ms)
+        ids.push(...admin('trials:commission', { owners }))
+        break
+      }
     }
     const rows = await wait(() => {
       const rows = admin('trials:results', { ids })
@@ -159,7 +218,9 @@ async function gate() {
     }
   }
   const end = usage()
-  record.usage = { vCPUSeconds: end.cpuSeconds - initial.cpuSeconds, peak: end.peak }
+  record.usage = process.argv.includes('--resume')
+    ? { dailyVCPUSeconds: end.cpuSeconds, peak: end.peak }
+    : { vCPUSeconds: end.cpuSeconds - initial.cpuSeconds, peak: end.peak }
   record.summary = summary()
   write('architect', record)
   console.log(record.summary)

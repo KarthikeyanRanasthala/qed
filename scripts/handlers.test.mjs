@@ -391,6 +391,14 @@ test('a second death schedules one automatic commission without waiting for prov
   assert.equal(tables.commissions.length, 1)
 })
 
+test('a fallback keeps the summon control locked until late publication or expiry', async (t) => {
+  const { ctx, db, player } = await fixture(t)
+  const id = db.insert('commissions', { player, status: 'library', deadline: Date.now() - 10 })
+  assert.equal((await commission.view._handler(ctx, { token })).awaitingLate, true)
+  db.patch('commissions', id, { finished: Date.now() })
+  assert.equal((await commission.view._handler(ctx, { token })).awaitingLate, false)
+})
+
 test('first verified death unlocks manual summon, denied requests create no work', async (t) => {
   const { ctx, tables, db, player, queued } = await fixture(t)
   const scheduled = t.mock.method(ctx.scheduler, 'runAt')

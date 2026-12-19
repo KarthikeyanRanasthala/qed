@@ -344,11 +344,15 @@ function RecordSheet({ game, v, children }: LiveProps) {
             {active ? (
               <span className="status-dot">Architect · {commission.status}</span>
             ) : (
-              <button disabled={busy} onClick={request}>
+              <button disabled={busy || commission?.awaitingLate} onClick={request}>
                 Summon Personal Boss
               </button>
             )}
-            {commission?.status === 'library' && <span>Library · {commission.reason}</span>}
+            {commission?.status === 'library' && commission.late?.hash !== v.attack.hash && (
+              <span>
+                Library · {commission.awaitingLate ? 'Awaiting late proof…' : commission.reason}
+              </span>
+            )}
             {offered &&
               !active &&
               !['play', 'impact', 'inspect'].includes(v.mode) &&

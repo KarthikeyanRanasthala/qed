@@ -615,6 +615,7 @@ export const view = query({
     return {
       id: c._id,
       status: c.status,
+      awaitingLate: c.status === 'library' && !c.finished,
       reason: c.reason,
       family: c.family,
       source: body?.text ?? '',

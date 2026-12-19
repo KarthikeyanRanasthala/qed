@@ -1238,6 +1238,15 @@ footer small {
 .authored .ticker {
   font-size: 14px;
 }
+@media (min-width: 841px) and (max-height: 960px) {
+  .paper.authored:has(.register) h1.long {
+    font-size: 9.6cqw;
+    margin-top: 8px;
+  }
+  .paper.authored:has(h1.long):has(.register) .code {
+    max-height: 18vh;
+  }
+}
 @media (min-width: 841px) {
   .paper.authored:has(.register) :is(.theorem, .strip, .footprint, .listing) {
     padding-block: 9px;

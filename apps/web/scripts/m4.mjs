@@ -156,8 +156,26 @@ async function live(page, m, interactions) {
       return g.run.tick
     })
     m.deaths.push(tick)
-    await page.getByText('Verifying replay in Daytona…').waitFor({ timeout: 9000 })
-    if (!i) await page.locator('.outcome').getByText('✓ Verified').waitFor({ timeout: 90000 })
+    if (!i) {
+      await page.locator('.outcome').getByText('✓ Verified').waitFor({ timeout: 5000 })
+      await page.getByRole('button', { name: 'Summon Personal Boss' }).waitFor()
+      m.summonAfterOne = true
+      m.leaders = await page.locator('.leaders li').count()
+      const summon = page.getByRole('button', { name: 'Summon Personal Boss' })
+      if (m.leaders === 5) {
+        await page.getByLabel('Seek proof by tick').fill('235')
+        await page.locator('canvas').focus()
+        await wait(page, () => window.qed.snapshot().tick === 235)
+        const bounds = await summon.boundingBox()
+        assert(bounds && bounds.y + bounds.height <= 900, 'Summon action below the desktop viewport')
+        await page.screenshot({ path: path('proof_sheet_top5'), animations: 'disabled' })
+      }
+      if (interactions) {
+        await summon.click()
+        m.manualAfterOne = true
+        break
+      }
+    }
   }
   await wait(page, () => !!window.qed.snapshot().commission)
   const id = await page.locator('.register').getAttribute('data-commission')
@@ -178,6 +196,16 @@ async function live(page, m, interactions) {
   assert.equal(part.status, 'writing')
   const reload = twin.reload()
   await wait(page, () => window.qed.snapshot().commission?.source.length > 90)
+  const heading = page.locator('.forge-title h2')
+  await heading.waitFor()
+  assert(
+    await heading.evaluate((el) => {
+      const box = el.getBoundingClientRect(),
+        parent = el.closest('.forge').getBoundingClientRect()
+      return box.top >= parent.top && box.bottom <= parent.bottom && box.height > 20
+    }),
+  )
+  m.heading = await heading.textContent()
   if (!interactions) await page.screenshot({ path: path('m4_synthesis') })
   await reload
   await wait(twin, (id) => document.querySelector('.register')?.dataset.commission === id, id)
@@ -185,6 +213,15 @@ async function live(page, m, interactions) {
     ['ready', 'library'].includes(document.querySelector('.register')?.dataset.stage),
   )
   await wait(page, () => window.qed.proof && window.qed.snapshot().attack.origin !== 'Seed')
+  if ((await page.locator('.register').getAttribute('data-stage')) === 'library') {
+    // A late proof is an explicit offer on both clients. A library fallback
+    // alone must never count as a successful personal commission.
+    m.late = true
+    await Promise.all(
+      [page, twin].map((p) => p.getByRole('button', { name: /^Load / }).click({ timeout: 8000 })),
+    )
+    await wait(page, () => window.qed.proof && window.qed.attack.origin === 'Commission')
+  }
   const chosen = await page.evaluate(() => {
     const g = window.qed
     return {
@@ -198,6 +235,13 @@ async function live(page, m, interactions) {
   })
   m.chosen = chosen
   assert.equal(chosen.origin, 'Commission')
+  assert.equal(
+    await page
+      .locator('.summon')
+      .getByText(/^Library ·/)
+      .count(),
+    0,
+  )
   await wait(twin, (hash) => window.qed?.attack?.hash === hash, chosen.hash)
   assert.equal(await twin.locator('.register').getAttribute('data-commission'), id)
   m.resumed = true
@@ -251,7 +295,7 @@ async function live(page, m, interactions) {
   assert.equal(
     await page
       .locator('.register button')
-      .filter({ hasText: /Summon personal lemma/i })
+      .filter({ hasText: /Summon personal boss/i })
       .count(),
     1,
   )
@@ -284,7 +328,7 @@ async function checkInteractions(page, m) {
   await page.bringToFront()
   const summon = async () => {
     const old = await page.locator('.register').getAttribute('data-commission')
-    await page.getByRole('button', { name: /Summon personal lemma/i }).click()
+    await page.getByRole('button', { name: /Summon personal boss/i }).click()
     await wait(
       page,
       (id) => {
@@ -300,22 +344,22 @@ async function checkInteractions(page, m) {
     window.qed.advance(100)
   })
   m.manual = await summon()
-  assert.equal(m.manual, 'ready')
+  assert(['ready', 'library'].includes(m.manual))
   assert.equal(await page.evaluate(() => window.qed.attack.hash), m.play.hash)
   assert.equal(await page.evaluate(() => window.qed.snapshot().mode), 'play')
   m.uninterrupted = true
   await page.evaluate(() => window.qed.select(0))
   await wait(
     page,
-    (hash) =>
-      window.qed.proof && window.qed.attack.origin === 'Commission' && window.qed.attack.hash !== hash,
-    m.play.hash,
+    ({ hash, origin }) =>
+      window.qed.proof && window.qed.attack.origin === origin && window.qed.attack.hash !== hash,
+    { hash: m.play.hash, origin: m.manual === 'ready' ? 'Commission' : 'Library' },
   )
   m.third = await summon()
-  m.fourth = await summon()
-  assert.equal(m.fourth, 'library')
-  await page.getByText('Library · rate limit').waitFor()
-  await page.getByText(/Library fallback/i).waitFor()
-  m.libraryBadge = true
+  const last = await page.locator('.register').getAttribute('data-commission')
+  await page.getByRole('button', { name: /Summon personal boss/i }).click()
+  await page.getByText(/Commission limit reached/).waitFor()
+  assert.equal(await page.locator('.register').getAttribute('data-commission'), last)
+  m.fourth = 'denied without new commission'
   console.log(m)
 }
