@@ -1,258 +1,258 @@
 {
-  "utc": "2026-12-17T19:19:59.593Z",
+  "utc": "2026-12-19T14:01:52.033Z",
   "storage": {
-    "bytes": 5946166,
+    "bytes": 5950400,
     "files": 48,
-    "identity": "c374a9b7d66f71cfe9cfa65e7638f2098e6fef963d5a1af9ae78854dfa732702",
+    "identity": "3bfc2be30491b6886e417acd9368163b4bc6acfd00ef5d6db9c1863a281ada95",
     "seeds": 12,
     "valid": true
   },
   "proofs": {
-    "p95": 725.91,
+    "p95": 972.29,
     "batches": [
       {
         "cpu": 2,
-        "cpuSeconds": 60,
+        "cpuSeconds": 78,
         "networkBlockAll": true,
         "node": "24.17.0",
-        "readyMs": 6008,
+        "readyMs": 6746,
         "region": "us",
         "value": [
           {
-            "bytes": 104001,
-            "hash": "2677913415bd71ed8bef516c812bc70a47b25d2570f6a01ae7e453488c4455de",
+            "bytes": 105051,
+            "hash": "782ec5f96f260fbc1087761ed6b3c320a01fdececd9c40679546861db506f6ea",
             "id": "Lemma 01",
-            "ms": 691.37
+            "ms": 821.76
           },
           {
             "bytes": 57976,
             "hash": "5a001b90d5f10d3394a1fbdfbf9a62b1a7552a47373aeeb930b9a9655263e519",
             "id": "Lemma 02",
-            "ms": 602.69
+            "ms": 1325.32
           },
           {
-            "bytes": 108009,
-            "hash": "0deadb56a63e53599929c2c71bb1ed8c4fa0c883445c988ceece801ec02dec92",
+            "bytes": 107600,
+            "hash": "185b24129cbf9676ce232aa718814be38746756406fd162ff2610d790f298d01",
             "id": "Lemma 03",
-            "ms": 659.54
+            "ms": 839.93
           },
           {
             "bytes": 82386,
             "hash": "b531d6dd49f2336690c75b51eeddebbfeb581401ecc4aefda66becaebe6cff72",
             "id": "Lemma 04",
-            "ms": 703.62
+            "ms": 745.52
           },
           {
             "bytes": 117487,
             "hash": "b5924dd78efbf87e210f2fe7d4fa18f0123b5bf83004fe1ed38d3a3ce5d4aee6",
             "id": "Lemma 05",
-            "ms": 665.54
+            "ms": 766.69
           },
           {
             "bytes": 116380,
             "hash": "7c18b23160f0ec04a383c1f3adaf2dfe818fe3d6ac59f8e56c90006a11f3cef7",
             "id": "Lemma 06",
-            "ms": 640.65
+            "ms": 753.03
           },
           {
             "bytes": 94735,
             "hash": "523ef00c1cef9da81ddf9984ddc12db4b114f962015121c92d4a32e3368e7e44",
             "id": "Lemma 07",
-            "ms": 675.99
+            "ms": 769.45
           },
           {
             "bytes": 95269,
             "hash": "7928339e5a286d623d787754004214acaf7719e6235c3e98f970adb3be773cc5",
             "id": "Lemma 08",
-            "ms": 660.09
+            "ms": 740.56
           },
           {
             "bytes": 122393,
             "hash": "ace5691c98d41998d3b1617d5a591b577b7bfa6515c9b478f10cd9b8d1a02f80",
             "id": "Lemma 09",
-            "ms": 692.44
+            "ms": 780.83
           },
           {
             "bytes": 85893,
             "hash": "f1f204c3ee2ad4e9cf9260f7552755665bb9960afefdcf08b16f2ceefe0c9307",
             "id": "Lemma 10",
-            "ms": 637.83
+            "ms": 716.47
           },
           {
             "bytes": 112968,
             "hash": "f95ad479a5ca8aadf69084cb83240b64fcd377ec4a552b46346b3788bb882832",
             "id": "Lemma 11",
-            "ms": 659.91
+            "ms": 770.71
           },
           {
             "bytes": 105806,
             "hash": "2e48bec9741484d84de04e2ec09046de93f81254970e84fcbd340fb2cedb37be",
             "id": "Lemma 12",
-            "ms": 719.12
+            "ms": 853.71
           }
         ]
       },
       {
         "cpu": 2,
-        "cpuSeconds": 54,
+        "cpuSeconds": 76,
         "networkBlockAll": true,
         "node": "24.17.0",
-        "readyMs": 5936,
+        "readyMs": 7667,
         "region": "us",
         "value": [
           {
-            "bytes": 104001,
-            "hash": "2677913415bd71ed8bef516c812bc70a47b25d2570f6a01ae7e453488c4455de",
+            "bytes": 105051,
+            "hash": "782ec5f96f260fbc1087761ed6b3c320a01fdececd9c40679546861db506f6ea",
             "id": "Lemma 01",
-            "ms": 656.57
+            "ms": 758.88
           },
           {
             "bytes": 57976,
             "hash": "5a001b90d5f10d3394a1fbdfbf9a62b1a7552a47373aeeb930b9a9655263e519",
             "id": "Lemma 02",
-            "ms": 616.63
+            "ms": 683.3
           },
           {
-            "bytes": 108009,
-            "hash": "0deadb56a63e53599929c2c71bb1ed8c4fa0c883445c988ceece801ec02dec92",
+            "bytes": 107600,
+            "hash": "185b24129cbf9676ce232aa718814be38746756406fd162ff2610d790f298d01",
             "id": "Lemma 03",
-            "ms": 628.34
+            "ms": 821.75
           },
           {
             "bytes": 82386,
             "hash": "b531d6dd49f2336690c75b51eeddebbfeb581401ecc4aefda66becaebe6cff72",
             "id": "Lemma 04",
-            "ms": 640.71
+            "ms": 764.97
           },
           {
             "bytes": 117487,
             "hash": "b5924dd78efbf87e210f2fe7d4fa18f0123b5bf83004fe1ed38d3a3ce5d4aee6",
             "id": "Lemma 05",
-            "ms": 660.71
+            "ms": 836.1
           },
           {
             "bytes": 116380,
             "hash": "7c18b23160f0ec04a383c1f3adaf2dfe818fe3d6ac59f8e56c90006a11f3cef7",
             "id": "Lemma 06",
-            "ms": 787.43
+            "ms": 825.79
           },
           {
             "bytes": 94735,
             "hash": "523ef00c1cef9da81ddf9984ddc12db4b114f962015121c92d4a32e3368e7e44",
             "id": "Lemma 07",
-            "ms": 689.45
+            "ms": 739.86
           },
           {
             "bytes": 95269,
             "hash": "7928339e5a286d623d787754004214acaf7719e6235c3e98f970adb3be773cc5",
             "id": "Lemma 08",
-            "ms": 629.73
+            "ms": 972.29
           },
           {
             "bytes": 122393,
             "hash": "ace5691c98d41998d3b1617d5a591b577b7bfa6515c9b478f10cd9b8d1a02f80",
             "id": "Lemma 09",
-            "ms": 699.24
+            "ms": 839.11
           },
           {
             "bytes": 85893,
             "hash": "f1f204c3ee2ad4e9cf9260f7552755665bb9960afefdcf08b16f2ceefe0c9307",
             "id": "Lemma 10",
-            "ms": 630.52
+            "ms": 725.29
           },
           {
             "bytes": 112968,
             "hash": "f95ad479a5ca8aadf69084cb83240b64fcd377ec4a552b46346b3788bb882832",
             "id": "Lemma 11",
-            "ms": 655.19
+            "ms": 653.13
           },
           {
             "bytes": 105806,
             "hash": "2e48bec9741484d84de04e2ec09046de93f81254970e84fcbd340fb2cedb37be",
             "id": "Lemma 12",
-            "ms": 603.48
+            "ms": 793.16
           }
         ]
       },
       {
         "cpu": 2,
-        "cpuSeconds": 58,
+        "cpuSeconds": 88,
         "networkBlockAll": true,
         "node": "24.17.0",
-        "readyMs": 6225,
+        "readyMs": 7619,
         "region": "us",
         "value": [
           {
-            "bytes": 104001,
-            "hash": "2677913415bd71ed8bef516c812bc70a47b25d2570f6a01ae7e453488c4455de",
+            "bytes": 105051,
+            "hash": "782ec5f96f260fbc1087761ed6b3c320a01fdececd9c40679546861db506f6ea",
             "id": "Lemma 01",
-            "ms": 669.41
+            "ms": 886.66
           },
           {
             "bytes": 57976,
             "hash": "5a001b90d5f10d3394a1fbdfbf9a62b1a7552a47373aeeb930b9a9655263e519",
             "id": "Lemma 02",
-            "ms": 659.42
+            "ms": 704.04
           },
           {
-            "bytes": 108009,
-            "hash": "0deadb56a63e53599929c2c71bb1ed8c4fa0c883445c988ceece801ec02dec92",
+            "bytes": 107600,
+            "hash": "185b24129cbf9676ce232aa718814be38746756406fd162ff2610d790f298d01",
             "id": "Lemma 03",
-            "ms": 657.75
+            "ms": 731.27
           },
           {
             "bytes": 82386,
             "hash": "b531d6dd49f2336690c75b51eeddebbfeb581401ecc4aefda66becaebe6cff72",
             "id": "Lemma 04",
-            "ms": 632.55
+            "ms": 713.72
           },
           {
             "bytes": 117487,
             "hash": "b5924dd78efbf87e210f2fe7d4fa18f0123b5bf83004fe1ed38d3a3ce5d4aee6",
             "id": "Lemma 05",
-            "ms": 690.99
+            "ms": 708.49
           },
           {
             "bytes": 116380,
             "hash": "7c18b23160f0ec04a383c1f3adaf2dfe818fe3d6ac59f8e56c90006a11f3cef7",
             "id": "Lemma 06",
-            "ms": 675.74
+            "ms": 772.08
           },
           {
             "bytes": 94735,
             "hash": "523ef00c1cef9da81ddf9984ddc12db4b114f962015121c92d4a32e3368e7e44",
             "id": "Lemma 07",
-            "ms": 713.19
+            "ms": 746.64
           },
           {
             "bytes": 95269,
             "hash": "7928339e5a286d623d787754004214acaf7719e6235c3e98f970adb3be773cc5",
             "id": "Lemma 08",
-            "ms": 689.27
+            "ms": 769.77
           },
           {
             "bytes": 122393,
             "hash": "ace5691c98d41998d3b1617d5a591b577b7bfa6515c9b478f10cd9b8d1a02f80",
             "id": "Lemma 09",
-            "ms": 670.46
+            "ms": 749.54
           },
           {
             "bytes": 85893,
             "hash": "f1f204c3ee2ad4e9cf9260f7552755665bb9960afefdcf08b16f2ceefe0c9307",
             "id": "Lemma 10",
-            "ms": 662.06
+            "ms": 686.83
           },
           {
             "bytes": 112968,
             "hash": "f95ad479a5ca8aadf69084cb83240b64fcd377ec4a552b46346b3788bb882832",
             "id": "Lemma 11",
-            "ms": 670.5
+            "ms": 788.86
           },
           {
             "bytes": 105806,
             "hash": "2e48bec9741484d84de04e2ec09046de93f81254970e84fcbd340fb2cedb37be",
             "id": "Lemma 12",
-            "ms": 725.91
+            "ms": 820.72
           }
         ]
       }
@@ -260,6 +260,7 @@
   },
   "legitimate": {
     "number": 12,
+    "canRetry": false,
     "cleared": true,
     "survivedFrames": 1200,
     "verified": "ok",
@@ -269,8 +270,8 @@
   "invalid": {
     "number": 11,
     "forged": "failed",
-    "corrupt": "failed",
-    "truncated": "failed",
+    "corrupt": "rejected before queue",
+    "truncated": "rejected before queue",
     "engravings": 0
   },
   "race": {
@@ -286,7 +287,7 @@
     "samples": 1448,
     "dimensions": 24,
     "stream": "done",
-    "recertified": "proven",
+    "recertified": "proving",
     "selected": 8
   },
   "forcedCleanup": {
@@ -297,9 +298,9 @@
     "states": []
   },
   "usage": {
-    "cap": 3600,
-    "vCPUSeconds": 302,
-    "reserved": 5100,
+    "cap": 54000,
+    "vCPUSeconds": 369,
+    "reserved": 3900,
     "peak": 2,
     "capacity": 9
   }

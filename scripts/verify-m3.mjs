@@ -167,7 +167,7 @@ async function main() {
     assert.equal(view.stream, 'done')
     assert.equal(view.draft, 'proven')
     assert.equal(view.attack.source, view.source)
-  } else assert(['seed', 'evolve'].includes(view.attack.author))
+  } else assert(['seed', 'evolve', 'architect'].includes(view.attack.author))
   await waitFor(() => ledger().slots.every((s) => s.state === 'free'))
   report.profile = {
     deaths,

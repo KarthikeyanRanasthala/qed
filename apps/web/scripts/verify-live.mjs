@@ -60,7 +60,8 @@ const counts = (page) =>
   }))
 const until = (page, fn, arg) => page.waitForFunction(fn, arg, { timeout: 120000 })
 async function accepted(a, b, expected) {
-  await a.getByText('Verifying replay in Daytona…').waitFor({ timeout: 10000 })
+  if (expected.clears > (await counts(b)).clears)
+    await a.getByText('Verifying replay in Daytona…').waitFor({ timeout: 10000 })
   const start = Date.now()
   await Promise.all(
     [a, b].map((p) =>
@@ -92,7 +93,10 @@ async function shared(a, mode) {
   try {
     await until(c, (m) => window.qed.snapshot().shared === m, mode)
     await until(c, () => window.qed.snapshot().tick > 3)
-    const samples = await a.evaluate(() => window.qed.run.samples)
+    const samples = await a.evaluate(
+      (mode) => (mode === 'death' ? window.deathSamples : window.qed.run.samples),
+      mode,
+    )
     const check = await c.evaluate((samples) => {
       const g = window.qed
       g.manual = true
@@ -153,7 +157,24 @@ try {
       document.querySelector('[data-live=true]'),
   )
   report.reconnected = true
+  // Inject one transport refusal at the mutation boundary, then use real
+  // Convex for the retry. Compare the payload in-page, never export secrets.
   await a.evaluate(() => {
+    const client = window.referee
+    const send = client.mutation.bind(client)
+    let first
+    client.mutation = (fn, args, ...rest) => {
+      if (args?.inputs) {
+        const key = JSON.stringify([args.nonce, args.proofHash, ...new Uint8Array(args.inputs)])
+        if (!first) {
+          first = key
+          return Promise.reject(Error('Temporary submission refusal'))
+        }
+        window.sameReplay = first === key
+        client.mutation = send
+      }
+      return send(fn, args, ...rest)
+    }
     const g = window.qed
     g.manual = true
     g.start()
@@ -161,6 +182,15 @@ try {
     g.advance(500)
     g.advance(360)
   })
+  const retry = a.getByRole('button', { name: 'Retry submission' })
+  await retry.waitFor({ timeout: 5000 })
+  await a.evaluate(() => {
+    window.deathSamples = window.qed.run.samples
+    window.qed.start()
+  })
+  await retry.click()
+  assert.equal(await a.evaluate(() => window.sameReplay), true)
+  report.retryAfterRestart = true
   report.death = await accepted(a, b, { ...before, kills: before.kills + 1 })
   console.log('Cross-tab death and reconnect passed')
   report.deathReplay = await shared(a, 'death')

@@ -1,17 +1,17 @@
 {
   "snapshotCount": 16,
   "snapshotCpu": [
+    4,
+    1,
     1,
     1,
     4,
-    1,
+    2,
     2,
     16,
-    2,
-    4,
-    2,
     4,
     1,
+    2,
     16,
     16,
     8,
@@ -19,7 +19,7 @@
     1
   ],
   "image": "node@sha256:5d33add4a73ccf344c582ccb0cf5c7adb26596b3e82e9cfc859e75febc7843c4",
-  "runnerSha256": "a63f33e4e2cc2a2e5a884f5187fd056d1ffc0b691f03d63abecadea313f8c7e9",
+  "runnerSha256": "6fc999e4f9d2683a7b28d634e3785d46901c27b833ae10b8c114de928cc1f7ef",
   "before": {
     "count": 0,
     "cpu": 0,
@@ -51,7 +51,7 @@
     "running": 0
   },
   "afterBrowser": {
-    "utc": "2026-12-17T19:28:19.739Z",
+    "utc": "2026-12-19T14:07:07.376Z",
     "count": 0,
     "running": 0,
     "cpu": 0,

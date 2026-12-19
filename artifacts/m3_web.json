@@ -1,18 +1,19 @@
 {
-  "browser": "159.0.8154.108",
-  "utc": "2026-12-17T19:26:40.035Z",
+  "browser": "159.0.8154.113",
+  "utc": "2026-12-19T14:06:25.462Z",
   "errors": [],
   "coldPlay": true,
   "before": {
-    "kills": 2,
-    "clears": 1
+    "kills": 52,
+    "clears": 0
   },
   "tabs": 2,
   "reconnected": true,
+  "retryAfterRestart": true,
   "death": {
-    "propagationMs": 12902,
-    "kills": 3,
-    "clears": 1
+    "propagationMs": 56,
+    "kills": 53,
+    "clears": 0
   },
   "deathReplay": {
     "count": 101,
@@ -22,9 +23,9 @@
     "revoked": true
   },
   "clear": {
-    "propagationMs": 10556,
-    "kills": 3,
-    "clears": 2
+    "propagationMs": 19300,
+    "kills": 53,
+    "clears": 1
   },
   "firstPlaque": true,
   "clearReplay": {

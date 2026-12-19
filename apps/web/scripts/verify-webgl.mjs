@@ -140,6 +140,8 @@ async function commissionUI() {
     )
   })
   assert(padding.every((n) => n >= 8))
+  const title = await page.locator('.forge-title h2').boundingBox()
+  assert(title && title.y >= 0 && title.height > 20 && title.y + title.height < 450)
   await shot(page, 'synthesis_offline')
   await button.click()
   assert.equal((await state(page)).mode, 'play')
@@ -363,6 +365,10 @@ async function mobile() {
     deviceScaleFactor: 2,
     viewport: { width: 390, height: 844 },
   })
+  const hint = page.getByText(/Drag to dodge/)
+  assert(await hint.isVisible())
+  const bounds = await hint.boundingBox()
+  assert(bounds && bounds.y >= 0 && bounds.y + bounds.height <= 56)
   await shot(page, 'mobile_lemma01_2x')
   await page.screenshot({ path: file('mobile_lemma01'), animations: 'disabled', scale: 'css' })
   assert.equal(await page.evaluate(() => document.body.scrollWidth), 390)

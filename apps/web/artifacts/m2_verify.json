@@ -1,5 +1,5 @@
 {
-  "browser": "159.0.8154.108",
+  "browser": "159.0.8154.113",
   "viewport": {
     "width": 1440,
     "height": 900
@@ -13,6 +13,17 @@
     "level": 0,
     "dpr": 1,
     "hdr": true
+  },
+  "commission": {
+    "padding": [
+      9,
+      9,
+      16,
+      16
+    ],
+    "localAndRemoteTiming": true,
+    "playWhileWaiting": true,
+    "replayPreview": true
   },
   "controls": {
     "mutedStart": true,
@@ -62,31 +73,31 @@
         "family": "rose",
         "peakFrame": 320,
         "peak": 304,
-        "ms": 41.51,
-        "hash": "2677913415bd71ed8bef516c812bc70a47b25d2570f6a01ae7e453488c4455de"
+        "ms": 48.5,
+        "hash": "782ec5f96f260fbc1087761ed6b3c320a01fdececd9c40679546861db506f6ea"
       },
       {
         "id": "Lemma 02",
         "family": "curtain",
         "peakFrame": 689,
         "peak": 137,
-        "ms": 25.4,
+        "ms": 28.53,
         "hash": "5a001b90d5f10d3394a1fbdfbf9a62b1a7552a47373aeeb930b9a9655263e519"
       },
       {
         "id": "Lemma 03",
         "family": "fan",
-        "peakFrame": 1199,
-        "peak": 205,
-        "ms": 38.13,
-        "hash": "0deadb56a63e53599929c2c71bb1ed8c4fa0c883445c988ceece801ec02dec92"
+        "peakFrame": 1155,
+        "peak": 203,
+        "ms": 36.4,
+        "hash": "185b24129cbf9676ce232aa718814be38746756406fd162ff2610d790f298d01"
       },
       {
         "id": "Lemma 04",
         "family": "lattice",
         "peakFrame": 429,
         "peak": 202,
-        "ms": 36.01,
+        "ms": 38.23,
         "hash": "b531d6dd49f2336690c75b51eeddebbfeb581401ecc4aefda66becaebe6cff72"
       },
       {
@@ -94,7 +105,7 @@
         "family": "orbital",
         "peakFrame": 154,
         "peak": 233,
-        "ms": 37.19,
+        "ms": 40.81,
         "hash": "b5924dd78efbf87e210f2fe7d4fa18f0123b5bf83004fe1ed38d3a3ce5d4aee6"
       },
       {
@@ -102,7 +113,7 @@
         "family": "vortex",
         "peakFrame": 410,
         "peak": 371,
-        "ms": 44.26,
+        "ms": 51.84,
         "hash": "7c18b23160f0ec04a383c1f3adaf2dfe818fe3d6ac59f8e56c90006a11f3cef7"
       },
       {
@@ -110,7 +121,7 @@
         "family": "rose",
         "peakFrame": 990,
         "peak": 379,
-        "ms": 44.13,
+        "ms": 47.28,
         "hash": "523ef00c1cef9da81ddf9984ddc12db4b114f962015121c92d4a32e3368e7e44"
       },
       {
@@ -118,7 +129,7 @@
         "family": "curtain",
         "peakFrame": 756,
         "peak": 191,
-        "ms": 36.61,
+        "ms": 35.76,
         "hash": "7928339e5a286d623d787754004214acaf7719e6235c3e98f970adb3be773cc5"
       },
       {
@@ -126,7 +137,7 @@
         "family": "fan",
         "peakFrame": 630,
         "peak": 307,
-        "ms": 40.96,
+        "ms": 46.73,
         "hash": "ace5691c98d41998d3b1617d5a591b577b7bfa6515c9b478f10cd9b8d1a02f80"
       },
       {
@@ -134,7 +145,7 @@
         "family": "lattice",
         "peakFrame": 906,
         "peak": 209,
-        "ms": 30.49,
+        "ms": 33.75,
         "hash": "f1f204c3ee2ad4e9cf9260f7552755665bb9960afefdcf08b16f2ceefe0c9307"
       },
       {
@@ -142,7 +153,7 @@
         "family": "orbital",
         "peakFrame": 990,
         "peak": 385,
-        "ms": 46.03,
+        "ms": 52.02,
         "hash": "f95ad479a5ca8aadf69084cb83240b64fcd377ec4a552b46346b3788bb882832"
       },
       {
@@ -150,7 +161,7 @@
         "family": "vortex",
         "peakFrame": 720,
         "peak": 657,
-        "ms": 64.28,
+        "ms": 77.85,
         "hash": "2e48bec9741484d84de04e2ec09046de93f81254970e84fcbd340fb2cedb37be"
       }
     ]
@@ -173,9 +184,9 @@
   "parity": {
     "fixtures": 20,
     "clear": 12,
-    "sha256": "dd46b9706f2dd155f14259eb87eb8b4f190f988df7560fbeaf90e58e5607a890",
+    "sha256": "274df3b3d0eda0d6c2d6b470ddd907a8a740f6755f7cdb56e503705d9e168200",
     "Chrome": {
-      "version": "159.0.8154.108",
+      "version": "159.0.8154.113",
       "passed": 20
     },
     "Firefox": {
@@ -185,11 +196,6 @@
     "WebKit": {
       "version": "27.2",
       "passed": 20
-    },
-    "Safari": {
-      "version": "27.2",
-      "passed": 20,
-      "closed": true
     }
   },
   "performance": {
@@ -200,7 +206,7 @@
     },
     "warmup": {
       "frames": 1200,
-      "elapsedMs": 19999.2,
+      "elapsedMs": 19999.19,
       "fps": 60.002,
       "p50Ms": 16.665,
       "p95Ms": 16.67,
@@ -214,14 +220,14 @@
       },
       "ticks": 1200,
       "inputs": 1199,
-      "grazes": 33,
+      "grazes": 21,
       "match": true,
       "clear": true
     },
     "runs": [
       {
         "frames": 1200,
-        "elapsedMs": 19999.2,
+        "elapsedMs": 19999.19,
         "fps": 60.002,
         "p50Ms": 16.665,
         "p95Ms": 16.67,
@@ -235,7 +241,7 @@
         },
         "ticks": 1200,
         "inputs": 1199,
-        "grazes": 33,
+        "grazes": 21,
         "match": true,
         "clear": true
       },
@@ -255,7 +261,7 @@
         },
         "ticks": 1200,
         "inputs": 1199,
-        "grazes": 33,
+        "grazes": 21,
         "match": true,
         "clear": true
       },
@@ -275,7 +281,7 @@
         },
         "ticks": 1200,
         "inputs": 1199,
-        "grazes": 33,
+        "grazes": 21,
         "match": true,
         "clear": true
       }

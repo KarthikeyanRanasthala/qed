@@ -1,0 +1,128 @@
+{
+  "utc": "2026-12-19T14:06:23.344Z",
+  "seeds": [
+    {
+      "title": "Wild Rose",
+      "idleHit": 100,
+      "margin": 4.110411021387149,
+      "escapes": []
+    },
+    {
+      "title": "Sliding Doors",
+      "idleHit": 146,
+      "margin": 4.293752013501347,
+      "escapes": []
+    },
+    {
+      "title": "Pendulum",
+      "idleHit": 144,
+      "margin": 4.007996802557441,
+      "escapes": []
+    },
+    {
+      "title": "Four Corners",
+      "idleHit": 83,
+      "margin": 4.062648969936742,
+      "escapes": []
+    },
+    {
+      "title": "Epicycles",
+      "idleHit": 142,
+      "margin": 4.003405785691903,
+      "escapes": []
+    },
+    {
+      "title": "The Golden Mean",
+      "idleHit": 115,
+      "margin": 4.001124936725867,
+      "escapes": []
+    },
+    {
+      "title": "Butterfly Lemma",
+      "idleHit": 131,
+      "margin": 4.001999800039991,
+      "escapes": []
+    },
+    {
+      "title": "Tidal Lock",
+      "idleHit": 198,
+      "margin": 4.004171969239813,
+      "escapes": []
+    },
+    {
+      "title": "Counterpoint",
+      "idleHit": 139,
+      "margin": 4.0226636149973665,
+      "escapes": []
+    },
+    {
+      "title": "Jacquard",
+      "idleHit": 174,
+      "margin": 4.012336255748647,
+      "escapes": []
+    },
+    {
+      "title": "Eclipse",
+      "idleHit": 136,
+      "margin": 4.007996802557441,
+      "escapes": []
+    },
+    {
+      "title": "Event Horizon",
+      "idleHit": 154,
+      "margin": 4.005407188192885,
+      "escapes": []
+    }
+  ],
+  "fallbacks": [
+    {
+      "status": "library",
+      "reason": "budget",
+      "selected": 4,
+      "vectorMatches": 12,
+      "fromVector": true
+    },
+    {
+      "status": "library",
+      "reason": "budget",
+      "selected": 11,
+      "vectorMatches": 12,
+      "fromVector": true
+    },
+    {
+      "status": "library",
+      "reason": "budget",
+      "selected": 4,
+      "vectorMatches": 12,
+      "fromVector": true
+    }
+  ],
+  "vectorCheckedAt": "2026-12-19T14:01:13.528Z",
+  "deaths": {
+    "concurrent": 17,
+    "verified": 17,
+    "leaderCount": 5,
+    "p50Ms": 45,
+    "p90Ms": 101,
+    "maxMs": 138,
+    "mutationRoundTripMs": [
+      34.4,
+      35.6,
+      38.3,
+      40,
+      41.7,
+      43.2,
+      43.5,
+      43.7,
+      45,
+      45.9,
+      47.2,
+      47.6,
+      48.8,
+      51.6,
+      73.6,
+      101,
+      138
+    ]
+  }
+}
