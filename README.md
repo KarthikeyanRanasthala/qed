@@ -120,28 +120,45 @@ The [benchmark](scripts/verify-m4.mjs) runs ten rounds of three [profiles](scrip
 
 | Local measurement | Result |
 | --- | --- |
-| Personal proofs in at most three attempts | 25/30 across all six families, 20 on draft one |
-| Unique titles and successful repairs after a rejection | 25 titles, 5 repairs |
-| Median and p90 from dispatch | 9.871 s and ∞ |
-| Median and p90 adding measured setup | 20.138 s and ∞ |
-| Mean favorite-quadrant danger and normalized cosine lift | 1.779× and 1.259× over the twelve-seed baselines |
+| Personal proofs in at most three attempts | 23/30 across all six families, 14 on draft one |
+| Unique titles and successful repairs after a rejection | 23 titles, 9 repairs |
+| Median and p90 from dispatch | 11.308 s and ∞ |
+| Median and p90 adding measured setup | 22.485 s and ∞ |
+| Mean favorite-quadrant danger and normalized cosine lift | 1.851× and 1.239× over the twelve-seed baselines |
 | False witnesses, idle clears, held or tap clears, dual spirals | 0 each |
-| Maximum idle hit, live shots, compressed river | Tick 260, 731 shots, 117,266 bytes |
-| Daily ledger through the end of the cohort, including previous checks | 4,527 vCPU-seconds charged so far, peak 8 vCPU |
+| Maximum idle hit, live shots, compressed river | Tick 280, 681 shots, 113,951 bytes |
+| Lease usage and recorded daily peak | 1,674 vCPU-seconds for the cohort, peak 8 vCPU |
 
 | Player | Personal proofs | Successful repairs | Quadrant lift | Cosine lift |
 | --- | --- | --- | --- | --- |
-| Bottom-left camper | 9/10 | 2 | 1.756× | 1.377× |
-| Center weaver | 6/10 | 3 | 1.399× | 1.094× |
-| Right-edge runner | 10/10 | 0 | 2.027× | 1.252× |
+| Bottom-left camper | 8/10 | 4 | 1.876× | 1.393× |
+| Center weaver | 6/10 | 2 | 1.494× | 1.103× |
+| Right-edge runner | 9/10 | 3 | 2.067× | 1.193× |
 
-Of the [30 commissions](artifacts/m4_architect.json), 23 were ready by the 20 s cutoff and 2 proved later for the next round. Five ended without a personal proof. The run missed the 20 s p90 gate, which makes the benchmark exit nonzero. The other integration checks ran separately. Among the 25 successful proofs alone, warm p50 was 9.705 s and p90 was 19.526 s. The [contact sheet](artifacts/m4_architect_30.png) marks missing proofs and shows the forced repair drill separately. No library substitution or forced repair contributes to the figures above.
+All 23 successful [commissions](artifacts/m4_architect.json) proved within 20 s. Seven did not produce a personal proof. The run missed both the 27/30 target and the 20 s p90 gate. The benchmark exited nonzero. The [contact sheet](artifacts/m4_architect_30.png) shows the trials in order and the forced repair drill separately. No library substitution or forced repair contributes to the figures above.
 
-A warm worker failed to start before dispatching trial 25. [Account inventory](artifacts/launch_preheat_inventory.json) was empty. The ledger kept one slot quarantined while the other slots completed the last six trials. The harness rechecked the 24 saved results and matched the prior three against Convex before resuming. No commission was rerun. The reported setup times include each successful warm-up and exclude the pre-dispatch interruption. To resume after a stop between completed rounds on the same local deployment, use `mise exec -- node scripts/verify-m4.mjs --resume` with local trials enabled.
+To resume between completed rounds, use `mise exec -- node scripts/verify-m4.mjs --resume` on the same local deployment with trials enabled. The harness verifies the checkpoint against Convex before resuming.
 
-The [web movement check](scripts/check-routes.mjs) replays each idle, held and tap route through the same single-player loop as the browser. All [routes](artifacts/launch_routes.json) collided, including 300 held or tap runs on personal attacks. 25 of 25 personal attacks used both rose and amber. Reproduce this check offline with `mise exec -- node scripts/check-routes.mjs` after building the engine.
+The [web movement check](scripts/check-routes.mjs) plays every idle, held and tap route through the browser’s single-player loop. All [routes](artifacts/launch_routes.json) collided, including 276 held or tap runs on personal attacks. All 23 personal attacks used both rose and amber. Reproduce this offline with `mise exec -- node scripts/check-routes.mjs` after building the engine.
 
-The [nine-trial pilot](artifacts/launch_pilot.json) yielded six proofs. After clarifying constant fields and spiral limits, the [next cohort](artifacts/launch_unconstrained.json) produced 28/30 proofs with 20.101 s warm p90, missing the gate by 101 ms. Repeated combinations caused eight draft rejections. The current prompt lists unused combinations when a recent pattern could repeat. Geometry, tempo and color remain the model’s choices. The new cohort had three repeated-combination rejections. Four of its five misses were center-weaver trials.
+### What changed for center weavers
+
+The [previous cohort](https://github.com/KarthikeyanRanasthala/qed/blob/b6f5848255ab91cc5c0802d8b09b75bb8eb57c7e/artifacts/m4_architect.json) proved 25/30 and had infinite p90. Reviewing all five misses exposed conflicting instructions about where to put short-lived shots.
+
+| Trial | What happened |
+| --- | --- |
+| 02 and 26 · Fan | Both aimed from the walls. All six drafts had surviving witnesses but missed the cosine threshold. Their best lifts were 0.823× and 0.955×. |
+| 04 · Rose | This was a bottom-left camper. A ring hit at tick zero. The replacement timed out live and proved on local replay. |
+| 20 · Curtain | First and last drafts had cosine lifts of 0.991× and 0.962×. The middle draft lost its path at tick 592. |
+| 29 · Rose | A ring hit at tick zero. Draft two timed out. Draft three repeated trial 05’s combination of two petals and two rings. |
+
+The [brief](convex/mastra/brief.ts) asks for fans inside the board, a long-lived curtain and a traveling shot to cross the idle player. Proof, novelty and targeting thresholds are unchanged. Both new center roses proved. The center total stayed at 6/10.
+
+In the new cohort, center fans 08 and 29 and curtain 17 fell short of cosine lift on all three drafts. The fan repairs moved the origins toward the top left while still firing toward the top left, away from the middle. Vortex 26 ended with two spirals. Elsewhere, vortex 22 repeated a combination, fan 24 left Down-Right open and rose 28 timed out after repeating a combination. Daytona caught Left and Down-Left escapes in trial 16. A new ring closed both on draft two.
+
+**Offline diagnosis, excluded from the benchmark.** Changing only fan lifetime to 110 ticks in the first drafts of 08 and 29 raised cosine lift from 0.998× and 0.988× to 1.039× and 1.038×. Firing the cross every 12 ticks instead of 24 in trial 17 raised lift from 0.982× to 1.008×. All three modified scores retained valid witnesses and stopped every held and tap route.
+
+Earlier results include the [nine-trial pilot](artifacts/launch_pilot.json) and the [28/30 cohort](artifacts/launch_unconstrained.json) with 20.101 s p90.
 
 The [drills](artifacts/m4_drills.json) deliberately requested an opening collision. Daytona rejected the first draft at tick zero and proved the replacement. A disconnected model transport triggered vector selection at 20.019 s. An intentionally delayed proof arrived at 20.364 s and filled the next slot. In a separate [cold Chrome session](artifacts/launch_web_fallback.json), the player received a library attack from 24 vector matches at 20.019 s after two unsuccessful attempts. The test timed out waiting for personal source. In the final Chrome runs, automatic dispatch played Velvet Comet Harbor and manual dispatch after one death produced Lowtide Sparrowglass. The fourth request in the rate-limit check created no commission. A depleted token allowance returned a library score. Chrome also [cleared a generated attack](artifacts/m4_interactions.json), shared it, revoked the link and requested another score without interrupting active play. A [manual invocation of the nightly workflow](artifacts/m4_evolution.json) used only `evolve0` and left one child awaiting review. The feature is disabled again. See [synthesis](artifacts/m4_synthesis.png), the [new lemma](artifacts/m4_personal_lemma.png), [Chrome session](artifacts/m4_web.json) and [inventory](artifacts/m4_inventory.json).
 

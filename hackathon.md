@@ -13,7 +13,7 @@
 - **Auth:** Other (anonymous session capability)
 - **AI models:** anthropic/claude-sonnet-5-5
 - **Started:** 2026-12-17T18:18:53Z
-- **Last updated:** 2026-12-19T14:39:52Z
+- **Last updated:** 2026-12-19T15:04:23Z
 
 ## Partner evidence
 
@@ -83,3 +83,12 @@ Mastra produced 25 personal proofs in 30 trials, including 5 successful repairs.
 The Proof Sheet shows the top five verified runs. All sandbox slots were free after testing
 (`artifacts/launch.json`, `artifacts/m3_verify.json`, `artifacts/launch_routes.json`,
 `artifacts/m4_architect.json`, `artifacts/proof_sheet_top5.png`, `artifacts/m4_inventory.json`).
+
+### 2026-12-19 - 52b0b2a
+
+Adjusted how the Mastra Architect aims fans and curtains for players who weave through the center.
+Local Convex trials with Daytona proved 23 of 30 attacks, including nine repairs. Center weavers stayed at 6 of 10.
+Warm median was 11.308 s. Seven misses made p90 infinite. Mean favorite-quadrant danger reached 1.851× the seed baseline.
+No held direction or short tap survived any certified attack. Peak use was 8 vCPU and no sandboxes remained
+(`convex/mastra/brief.ts`, `artifacts/m4_architect.json`, `artifacts/m4_architect_30.png`,
+`artifacts/launch_routes.json`, `artifacts/m4_inventory.json`).
