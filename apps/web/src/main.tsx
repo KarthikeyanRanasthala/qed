@@ -2,7 +2,7 @@ import { useLayoutEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Game } from './game'
 import { Paper, Rosette, two, type Controls } from './Paper'
-import { Connection } from './live'
+import { Connection, connected } from './live'
 import './style.css'
 
 function Speaker({ on }: { on: boolean }) {
@@ -28,7 +28,15 @@ function Header({ game, v }: Controls) {
     <header className="row">
       <div className="brand">
         <span>Q.E.D.</span>
-        <small>A proof of survival</small>
+        {v.mode === 'ready' && !v.commission ? (
+          <small className="intro">
+            <span>Drag to dodge · 20 s</span>
+            <em>Dodge for 20 s</em>
+            {connected && <> · Die twice and the boss writes for you</>}
+          </small>
+        ) : (
+          <small>A proof of survival</small>
+        )}
       </div>
       <nav>
         <button aria-label="Sound" className="pill" aria-pressed={v.sound} onClick={() => game.sound()}>
@@ -234,6 +242,7 @@ function App() {
     }
     setGame(g)
     if (['verify', 'm3'].includes(import.meta.env.MODE)) Object.assign(window, { qed: g })
+    if (import.meta.env.MODE === 'm3') Object.assign(window, { referee: connected })
     return () => g.dispose()
   }, [])
   const v = game?.snapshot()

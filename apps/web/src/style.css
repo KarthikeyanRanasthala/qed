@@ -135,7 +135,7 @@ header,
 .brand {
   gap: 20px;
 }
-.brand span {
+.brand > span {
   font: 500 34px/1 var(--serif);
   letter-spacing: -0.035em;
   padding-top: 6px;
@@ -394,7 +394,7 @@ kbd {
   inset: 0;
   animation: opening 0.5s ease-out;
 }
-h2 {
+.death h2 {
   font-size: clamp(24px, 3vw, 52px);
   text-align: center;
   font-weight: 420;
@@ -808,7 +808,7 @@ footer small {
   header {
     padding: 0 5px;
   }
-  .brand span {
+  .brand > span {
     font-size: 29px;
   }
   .pill,
@@ -991,6 +991,47 @@ footer small {
   .paper:has(.register) .paperHead {
     min-height: 54px;
     height: 7vh;
+  }
+  /* Leave the verified standings and one-loss action above the fold. */
+  .paper:has(.leaders) .paperHead {
+    height: 6vh;
+  }
+  .paper:has(.leaders) :is(.theorem, .strip, .footprint, .listing) {
+    padding-block: clamp(7px, 1vh, 13px);
+  }
+  .paper:has(.leaders) .rosette {
+    max-width: 78px;
+  }
+  .paper:has(.leaders) h1 {
+    margin-top: 8px;
+    font-size: min(12cqw, 56px);
+  }
+  .paper:has(.leaders) h1.long {
+    font-size: min(10cqw, 47px);
+  }
+  .paper:has(.leaders) .theorem p {
+    margin: 6px 0;
+  }
+  .paper:has(.leaders) .stats {
+    margin-top: 12px;
+  }
+  .paper:has(.leaders) .code {
+    margin-top: 6px;
+    max-height: 13vh;
+  }
+  .paper:has(.leaders) .code > div {
+    padding-block: 3px;
+  }
+  .paper:has(.leaders) .graph {
+    height: 5.2vh;
+    margin-top: 9px;
+  }
+  .paper:has(.leaders) .heat {
+    width: 58px;
+  }
+  .paper:has(.leaders) .register {
+    gap: 5px;
+    padding-block: 8px;
   }
   .paper:has(.register) footer {
     min-height: 36px;
@@ -1248,5 +1289,112 @@ footer small {
   .engraver .rosette,
   .flood .plot {
     animation: none;
+  }
+}
+
+.brand .intro {
+  display: block;
+  font: italic 16px/1.25 var(--serif);
+  text-transform: none;
+  color: #d8cdb6;
+  letter-spacing: 0;
+}
+.intro em {
+  font: inherit;
+}
+.intro span {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 840px) {
+  .intro span {
+    display: inline;
+  }
+  .intro em {
+    display: none;
+  }
+  .brand .intro {
+    font-size: 13px;
+    padding-left: 0;
+    border: 0;
+    max-width: 165px;
+  }
+  .brand {
+    gap: 10px;
+  }
+}
+@media (max-width: 460px) {
+  .brand .intro {
+    font-size: 12px;
+    max-width: calc(100vw - 217px);
+  }
+  .arena.ready .pill {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 374px) {
+  .brand .intro {
+    font-size: 11.5px;
+    line-height: 1.12;
+    max-width: calc(100vw - 204px);
+  }
+}
+.leaders {
+  border-block: 1px solid var(--rule);
+  padding: 7px 0;
+}
+.leaders small {
+  font: 500 10px var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #685f53;
+}
+.leaders ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.leaders li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 4px;
+  align-items: baseline;
+  font-size: 10px;
+}
+.leaders li b {
+  color: var(--red);
+  font: italic 600 14px var(--serif);
+}
+.leaders li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.register .leaders li strong {
+  grid-column: 2;
+  font: 500 11px var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.register .summon button:first-child {
+  border: 1px solid #a6382b77;
+  border-radius: 18px;
+  padding: 6px 12px;
+  text-decoration: none;
+}
+.register .summon button:first-child:hover {
+  background: var(--red);
+  color: var(--paper);
+}
+@media (max-width: 420px) {
+  .leaders li {
+    font-size: 9px;
+    column-gap: 2px;
+  }
+  .register .leaders li strong {
+    font-size: 10px;
   }
 }

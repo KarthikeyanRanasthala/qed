@@ -1,6 +1,6 @@
 import { v } from 'convex/values'
 import { vOnCompleteArgs } from '@convex-dev/workpool'
-import { decodeInputs, FRAMES, MAX_LOG } from '@qed/engine'
+import { compile, reconstruct, decodeInputs, FRAMES, MAX_LOG } from '@qed/engine'
 import {
   mutation,
   internalMutation,
@@ -13,7 +13,7 @@ import {
 import type { Id } from './_generated/dataModel'
 import { internal } from './_generated/api'
 import { sha, checkVector, requirePlayer, record } from './players'
-import { dispatch } from './commission'
+import { scoreOf } from './commission'
 import { limits, ranks, verifyPool } from './components'
 
 const owner = { token: v.string(), nonce: v.string() }
@@ -23,9 +23,9 @@ async function find(ctx: QueryCtx, player: Id<'players'>, nonce: string) {
     .withIndex('by_nonce', (q) => q.eq('player', player).eq('nonce', nonce))
     .unique()
 }
-async function admitSubmission(ctx: MutationCtx, player: Id<'players'>) {
+async function admitSubmission(ctx: MutationCtx, player: Id<'players'>, clear: boolean) {
   await limits.limit(ctx, 'submit', { key: player, throws: true })
-  await limits.limit(ctx, 'submitRun', { throws: true })
+  await limits.limit(ctx, clear ? 'submitRun' : 'submitDeath', { throws: true })
 }
 
 // Only transport/worker failures reach this backoff. A completed verification
@@ -97,18 +97,53 @@ export const submit = mutation({
       moves.length !== claim.claimedFrames - Number(claim.claimedClear)
     )
       throw Error('Invalid replay duration')
-    await admitSubmission(ctx, p._id)
-    const file = await ctx.storage.store(new Blob([inputs], { type: 'application/octet-stream' }))
+    await admitSubmission(ctx, p._id, claim.claimedClear)
+    // The immutable, server-certified score compiles to the exact stored timeline.
+    // Reject early exits, extra input and clear-as-death claims before any writes.
+    const death = claim.claimedClear ? null : reconstruct(compile(scoreOf(a)), moves)
+    if (death && (death.cleared || death.survivedFrames !== claim.claimedFrames))
+      throw Error('Invalid death tick')
+    if (death) checkVector(death.fingerprint)
+    const file = death
+      ? inputs
+      : await ctx.storage.store(new Blob([inputs], { type: 'application/octet-stream' }))
     const run = await ctx.db.insert('runs', {
       player: p._id,
       attack: a._id,
       inputs: file,
       inputsHash,
       ...claim,
-      verified: 'pending',
+      ...(death
+        ? {
+            verified: 'ok' as const,
+            verifiedAt: Date.now(),
+            survivedFrames: death.survivedFrames,
+            cleared: false,
+            fingerprint: death.fingerprint,
+          }
+        : { verified: 'pending' as const }),
     })
-    await enqueue(ctx, run)
+    if (death) {
+      await record(ctx, (await ctx.db.get('runs', run))!, death.fingerprint)
+      // Ranking is a shared write per attack. Schedule it transactionally so
+      // simultaneous deaths don't replay physics on aggregate write conflicts.
+      await ctx.scheduler.runAfter(0, internal.runs.rankDeath, { run })
+      const deaths = p.deaths + 1
+      if (deaths === 1 || deaths % 2 === 0)
+        await ctx.scheduler.runAfter(0, internal.commission.dispatch, {
+          player: p._id,
+          deaths,
+          nonce: claim.nonce,
+        })
+    } else await enqueue(ctx, run)
     return run
+  },
+})
+export const rankDeath = internalMutation({
+  args: { run: v.id('runs') },
+  handler: async (ctx, { run }) => {
+    const r = await ctx.db.get('runs', run)
+    if (r?.verified === 'ok' && r.cleared === false) await ranks.insertIfDoesNotExist(ctx, r)
   },
 })
 // A long outage leaves an owner-retryable receipt, never a forged score.
@@ -118,7 +153,8 @@ export const retry = mutation({
     const p = await requirePlayer(ctx, token)
     const r = await find(ctx, p._id, nonce)
     if (!r || r.verified !== 'pending' || r.workId) return
-    await admitSubmission(ctx, p._id)
+    if (!r.claimedClear) return
+    await admitSubmission(ctx, p._id, true)
     await enqueue(ctx, r._id)
   },
 })
@@ -126,7 +162,7 @@ export const job = internalQuery({
   args: { run: v.id('runs') },
   handler: async (ctx, { run }) => {
     const r = await ctx.db.get('runs', run)
-    if (!r || r.verified !== 'pending') return null
+    if (!r || !r.claimedClear || typeof r.inputs !== 'string' || r.verified !== 'pending') return null
     const a = await ctx.db.get('attacks', r.attack)
     if (
       !a ||
@@ -217,7 +253,6 @@ export const settle = internalMutation({
     }
     await ranks.insert(ctx, accepted)
     await record(ctx, accepted, fingerprint)
-    if (!cleared) await dispatch(ctx, r.player, r.nonce)
   },
 })
 export const status = query({
@@ -248,9 +283,9 @@ export const share = mutation({
       return null
     }
     if (r.shareId) return r.shareId
-    const log = await ctx.storage.get(r.inputs)
-    if (!log) throw Error('Missing replay')
-    const sharedLog = await log.arrayBuffer()
+    const sharedLog =
+      typeof r.inputs === 'string' ? await (await ctx.storage.get(r.inputs))?.arrayBuffer() : r.inputs
+    if (!sharedLog) throw Error('Missing replay')
     if ((await sha(sharedLog)) !== r.inputsHash) throw Error('Replay changed')
     // The public query never returns a permanent URL into private storage.
     const shareId = crypto.randomUUID().replaceAll('-', '')

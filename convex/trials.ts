@@ -23,7 +23,7 @@ export const start = internalMutation({
       }),
     ),
   },
-  handler: async (ctx, { cases, warm }): Promise<string[]> => {
+  handler: async (ctx, { cases, warm }): Promise<(string | null)[]> => {
     local()
     if (cases.length > 3) throw Error('Parallelism')
     const ids = []
@@ -94,6 +94,9 @@ export const results = internalQuery({
           nextMatchesLate: c.late ? (await ctx.db.get('players', c.player))?.next === c.late : undefined,
           fallbackMs: c.fallbackAt ? c.fallbackAt - base : null,
           searched: c.searched,
+          vectorMatches: c.vectorMatches,
+          fromVector: c.fromVector,
+          selected: c.selected ? (await ctx.db.get('attacks', c.selected))?.number : undefined,
           tokens: c.tokens,
           attack: attack ? readable(attack) : null,
         }
@@ -124,7 +127,9 @@ export const commission = internalMutation({
       const o = (await ctx.db.get('owners', id))!,
         p = (await ctx.db.get('players', o.player))!
       if (p.handle !== 'Trial' || p.owner !== id || o.commission) throw Error('Trial owner mismatch')
-      ids.push(await request(ctx, p, crypto.randomUUID().replaceAll('-', '')))
+      const commission = await request(ctx, p, crypto.randomUUID().replaceAll('-', ''))
+      if (!commission) throw Error('Trial commission denied')
+      ids.push(commission)
     }
     return ids
   },

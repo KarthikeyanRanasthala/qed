@@ -31,6 +31,7 @@ async function compose(ctx: ActionCtx, box: Sandbox, job: Job): Promise<Outcome>
     c.profile,
     job.recent.map((s) => s.motif),
     Number.parseInt(c.nonce.slice(-6), 16) || 0,
+    job.titles,
   )
   let feedback = '',
     tokens = 0,
@@ -125,7 +126,10 @@ async function compose(ctx: ActionCtx, box: Sandbox, job: Job): Promise<Outcome>
       '\nYour previous score was rejected. Remove any spawn collision. Correct the failure and submit the complete score.\n' +
       source.slice(0, 2400) +
       '\nExact prover feedback ' +
-      JSON.stringify(result.failure)
+      JSON.stringify(result.failure) +
+      (result.failure?.reason === 'syntax'
+        ? '\nCheck every part. Replace any wave on a constant-only field (e.g. radius or phase) with its numeric base value. Only x, y, angle and gap can use wave().'
+        : '')
   }
   return { tokens, reason: 'attempt limit' }
 }

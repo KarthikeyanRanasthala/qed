@@ -1,7 +1,7 @@
 import { v } from 'convex/values'
 import { vOnCompleteArgs } from '@convex-dev/workpool'
 import type { StreamId } from '@convex-dev/persistent-text-streaming'
-import { cosine, matchVector, lemmas, compile, motif, type Score } from '@qed/engine'
+import { cosine, matchVector, compile, motif, type Score } from '@qed/engine'
 import { components, internal } from './_generated/api'
 import {
   internalMutation,
@@ -25,8 +25,7 @@ const cid = v.id('commissions'),
 const reservation = 15000
 type Player = Doc<'players'>
 type Attack = Doc<'attacks'>
-const scoreOf = (a: Attack): Score =>
-  a.scoreJson ? JSON.parse(a.scoreJson) : lemmas[a.number - 1].score
+export const scoreOf = (a: Attack): Score => JSON.parse(a.scoreJson ?? a.code)
 const latest = (ctx: QueryCtx, player: Id<'players'>) =>
   ctx.db
     .query('commissions')
@@ -93,14 +92,18 @@ export async function reserve(ctx: MutationCtx, p: Player, warm: boolean, intera
   await ctx.db.patch('owners', owner, { workId })
   return owner
 }
-export async function dispatch(ctx: MutationCtx, player: Id<'players'>, nonce: string) {
-  const p = (await ctx.db.get('players', player))!
-  if (p.deaths === 1) {
-    await reserve(ctx, p, true)
-    return
-  }
-  if (p.deaths % 2 === 0) await request(ctx, p, nonce)
-}
+// Queue the trigger in the same transaction as the verified result. Workpool
+// and budget contention must never force a physics replay to retry.
+export const dispatch = internalMutation({
+  args: { player: v.id('players'), deaths: v.number(), nonce: v.string() },
+  handler: async (ctx, { player, deaths, nonce }) => {
+    const p = await ctx.db.get('players', player)
+    if (!p || p.deaths < deaths) return
+    if (deaths === 1) {
+      if (p.deaths === 1 && !p.owner && !(await latest(ctx, player))) await reserve(ctx, p, true)
+    } else if (deaths > 0 && deaths % 2 === 0) await request(ctx, p, nonce)
+  },
+})
 export async function request(
   ctx: MutationCtx,
   p: Player,
@@ -132,7 +135,10 @@ export async function request(
     budget.commissions < 150 &&
     (await limits.limit(ctx, 'commission', { key: p._id })).ok &&
     (await limits.limit(ctx, 'global')).ok
-  const owner = allowed ? await reserve(ctx, p, false, !parents) : null
+  // Never make work for denied requests. A budget fallback is an admitted,
+  // quota-charged library selection, distinct from rate-limit denial.
+  if (!allowed) return null
+  const owner = await reserve(ctx, p, false, !parents)
   const deadline = now + 20000
   const commission = await ctx.db.insert('commissions', {
     player: p._id,
@@ -147,7 +153,7 @@ export async function request(
     test,
     parents,
     owner: owner ?? undefined,
-    reason: owner ? undefined : allowed ? 'budget' : 'rate limit',
+    reason: owner ? undefined : 'budget',
   })
   if (owner) {
     await ctx.db.patch('players', p._id, { bag, assigned })
@@ -160,9 +166,9 @@ export async function request(
 }
 export const summon = mutation({
   args: { token: v.string(), nonce: v.string() },
-  handler: async (ctx, { token, nonce }): Promise<Id<'commissions'>> => {
+  handler: async (ctx, { token, nonce }): Promise<Id<'commissions'> | null> => {
     const p = await requirePlayer(ctx, token)
-    if (p.deaths < 2 || !/^[a-f0-9]{32}$/.test(nonce)) throw Error('Two verified deaths required')
+    if (p.deaths < 1 || !/^[a-f0-9]{32}$/.test(nonce)) throw Error('One verified death required')
     return await request(ctx, p, nonce)
   },
 })
@@ -181,7 +187,10 @@ export const job = internalQuery({
         return { score: scoreOf(a), peak: a.proof.peak, motif: a.motif }
       }),
     )
-    return { waiting: false as const, c, seeds: seeds.map((a) => a.dangerVec), recent }
+    const titles = (await ctx.db.query('attacks').withIndex('by_number').order('desc').take(32)).map(
+      (a) => a.title,
+    )
+    return { waiting: false as const, c, seeds: seeds.map((a) => a.dangerVec), recent, titles }
   },
 })
 export const bind = internalMutation({
@@ -304,7 +313,7 @@ export const fallbackIfLate = internalAction({
       const matches = await ctx.vectorSearch('attacks', 'by_danger', {
         vector: matchVector(c.profile),
         limit: 24,
-        filter: (q) => q.eq('status', 'legendary'),
+        filter: (q) => q.or(q.eq('status', 'proven'), q.eq('status', 'legendary')),
       })
       ids = matches.map((m) => m._id)
       searched = true
@@ -333,7 +342,12 @@ export const select = internalMutation({
     const options: Attack[] = []
     for (const id of ids.slice(0, 24)) {
       const a = await ctx.db.get('attacks', id)
-      if (a?.version === c.version && a.status === 'legendary' && !recent.has(a.motif)) options.push(a)
+      if (
+        a?.version === c.version &&
+        (a.status === 'legendary' || a.status === 'proven') &&
+        !recent.has(a.motif)
+      )
+        options.push(a)
     }
     if (!options.length)
       options.push(
@@ -355,6 +369,8 @@ export const select = internalMutation({
       fallbackAt: now,
       status: a ? 'library' : 'failed',
       searched,
+      vectorMatches: ids.length,
+      fromVector: !!a && ids.includes(a._id),
       finished: c.owner ? c.finished : now,
       reason: c.reason ?? 'deadline',
     })
@@ -443,6 +459,15 @@ export const publish = internalMutation({
       .withIndex('by_key', (q) => q.eq('key', 'lemma'))
       .unique())!
     const number = seq.next
+    const title =
+      d.code.match(/^\s*\/\/\s*([A-Za-z][A-Za-z '-]{2,26})\s*$/m)?.[1]?.trim() ?? 'Variation ' + number
+    const key = (name: string) =>
+      name
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '')
+        .replace(/s$/, '')
+    const titles = await ctx.db.query('attacks').withIndex('by_number').order('desc').take(32)
+    if (titles.some((a) => key(a.title) === key(title))) return 'repeated title'
     await ctx.db.patch('sequences', seq._id, { next: number + 1 })
     const store = (b: ArrayBuffer) =>
       ctx.storage.store(new Blob([b], { type: 'application/octet-stream' }))
@@ -452,8 +477,6 @@ export const publish = internalMutation({
       river: await store(river),
       witness: await store(witness),
     }
-    const title =
-      d.code.match(/^\s*\/\/\s*([A-Za-z][A-Za-z '-]{2,26})\s*$/m)?.[1]?.trim() ?? 'Variation ' + number
     const attack = await ctx.db.insert('attacks', {
       number,
       title,

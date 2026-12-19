@@ -112,6 +112,7 @@ test('bundled runner emits genuine no-path and idle counterexamples with viable 
     for (const [ordinal, source, reason] of [
       [1, legal + '\nring({x:194,y:386,every:60,until:1,n:8,speed:2})', 'no-path'],
       [2, legal.replaceAll('y:136', 'life:10,y:136'), 'idle'],
+      [3, legal.replace('wave(185, 7, 8)', '192'), 'trivial-escape'],
     ]) {
       writeFileSync(
         resolve(root, 'draft.json'),
@@ -125,6 +126,10 @@ test('bundled runner emits genuine no-path and idle counterexamples with viable 
         ),
       )
       assert.equal(out.value.failure.reason, reason)
+      if (ordinal === 3) {
+        assert.match(out.value.failure.detail, /holding Right/)
+        assert.match(out.value.failure.detail, /12-tick Left tap then idle/)
+      }
       assert.equal(Buffer.from(out.value.counts, 'base64').length, 2400)
     }
   } finally {

@@ -13,6 +13,7 @@ import { targeting, novelty } from '../scorers'
 
 export type Job = {
   c: Doc<'commissions'>
+  titles: string[]
   seeds: number[][]
   recent: { score: Score; peak: number; motif: string }[]
 }
@@ -65,6 +66,11 @@ export async function adjudicate(
   if (score.family !== c.family) throw Error('Family mismatch')
   const events = compile(score),
     p = solve(events)
+  if (p.status === 'REJECTED' && p.reason === 'trivial-escape')
+    return await reject(
+      { reason: p.reason, detail: p.routes.join('; ') + ' survives all 1,200 ticks.' },
+      binary(new Uint8Array(p.counts.buffer)),
+    )
   if (p.status !== 'PROVEN' || !replay(events, p.path).ok || p.idleHit === null || p.idleHit > 360)
     throw Error('False witness')
   const timeline = new TextEncoder().encode(JSON.stringify(events)),

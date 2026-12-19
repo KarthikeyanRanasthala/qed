@@ -81,12 +81,15 @@ async function fixture(t) {
               return q
             },
           }
-          fn(q)
+          fn?.(q)
           return this
         },
         order(dir) {
           if (dir === 'desc') rows.reverse()
           return this
+        },
+        take(n) {
+          return rows.slice(0, n)
         },
         unique() {
           assert(rows.length <= 1)
@@ -101,7 +104,7 @@ async function fixture(t) {
   const ctx = {
     db,
     storage: { store: (blob) => String(files.push(blob)) },
-    scheduler: { runAt: () => {} },
+    scheduler: { runAt: () => {}, runAfter: t.mock.fn() },
   }
   t.mock.method(ranks, 'insert', async () => {})
   t.mock.method(limits, 'limit', async (_, key, options) => {
@@ -121,7 +124,14 @@ async function fixture(t) {
     samples: 2,
     deaths: 2,
   })
-  const attack = db.insert('attacks', { number: 1, proofHash: hash, version: 'QED1', status: 'proven' })
+  const attack = db.insert('attacks', {
+    code: JSON.stringify(lemmas[0].score),
+    title: lemmas[0].title,
+    number: 1,
+    proofHash: hash,
+    version: 'QED1',
+    status: 'proven',
+  })
   const run = db.insert('runs', {
     player,
     attack,
@@ -139,80 +149,80 @@ async function fixture(t) {
   return { ctx, db, tables, player, attack, run, row, settle, queued, files, limitsSeen }
 }
 
-for (const repeated of [false, true])
-  test(
-    repeated
-      ? 'a newly played identical motif still blocks publication'
-      : 'playing while waiting can settle a run and still publish the personal boss',
-    async (t) => {
-      const { db, ctx, settle, player, attack, files } = await fixture(t)
-      const score = lemmas[repeated ? 0 : 1].score
-      const events = compile(score),
-        proof = solve(events)
-      const river = await gzipRiver(proof.river)
-      const lease = db.insert('sandboxes', { generation: 1, state: 'leased' })
-      const owner = db.insert('owners', { lease, generation: 1, player })
-      const id = db.insert('commissions', {
-        player,
-        history: [],
-        owner,
-        status: 'proving',
-        version: 'QED1',
-        family: score.family,
-        draftCount: 1,
-        deadline: Date.now() + 20000,
-      })
-      db.patch('owners', owner, { commission: id })
-      db.insert('sequences', { key: 'lemma', next: 13 })
-      const draft = db.insert('drafts', {
-        commission: id,
-        status: 'proving',
-        ordinal: 1,
-        code: '// Counterpoint',
-      })
-      await settle(success(clear))
-      assert.deepEqual(db.get('players', player).recent, [attack])
-      const result = await commission.publish._handler(ctx, {
-        commission: id,
-        draft,
-        scoreJson: JSON.stringify(score),
-        hash: await proofHash(proof),
-        dangerVec: proof.dangerVec,
-        timeline: new TextEncoder().encode(JSON.stringify(events)).buffer,
-        witness: Uint16Array.from(proof.path.flat()).buffer,
-        countBytes: proof.counts.buffer,
-        river: Uint8Array.from(river).buffer,
-        proof: {
-          frames: 1200,
-          marginPx: proof.verification.margin,
-          closest: proof.verification.closest,
-          narrowest: proof.narrowest.cells * CELL,
-          narrowestFrame: proof.narrowest.frame,
-          peak: proof.peak,
-          idleHit: proof.idleHit,
-          riverBytes: river.length,
-          elapsedMs: 100,
-        },
-        targeting: 0.9,
-        baseline: 0.6,
-        lift: 1.5,
-        quadrant: 0,
-        quadrantLift: 2,
-        novelty: 0.4,
-      })
-      if (repeated) {
-        assert(result)
-        assert.equal(files.length, 0)
-        return
-      }
-      assert.equal(result, null)
-      const c = db.get('commissions', id)
-      assert.equal(c.status, 'ready')
-      assert.equal(db.get('players', player).next, c.selected)
-      assert.equal(db.get('attacks', c.selected).author, 'architect')
-      assert.equal(files.length, 4)
-    },
-  )
+for (const [conflict, description] of [
+  [null, 'playing while waiting can settle a run and still publish the personal boss'],
+  ['repeated motif', 'a newly played identical motif still blocks publication'],
+  ['repeated title', 'publication rejects a plural variant of a recently published title'],
+])
+  test(description, async (t) => {
+    const { db, ctx, settle, player, attack, files } = await fixture(t)
+    const score = lemmas[conflict === 'repeated motif' ? 0 : 1].score
+    const events = compile(score),
+      proof = solve(events)
+    const river = await gzipRiver(proof.river)
+    const lease = db.insert('sandboxes', { generation: 1, state: 'leased' })
+    const owner = db.insert('owners', { lease, generation: 1, player })
+    const id = db.insert('commissions', {
+      player,
+      history: [],
+      owner,
+      status: 'proving',
+      version: 'QED1',
+      family: score.family,
+      draftCount: 1,
+      deadline: Date.now() + 20000,
+    })
+    db.patch('owners', owner, { commission: id })
+    db.insert('sequences', { key: 'lemma', next: 13 })
+    const draft = db.insert('drafts', {
+      commission: id,
+      status: 'proving',
+      ordinal: 1,
+      code: conflict === 'repeated title' ? '// WILD ROSES' : '// Counterpoint',
+    })
+    await settle(success(clear))
+    assert.deepEqual(db.get('players', player).recent, [attack])
+    const result = await commission.publish._handler(ctx, {
+      commission: id,
+      draft,
+      scoreJson: JSON.stringify(score),
+      hash: await proofHash(proof),
+      dangerVec: proof.dangerVec,
+      timeline: new TextEncoder().encode(JSON.stringify(events)).buffer,
+      witness: Uint16Array.from(proof.path.flat()).buffer,
+      countBytes: proof.counts.buffer,
+      river: Uint8Array.from(river).buffer,
+      proof: {
+        frames: 1200,
+        marginPx: proof.verification.margin,
+        closest: proof.verification.closest,
+        narrowest: proof.narrowest.cells * CELL,
+        narrowestFrame: proof.narrowest.frame,
+        peak: proof.peak,
+        idleHit: proof.idleHit,
+        riverBytes: river.length,
+        elapsedMs: 100,
+      },
+      targeting: 0.9,
+      baseline: 0.6,
+      lift: 1.5,
+      quadrant: 0,
+      quadrantLift: 2,
+      novelty: 0.4,
+    })
+    if (conflict) {
+      assert.equal(result, conflict)
+      assert.equal(db.query('sequences').first().next, 13)
+      assert.equal(files.length, 0)
+      return
+    }
+    assert.equal(result, null)
+    const c = db.get('commissions', id)
+    assert.equal(c.status, 'ready')
+    assert.equal(db.get('players', player).next, c.selected)
+    assert.equal(db.get('attacks', c.selected).author, 'architect')
+    assert.equal(files.length, 4)
+  })
 
 test('one idle hold lasts 25 seconds and a real commission can claim it across players', async (t) => {
   const { db, ctx, player, tables, queued } = await fixture(t)
@@ -295,8 +305,14 @@ test('malformed, misbound and wrong-duration input logs never reach storage or t
 test('valid submissions charge player and global quotas exactly once per nonce', async (t) => {
   const { ctx, tables, queued, limitsSeen } = await fixture(t)
   tables.runs.length = 0
-  const first = await runs.submit._handler(ctx, claim)
-  assert.equal(await runs.submit._handler(ctx, claim), first)
+  const clearClaim = {
+    ...claim,
+    claimedFrames: 1200,
+    claimedClear: true,
+    inputs: encodeInputs(Array(1199).fill({ dx: 0, dy: 0, focus: false }), nonce, hash),
+  }
+  const first = await runs.submit._handler(ctx, clearClaim)
+  assert.equal(await runs.submit._handler(ctx, clearClaim), first)
   assert.equal(queued.length, 1)
   assert.deepEqual(
     limitsSeen.map((r) => r.key),
@@ -313,4 +329,74 @@ test('a spent daily allowance defers pending work until the next UTC day', async
   await settle({ kind: 'failed', error: 'CPU allowance unavailable' })
   assert.equal(row().verified, 'pending')
   assert.equal(queued[0].options.runAfter, 2 * 3600 * 1000)
+})
+
+test('death checks physics and commits once without a verify slot, even on redelivery', async (t) => {
+  const { ctx, tables, player, db, queued, limitsSeen, files } = await fixture(t)
+  tables.runs.length = 0
+  const idle = { dx: 0, dy: 0, focus: false }
+  const run = (ticks) => ({
+    ...claim,
+    claimedFrames: ticks,
+    inputs: encodeInputs(Array(ticks).fill(idle), nonce, hash),
+  })
+  await assert.rejects(runs.submit._handler(ctx, run(99)), /incomplete/)
+  await assert.rejects(runs.submit._handler(ctx, run(101)), /extra input/)
+  assert.equal(files.length, 0)
+  const id = await runs.submit._handler(ctx, run(100))
+  assert.equal(await runs.submit._handler(ctx, run(100)), id)
+  const result = db.get('runs', id)
+  assert.equal(result.verified, 'ok')
+  assert.equal(result.survivedFrames, 100)
+  assert.equal(result.cleared, false)
+  assert.equal(result.fingerprint.length, 24)
+  assert.equal(result.fingerprint[14], 1)
+  assert.equal(db.get('players', player).samples, 103)
+  assert.equal(db.get('players', player).deaths, 3)
+  assert.equal(tables.firstClears.length, 0)
+  assert.equal(ctx.scheduler.runAfter.mock.callCount(), 1)
+  t.mock.method(ranks, 'insertIfDoesNotExist', async () => {})
+  await runs.rankDeath._handler(ctx, { run: id })
+  assert.equal(ranks.insertIfDoesNotExist.mock.callCount(), 1)
+  assert.equal(queued.length, 0)
+  assert.equal(limitsSeen.at(-1).key, 'submitDeath')
+})
+test('a second death schedules one automatic commission without waiting for provision', async (t) => {
+  const { ctx, db, tables, player, queued } = await fixture(t)
+  tables.runs.length = 0
+  db.patch('players', player, { deaths: 1 })
+  const inputs = encodeInputs(Array(100).fill({ dx: 0, dy: 0, focus: false }), nonce, hash)
+  for (let i = 0; i < 2; i++) await runs.submit._handler(ctx, { ...claim, inputs, claimedFrames: 100 })
+  assert.equal(queued.length, 0)
+  const calls = ctx.scheduler.runAfter.mock.calls
+  assert.equal(calls.length, 2)
+  const args = calls[1].arguments[2]
+  assert.deepEqual(args, { player, deaths: 2, nonce })
+  await commission.dispatch._handler(ctx, args)
+  await commission.dispatch._handler(ctx, args)
+  assert.equal(tables.commissions.length, 1)
+})
+
+test('first verified death unlocks manual summon, denied requests create no work', async (t) => {
+  const { ctx, tables, db, player, queued } = await fixture(t)
+  const scheduled = t.mock.method(ctx.scheduler, 'runAt')
+  db.patch('players', player, { deaths: 0 })
+  await assert.rejects(commission.summon._handler(ctx, { token, nonce }), /One verified/)
+  db.patch('players', player, { deaths: 1 })
+  limits.limit.mock.mockImplementation(async () => ({ ok: false }))
+  assert.equal(await commission.summon._handler(ctx, { token, nonce }), null)
+  assert.equal(tables.commissions.length, 0)
+  assert.equal(queued.length, 0)
+  assert.equal(scheduled.mock.callCount(), 0)
+  limits.limit.mock.mockImplementation(async () => ({ ok: true }))
+  Object.assign(process.env, {
+    QED_CPU_CAP: '54000',
+    QED_TOKEN_CAP: '550000',
+    DAYTONA_API_KEY: 'fixture',
+    QED_OWNER: 'fixture',
+  })
+  assert(await commission.summon._handler(ctx, { token, nonce }))
+  assert.equal(tables.commissions.length, 1)
+  assert.equal(queued.length, 1)
+  assert.equal(scheduled.mock.callCount(), 2)
 })

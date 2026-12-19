@@ -1,4 +1,4 @@
-import { Component, useEffect, useState, useRef, type ReactNode } from 'react'
+import { Component, useCallback, useEffect, useState, useRef, type ReactNode } from 'react'
 import {
   ConvexProvider,
   ConvexReactClient,
@@ -6,6 +6,7 @@ import {
   useQuery,
   useMutation,
 } from 'convex/react'
+import type { FunctionArgs } from 'convex/server'
 import { encodeInputs } from '@qed/engine'
 import { api } from '../../../convex/_generated/api'
 import type { Controls } from './Paper'
@@ -42,7 +43,8 @@ function session() {
   return fresh
 }
 const link = location.pathname.match(/^\/r\/([a-f0-9]{32})\/?$/)?.[1]
-type Claim = { nonce: string; number: number; error?: boolean }
+type Submission = Omit<FunctionArgs<typeof api.runs.submit>, 'token'>
+type Claim = Pick<Submission, 'nonce' | 'number' | 'claimedClear'>
 type LiveProps = Controls & {
   children: (profile?: number[], verified?: boolean, serverMs?: number) => ReactNode
 }
@@ -65,6 +67,8 @@ export class Live extends Component<LiveProps, { failed: boolean }> {
 function RecordSheet({ game, v, children }: LiveProps) {
   const [token] = useState(session)
   const [claim, setClaim] = useState<Claim>()
+  const [unsent, setUnsent] = useState<Submission[]>([])
+  const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [cursor, setCursor] = useState(0)
   const seen = useRef(false)
@@ -84,16 +88,29 @@ function RecordSheet({ game, v, children }: LiveProps) {
   const result = useQuery(api.runs.status, claim && me ? { token, nonce: claim.nonce } : 'skip')
   const replay = useQuery(api.attacks.lookupByShare, link ? { shareId: link } : 'skip')
 
+  // Keep each failed payload, including the original nonce, through retries
+  // and new rounds. A lost acknowledgement is safe to resend.
+  const send = useCallback(
+    async (payload: Submission) => {
+      const { nonce, number, claimedClear } = payload
+      setClaim({ nonce, number, claimedClear })
+      setError('')
+      try {
+        await submit({ ...payload, token })
+        setUnsent((rows) => rows.filter((r) => r.nonce !== nonce))
+      } catch {
+        setUnsent((rows) => (rows.some((r) => r.nonce === nonce) ? rows : [...rows, payload]))
+      }
+    },
+    [submit, token],
+  )
   useEffect(() => {
     // Convex preserves mutation order across reconnects. Starting play never waits on it.
     void open({ token }).catch(() => setError('Playing locally'))
     game.onFinish = (run, attack, number) => {
       const nonce = random(16)
       const inputs = encodeInputs(run.inputs, nonce, attack.hash)
-      setClaim({ nonce, number })
-      setError('')
-      void submit({
-        token,
+      void send({
         nonce,
         number,
         inputs,
@@ -101,14 +118,12 @@ function RecordSheet({ game, v, children }: LiveProps) {
         proofHash: attack.hash,
         claimedFrames: run.result === 'clear' ? 1200 : run.tick,
         claimedClear: run.result === 'clear',
-      }).catch(() => {
-        setClaim((c) => (c?.nonce === nonce ? { ...c, error: true } : c))
       })
     }
     return () => {
       game.onFinish = undefined
     }
-  }, [game, token, open, submit])
+  }, [game, token, open, send])
   useEffect(() => {
     if (!link || replay === undefined || location.pathname === '/') return
     if (!replay) {
@@ -137,7 +152,7 @@ function RecordSheet({ game, v, children }: LiveProps) {
   const mine = claim?.number === v.index + 1 && !v.shared
   const active =
     !!commission && !commission.attack && ['queued', 'writing', 'proving'].includes(commission.status)
-  const eligible = !!me && me.deaths >= 2
+  const eligible = !!me && me.deaths >= 1
   const offered = commission?.late ?? commission?.attack
   useEffect(() => {
     if (
@@ -192,7 +207,8 @@ function RecordSheet({ game, v, children }: LiveProps) {
   const request = async () => {
     setBusy(true)
     try {
-      await summon({ token, nonce: random(16) })
+      const id = await summon({ token, nonce: random(16) })
+      setError(id ? '' : 'Commission limit reached · Try again later')
     } catch {
       setError('Could not commission a lemma')
     } finally {
@@ -226,8 +242,8 @@ function RecordSheet({ game, v, children }: LiveProps) {
           <strong>{live ? '● Live' : '○ Local'}</strong>
           {live && (
             <span className="tallies">
-              <b data-kills={paper.kills}>{paper.kills}</b> kills ·{' '}
-              <b data-clears={paper.clears}>{paper.clears}</b> clears
+              <b data-kills={paper.kills}>{paper.kills}</b> {paper.kills === 1 ? 'kill' : 'kills'} ·{' '}
+              <b data-clears={paper.clears}>{paper.clears}</b> {paper.clears === 1 ? 'clear' : 'clears'}
             </span>
           )}
           {live && paper.first && <span className="engraving">First Clear · {paper.first.handle}</span>}
@@ -240,20 +256,50 @@ function RecordSheet({ game, v, children }: LiveProps) {
           </div>
         )}
         {v.shared && replay && <div>Verified replay · {replay.handle}</div>}
-        {mine && claim && (
+        {live && paper.leaders.length > 0 && !active && (
+          <div className="leaders">
+            <small>Top 5 · Verified runs</small>
+            <ol>
+              {paper.leaders.map((r, i) => (
+                <li key={i} title={r.handle + ' · ' + r.frames + ' ticks'}>
+                  <b>{i + 1}</b> <span>{r.handle.replace(/^Quill-(?=[0-9a-f]{6}$)/, '')}</span>
+                  <strong>{r.cleared ? 'Clear' : ((r.frames ?? 0) / 60).toFixed(2) + ' s'}</strong>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        {unsent.length > 0 && (
           <div className="row outcome" role="status">
             <span>
-              {claim.error
-                ? 'Submission unavailable'
-                : verified
-                  ? '✓ Verified'
-                  : result?.verified === 'failed'
-                    ? 'Replay unverified'
-                    : result?.canRetry
-                      ? 'Verification delayed'
-                      : online
+              {unsent.length} unsent · Lemma {unsent[0].number}
+            </span>
+            <button
+              disabled={!online || sending}
+              onClick={async () => {
+                setSending(true)
+                await send(unsent[0])
+                setSending(false)
+              }}
+            >
+              {sending ? 'Retrying…' : 'Retry submission'}
+            </button>
+          </div>
+        )}
+        {mine && claim && !unsent.some((r) => r.nonce === claim.nonce) && (
+          <div className="row outcome" role="status">
+            <span>
+              {verified
+                ? '✓ Verified'
+                : result?.verified === 'failed'
+                  ? 'Replay unverified'
+                  : result?.canRetry
+                    ? 'Verification delayed'
+                    : online
+                      ? claim.claimedClear
                         ? 'Verifying replay in Daytona…'
-                        : 'Queued until reconnect'}
+                        : 'Checking collision…'
+                      : 'Queued until reconnect'}
             </span>
             {result?.canRetry && (
               <button
@@ -299,7 +345,7 @@ function RecordSheet({ game, v, children }: LiveProps) {
               <span className="status-dot">Architect · {commission.status}</span>
             ) : (
               <button disabled={busy} onClick={request}>
-                Summon personal lemma
+                Summon Personal Boss
               </button>
             )}
             {commission?.status === 'library' && <span>Library · {commission.reason}</span>}
