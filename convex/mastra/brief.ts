@@ -31,6 +31,23 @@ const grammar = {
     'spiral({x,y,n:9,phase:0,turn:7,every:6,speed}) — EXACTLY ONE spiral in the entire score, nonzero numeric turn. Never add a second.',
   rain: 'rain({x,y,n,width,angle,every,speed}) — broad parallel fall',
 }
+// Offer all unused 3–4 part combinations only when this family can actually
+// collide with recent history. The composer still owns every numeric choice.
+export function arrangements(family: Family, recent: string[]) {
+  const [primary, a, b] = families[family].allowed
+  const unused: string[] = []
+  let collision = false
+  for (const size of [3, 4]) {
+    for (let n = 1; n < size && (primary !== 'spiral' || n === 1); n++) {
+      for (let m = 0; m <= size - n; m++) {
+        const parts = [...Array(n).fill(primary), ...Array(m).fill(a), ...Array(size - n - m).fill(b)]
+        if (recent.includes([...parts].sort().join('+'))) collision = true
+        else unused.push(parts.join('+'))
+      }
+    }
+  }
+  return collision ? unused : []
+}
 export function brief(
   family: Family,
   profile: number[],
@@ -56,12 +73,15 @@ export function brief(
     family === 'curtain'
       ? 'Slide a wide opening side to side across the full playfield. Dense n:36 lines reach corners; space them enough to cross. A rotating cross can guard the hot tiles.'
       : 'A useful counterpoint is a full-lifetime ring near mid-board (e.g. n:24, turn:11, every:46, speed:2.1) sweeping all edges through the piece. Vary it, keep broad reach. Avoid fixed spokes.'
+  const available = arrangements(family, recent)
   const message = `Heatmap % row-major: ${profile.slice(0, 16).map(pct).join(' ')}. Habits %: ${habits.map((h, i) => h + '=' + pct(profile[16 + i])).join(', ')}.
 Target ${zones[q]}. ${pressure[family]} ${central ? 'Center weaver: focus the primary inside the central four cells toward the target quadrant. Shorten ONLY the primary life (roughly 100–160) to concentrate pressure. Keep the edge sweep alive for the whole flight.' : 'Design a strong repeated motif in the hottest quadrant; keep an exit toward cooler tiles.'}
 Compose a ${movement} ${family}. ${style.style}. Choose at least two distinct primitives; ${style.allowed[0]} must account for 25–95% of individual shots. Legal signatures (supply values):
 ${style.allowed.map((k) => grammar[k]).join('\n')}
 ${coverage}
 Suggested one-shot for spawn: ${family === 'curtain' ? 'cross({x:194,y:246,phase:90,every:90,until:1,speed:2})' : 'ring({x:194,y:246,n:8,phase:90,every:90,until:1,speed:2})'}. Design your own rhythm, anchors, oscillations and interplay. Break long calls across lines. CRITICAL: phase, radius, offset, turn, speed, spread, depth, life and width are CONSTANT NUMBERS. Never wave() there. ONLY x, y, angle and gap can oscillate.
-Avoid these sorted primitive multisets: ${recent.join(', ') || 'none'}. Banned titles (including plurals): ${titles.join(', ') || 'none'}. Invent a title from imagery beyond colors or primitive names. Submit via prove now.`
+${available.length ? 'For this family choose ANY ONE unused combination: ' + available.join(' OR ') + '. Count EVERY call including any one-shot. Reordering, changing colors or numbers alone does not change the combination.' : 'Avoid these sorted primitive multisets: ' + (recent.join(', ') || 'none') + '.'}
+${style.allowed.some((name) => name === 'cross') ? 'Never include n inside cross(). Its four rays are automatic.' : ''}
+Banned titles (including plurals): ${titles.join(', ') || 'none'}. Invent a title from imagery beyond colors or primitive names. Submit via prove now.`
   return { message }
 }

@@ -16,10 +16,24 @@ const hooks = registerHooks({
   },
 })
 const runs = await import('../convex/runs.ts')
+const { arrangements } = await import('../convex/mastra/brief.ts')
 const commission = await import('../convex/commission.ts')
 const { sha } = await import('../convex/players.ts')
 const { limits, ranks, verifyPool, proverPool } = await import('../convex/components.ts')
 hooks.deregister()
+test('the Architect sees fresh combinations without prescribing shot geometry', () => {
+  assert.deepEqual(arrangements('fan', ['petal+ring+ring']), [])
+  const options = arrangements('fan', ['fan+ring+ring'])
+  assert.equal(options.length, 13)
+  assert(!options.includes('fan+ring+ring'))
+  assert(options.includes('fan+rain+ring') && options.includes('fan+fan+ring+ring'))
+  const vortex = arrangements('vortex', ['rain+ring+spiral'])
+  assert(vortex.length > 1)
+  for (const option of vortex) {
+    assert.equal(option.split('+').filter((p) => p === 'spiral').length, 1)
+    assert.notEqual(option.split('+').sort().join('+'), 'rain+ring+spiral')
+  }
+})
 const token = 'e'.repeat(64),
   nonce = '1'.repeat(32),
   hash = 'a'.repeat(64)

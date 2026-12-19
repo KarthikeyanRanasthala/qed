@@ -12,7 +12,7 @@ assert(
 assert.equal(admin('daytona:audit').count, 0)
 try {
   set('QED_DRILLS', '1')
-  for (const script of ['verify-m4', 'drill-m4', 'verify-m4-web']) {
+  for (const script of ['verify-m4', 'check-routes', 'drill-m4', 'verify-m4-web']) {
     execFileSync(process.execPath, ['scripts/' + script + '.mjs'], { stdio: 'inherit' })
   }
 } finally {

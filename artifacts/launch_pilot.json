@@ -1,0 +1,1324 @@
+{
+  "started": "2026-12-19T14:07:11.634Z",
+  "model": "anthropic/claude-sonnet-5-5",
+  "profiles": [
+    {
+      "name": "bottom-left camper",
+      "profile": [
+        0,
+        0,
+        0,
+        0,
+        0.01,
+        0.01,
+        0.01,
+        0.01,
+        0.1,
+        0.09,
+        0.03,
+        0.01,
+        0.46,
+        0.19,
+        0.06,
+        0.02,
+        0.9,
+        0.6,
+        0.03,
+        0.1,
+        0.05,
+        0.05,
+        0.5,
+        0.01
+      ]
+    },
+    {
+      "name": "center weaver",
+      "profile": [
+        0.01,
+        0.03,
+        0.03,
+        0.01,
+        0.02,
+        0.23,
+        0.15,
+        0.02,
+        0.03,
+        0.18,
+        0.13,
+        0.02,
+        0.02,
+        0.06,
+        0.05,
+        0.01,
+        0.1,
+        0.3,
+        0.75,
+        0.6,
+        0.42,
+        0.15,
+        0.02,
+        0.48
+      ]
+    },
+    {
+      "name": "right-edge runner",
+      "profile": [
+        0,
+        0.01,
+        0.02,
+        0.09,
+        0,
+        0.01,
+        0.03,
+        0.17,
+        0,
+        0.02,
+        0.04,
+        0.25,
+        0,
+        0.01,
+        0.05,
+        0.3,
+        0.05,
+        0.1,
+        0.91,
+        0.2,
+        0.77,
+        0.1,
+        0.85,
+        0.36
+      ]
+    }
+  ],
+  "results": [
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 129.51948,
+        "hash": "c3f23fcaf788d1e1bea736ddba11d1244986724000b0a684181970d66ca99947",
+        "lift": 1.0573564653884757,
+        "narrowestFrame": 280,
+        "novelty": 1,
+        "number": 14,
+        "quadrant": 2,
+        "quadrantLift": 1.4260787895092057,
+        "score": {
+          "family": "fan",
+          "parts": [
+            {
+              "angle": {
+                "amplitude": 25,
+                "base": -30,
+                "degrees": 9,
+                "phase": 0
+              },
+              "color": "rose",
+              "every": 14,
+              "n": 9,
+              "primitive": "fan",
+              "r": 3,
+              "speed": 2.6,
+              "spread": 70,
+              "x": {
+                "amplitude": 30,
+                "base": 60,
+                "degrees": 7,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 20,
+                "base": 380,
+                "degrees": 5,
+                "phase": 40
+              }
+            },
+            {
+              "angle": {
+                "amplitude": 30,
+                "base": -50,
+                "degrees": 6,
+                "phase": 60
+              },
+              "color": "amber",
+              "every": 17,
+              "life": 420,
+              "n": 7,
+              "primitive": "fan",
+              "r": 3.4,
+              "speed": 3.1,
+              "spread": 55,
+              "x": {
+                "amplitude": 40,
+                "base": 100,
+                "degrees": 11,
+                "phase": 90
+              },
+              "y": {
+                "amplitude": 25,
+                "base": 330,
+                "degrees": 8,
+                "phase": 0
+              }
+            },
+            {
+              "angle": 90,
+              "color": "rose",
+              "every": 22,
+              "n": 10,
+              "primitive": "rain",
+              "r": 2.8,
+              "speed": 2.4,
+              "width": 300,
+              "x": {
+                "amplitude": 150,
+                "base": 192,
+                "degrees": 13,
+                "phase": 0
+              },
+              "y": 8
+            },
+            {
+              "angle": 0,
+              "color": "amber",
+              "every": 31,
+              "n": 6,
+              "primitive": "rain",
+              "r": 3.2,
+              "speed": 2.9,
+              "width": 150,
+              "x": 8,
+              "y": {
+                "amplitude": 120,
+                "base": 250,
+                "degrees": 10,
+                "phase": 30
+              }
+            },
+            {
+              "color": "rose",
+              "every": 46,
+              "n": 24,
+              "phase": 0,
+              "primitive": "ring",
+              "r": 3.5,
+              "speed": 2.1,
+              "turn": 11,
+              "x": 192,
+              "y": 224
+            },
+            {
+              "color": "amber",
+              "every": 1,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "r": 3,
+              "speed": 2,
+              "turn": 0,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            }
+          ]
+        },
+        "source": "// Salt Lighthouse Rain\nfan({x:wave(60,30,7),y:wave(380,20,5,40),n:9,angle:wave(-30,25,9),spread:70,every:14,speed:2.6,r:3,color:\"rose\"})\nfan({x:wave(100,40,11,90),y:wave(330,25,8),n:7,angle:wave(-50,30,6,60),spread:55,every:17,speed:3.1,r:3.4,color:\"amber\",life:420})\nrain({x:wave(192,150,13),y:8,n:10,width:300,angle:90,every:22,speed:2.4,r:2.8,color:\"rose\"})\nrain({x:8,y:wave(250,120,10,30),n:6,width:150,angle:0,every:31,speed:2.9,r:3.2,color:\"amber\"})\nring({x:192,y:224,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.5,color:\"rose\"})\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,speed:2,until:1,r:3,color:\"amber\"})",
+        "title": "Salt Lighthouse Rain",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 7,
+          "code": "// Salt Lighthouse Rain\nfan({x:wave(60,30,7),y:wave(380,20,5,40),n:9,angle:wave(-30,25,9),spread:70,every:14,speed:2.6,r:3,color:\"rose\"})\nfan({x:wave(100,40,11,90),y:wave(330,25,8),n:7,angle:wave(-50,30,6,60),spread:55,every:17,speed:3.1,r:3.4,color:\"amber\",life:420})\nrain({x:wave(192,150,13),y:8,n:10,width:300,angle:90,every:22,speed:2.4,r:2.8,color:\"rose\"})\nrain({x:8,y:wave(250,120,10,30),n:6,width:150,angle:0,every:31,speed:2.9,r:3.2,color:\"amber\"})\nring({x:192,y:224,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.5,color:\"rose\"})\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,speed:2,until:1,r:3,color:\"amber\"})",
+          "counts": true,
+          "ms": 129.51948,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "fan",
+      "late": false,
+      "ms": 9563,
+      "readyMs": -4628,
+      "selected": 14,
+      "status": "ready",
+      "tokens": 2009,
+      "escapes": [],
+      "margin": 4.00633968092531,
+      "peak": 328,
+      "peakFrame": 690,
+      "idleHit": 50,
+      "riverBytes": 132744,
+      "validated": true,
+      "round": 1,
+      "profile": 0,
+      "preheatMs": 10483.046875
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 151.317001,
+        "hash": "6f07f90754b187b648036a71d8242da74e53298c21b31961c03dcab2807d8cfd",
+        "lift": 1.0845570663066055,
+        "narrowestFrame": 187,
+        "novelty": 1,
+        "number": 15,
+        "quadrant": 0,
+        "quadrantLift": 1.52641624325304,
+        "score": {
+          "family": "rose",
+          "parts": [
+            {
+              "color": "rose",
+              "depth": 0.5,
+              "every": 30,
+              "life": 260,
+              "lobes": 6,
+              "n": 36,
+              "phase": 0,
+              "primitive": "petal",
+              "r": 3,
+              "speed": 2.2,
+              "turn": 7,
+              "x": {
+                "amplitude": 6,
+                "base": 194,
+                "degrees": 40,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 6,
+                "base": 246,
+                "degrees": 50,
+                "phase": 90
+              }
+            },
+            {
+              "color": "amber",
+              "depth": 0.4,
+              "every": 34,
+              "life": 500,
+              "lobes": 5,
+              "n": 30,
+              "phase": 0,
+              "primitive": "petal",
+              "r": 3.2,
+              "speed": 1.9,
+              "turn": 5,
+              "x": {
+                "amplitude": 20,
+                "base": 130,
+                "degrees": 60,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 14,
+                "base": 150,
+                "degrees": 45,
+                "phase": 0
+              }
+            },
+            {
+              "color": "rose",
+              "every": 46,
+              "n": 24,
+              "phase": 0,
+              "primitive": "ring",
+              "r": 2.8,
+              "speed": 2.1,
+              "turn": 11,
+              "x": {
+                "amplitude": 30,
+                "base": 192,
+                "degrees": 80,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 20,
+                "base": 224,
+                "degrees": 55,
+                "phase": 45
+              }
+            },
+            {
+              "color": "amber",
+              "every": 1,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "r": 3,
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "angle": 90,
+              "color": "amber",
+              "every": 40,
+              "n": 9,
+              "primitive": "fan",
+              "r": 3,
+              "speed": 2.4,
+              "spread": 70,
+              "x": {
+                "amplitude": 150,
+                "base": 192,
+                "degrees": 90,
+                "phase": 0
+              },
+              "y": 20
+            }
+          ]
+        },
+        "source": "// Velvet Orbit Bloom\npetal({x:wave(194,6,40),y:wave(246,6,50,90),n:36,lobes:6,depth:0.5,phase:0,turn:7,every:30,speed:2.2,r:3,color:\"rose\",life:260});\npetal({x:wave(130,20,60),y:wave(150,14,45),n:30,lobes:5,depth:0.4,phase:0,turn:5,every:34,speed:1.9,r:3.2,color:\"amber\",life:500});\nring({x:wave(192,30,80),y:wave(224,20,55,45),n:24,phase:0,turn:11,every:46,speed:2.1,r:2.8,color:\"rose\"});\nring({x:194,y:246,n:8,phase:90,until:1,speed:2,every:1,r:3,color:\"amber\"});\nfan({x:wave(192,150,90),y:20,n:9,angle:90,spread:70,every:40,speed:2.4,r:3,color:\"amber\"});",
+        "title": "Velvet Orbit Bloom",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 7,
+          "code": "// Velvet Orbit Bloom\npetal({x:wave(194,6,40),y:wave(246,6,50,90),n:36,lobes:6,depth:0.5,phase:wave(0,20,70),turn:7,every:30,speed:2.2,r:3,color:\"rose\",life:260});\npetal({x:wave(130,20,60),y:wave(150,14,45),n:30,lobes:5,depth:0.4,phase:0,turn:5,every:34,speed:1.9,r:3.2,color:\"amber\",life:500});\nring({x:wave(192,30,80),y:wave(224,20,55,45),n:24,phase:0,turn:11,every:46,speed:2.1,r:2.8,color:\"rose\"});\nring({x:194,y:246,n:8,phase:90,until:1,speed:2,every:1,r:3,color:\"amber\"});\nfan({x:wave(192,150,90),y:20,n:9,angle:90,spread:70,every:40,speed:2.4,r:3,color:\"amber\"});\n",
+          "counts": false,
+          "failure": {
+            "detail": "phase must be in [-3600, 3600]",
+            "reason": "syntax"
+          },
+          "status": "rejected"
+        },
+        {
+          "chunks": 7,
+          "code": "// Velvet Orbit Bloom\npetal({x:wave(194,6,40),y:wave(246,6,50,90),n:36,lobes:6,depth:0.5,phase:wave(0,20,70),turn:7,every:30,speed:2.2,r:3,color:\"rose\",life:260});\npetal({x:wave(130,20,60),y:wave(150,14,45),n:30,lobes:5,depth:0.4,phase:0,turn:5,every:34,speed:1.9,r:3.2,color:\"amber\",life:500});\nring({x:wave(192,30,80),y:wave(224,20,55,45),n:24,phase:0,turn:11,every:46,speed:2.1,r:2.8,color:\"rose\"});\nring({x:194,y:246,n:8,phase:90,until:1,speed:2,every:1,r:3,color:\"amber\"});\nfan({x:wave(192,150,90),y:20,n:9,angle:90,spread:70,every:40,speed:2.4,r:3,color:\"amber\"});",
+          "counts": false,
+          "failure": {
+            "detail": "phase must be in [-3600, 3600]",
+            "reason": "syntax"
+          },
+          "status": "rejected"
+        },
+        {
+          "chunks": 6,
+          "code": "// Velvet Orbit Bloom\npetal({x:wave(194,6,40),y:wave(246,6,50,90),n:36,lobes:6,depth:0.5,phase:0,turn:7,every:30,speed:2.2,r:3,color:\"rose\",life:260});\npetal({x:wave(130,20,60),y:wave(150,14,45),n:30,lobes:5,depth:0.4,phase:0,turn:5,every:34,speed:1.9,r:3.2,color:\"amber\",life:500});\nring({x:wave(192,30,80),y:wave(224,20,55,45),n:24,phase:0,turn:11,every:46,speed:2.1,r:2.8,color:\"rose\"});\nring({x:194,y:246,n:8,phase:90,until:1,speed:2,every:1,r:3,color:\"amber\"});\nfan({x:wave(192,150,90),y:20,n:9,angle:90,spread:70,every:40,speed:2.4,r:3,color:\"amber\"});",
+          "counts": true,
+          "ms": 151.317001,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": 20012,
+      "family": "rose",
+      "fromVector": true,
+      "late": true,
+      "ms": 20343,
+      "nextMatchesLate": true,
+      "readyMs": -847,
+      "reason": "deadline",
+      "searched": true,
+      "selected": 11,
+      "status": "library",
+      "tokens": 6929,
+      "vectorMatches": 14,
+      "escapes": [],
+      "margin": 4.031948963187551,
+      "peak": 458,
+      "peakFrame": 782,
+      "idleHit": 67,
+      "riverBytes": 115753,
+      "validated": true,
+      "round": 1,
+      "profile": 1,
+      "preheatMs": 8792.9267578125
+    },
+    {
+      "attack": null,
+      "attempts": [
+        {
+          "chunks": 7,
+          "code": "// Amber Moth Tides\norbit({x:wave(250,70,50),y:wave(330,50,70,40),n:12,radius:wave(40,12,90),offset:20,turn:7,every:30,speed:2.4,r:3,color:\"rose\"})\norbit({x:wave(300,60,80,90),y:wave(370,40,60),n:10,radius:30,offset:-25,turn:-9,every:34,speed:2.1,r:3.4,color:\"amber\"})\norbit({x:wave(120,50,45,180),y:wave(200,60,65),n:8,radius:wave(28,8,70),offset:35,turn:11,every:38,speed:2.3,r:2.8,color:\"rose\"})\nring({x:194,y:246,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.2,color:\"amber\"})\nring({x:194,y:246,n:8,phase:90,until:1,speed:2,every:1,r:3,color:\"rose\"})\nfan({x:wave(280,80,55),y:60,n:7,angle:wave(90,25,60),spread:70,every:40,speed:2.2,r:3.1,color:\"amber\"})",
+          "counts": false,
+          "failure": {
+            "detail": "radius must be in [1, 384]",
+            "reason": "syntax"
+          },
+          "status": "rejected"
+        },
+        {
+          "chunks": 7,
+          "code": "// Amber Moth Tides\norbit({x:wave(250,70,50),y:wave(330,50,70,40),n:12,radius:wave(40,12,90),offset:20,turn:7,every:30,speed:2.4,r:3,color:\"rose\"})\norbit({x:wave(300,60,80,90),y:wave(370,40,60),n:10,radius:30,offset:-25,turn:-9,every:34,speed:2.1,r:3.4,color:\"amber\"})\norbit({x:wave(120,50,45,180),y:wave(200,60,65),n:8,radius:wave(28,8,70),offset:35,turn:11,every:38,speed:2.3,r:2.8,color:\"rose\"})\nring({x:194,y:246,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.2,color:\"amber\"})\nring({x:194,y:246,n:8,phase:90,until:1,speed:2,every:1,r:3,color:\"rose\"})\nfan({x:wave(280,80,55),y:60,n:7,angle:wave(90,25,60),spread:70,every:40,speed:2.2,r:3.1,color:\"amber\"})",
+          "counts": false,
+          "failure": {
+            "detail": "radius must be in [1, 384]",
+            "reason": "syntax"
+          },
+          "status": "rejected"
+        },
+        {
+          "chunks": 8,
+          "code": "// Amber Moth Tides\norbit({x:wave(250,70,50),y:wave(330,50,70,40),n:12,radius:wave(40,12,90),offset:20,turn:7,every:30,speed:2.4,r:3,color:\"rose\"})\norbit({x:wave(300,60,80,90),y:wave(370,40,60),n:10,radius:30,offset:-25,turn:-9,every:34,speed:2.1,r:3.4,color:\"amber\"})\norbit({x:wave(120,50,45,180),y:wave(200,60,65),n:8,radius:wave(28,8,70),offset:35,turn:11,every:38,speed:2.3,r:2.8,color:\"rose\"})\nring({x:194,y:246,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.2,color:\"amber\"})\nring({x:194,y:246,n:8,phase:90,until:1,speed:2,every:1,r:3,color:\"rose\"})\nfan({x:wave(280,80,55),y:60,n:7,angle:wave(90,25,60),spread:70,every:40,speed:2.2,r:3.1,color:\"amber\"})",
+          "counts": false,
+          "failure": {
+            "detail": "Deadline",
+            "reason": "timeout"
+          },
+          "status": "error"
+        }
+      ],
+      "done": true,
+      "fallbackMs": 20010,
+      "family": "orbital",
+      "fromVector": true,
+      "late": false,
+      "ms": null,
+      "readyMs": -970,
+      "reason": "deadline",
+      "searched": true,
+      "selected": 13,
+      "status": "library",
+      "tokens": 15000,
+      "vectorMatches": 15,
+      "round": 1,
+      "profile": 2,
+      "preheatMs": 7961.53076171875
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 103.896335,
+        "hash": "01e20883c1605847c75a61af5ae6eae9cccf570f61e2b83f4a0fb9f89c98d9ad",
+        "lift": 1.4101806675486848,
+        "narrowestFrame": 313,
+        "novelty": 0.6382564809372823,
+        "number": 16,
+        "quadrant": 2,
+        "quadrantLift": 0.8315398737970844,
+        "score": {
+          "family": "orbital",
+          "parts": [
+            {
+              "color": "rose",
+              "every": 30,
+              "life": 300,
+              "n": 10,
+              "offset": 20,
+              "primitive": "orbit",
+              "r": 3,
+              "radius": 40,
+              "speed": 2.4,
+              "turn": 7,
+              "x": {
+                "amplitude": 40,
+                "base": 120,
+                "degrees": 7,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 30,
+                "base": 380,
+                "degrees": 5,
+                "phase": 90
+              }
+            },
+            {
+              "color": "amber",
+              "every": 34,
+              "life": 300,
+              "n": 8,
+              "offset": -30,
+              "primitive": "orbit",
+              "r": 3.4,
+              "radius": 50,
+              "speed": 2.1,
+              "turn": -5,
+              "x": {
+                "amplitude": 50,
+                "base": 260,
+                "degrees": 6,
+                "phase": 40
+              },
+              "y": {
+                "amplitude": 40,
+                "base": 330,
+                "degrees": 8,
+                "phase": 0
+              }
+            },
+            {
+              "color": "rose",
+              "every": 1,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "r": 3,
+              "speed": 2,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "color": "amber",
+              "every": 46,
+              "n": 24,
+              "phase": 0,
+              "primitive": "ring",
+              "r": 2.8,
+              "speed": 2.1,
+              "turn": 11,
+              "x": {
+                "amplitude": 60,
+                "base": 194,
+                "degrees": 4,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 40,
+                "base": 220,
+                "degrees": 6,
+                "phase": 30
+              }
+            },
+            {
+              "angle": {
+                "amplitude": 30,
+                "base": 60,
+                "degrees": 6,
+                "phase": 0
+              },
+              "color": "rose",
+              "every": 40,
+              "n": 7,
+              "primitive": "fan",
+              "r": 3.2,
+              "speed": 2.6,
+              "spread": 70,
+              "x": {
+                "amplitude": 40,
+                "base": 70,
+                "degrees": 5,
+                "phase": 0
+              },
+              "y": 300
+            }
+          ]
+        },
+        "source": "// Moth Lantern Tide\norbit({x:wave(120,40,7),y:wave(380,30,5,90),n:10,radius:40,offset:20,turn:7,every:30,speed:2.4,r:3,color:\"rose\",life:300})\norbit({x:wave(260,50,6,40),y:wave(330,40,8),n:8,radius:50,offset:-30,turn:-5,every:34,speed:2.1,r:3.4,color:\"amber\",life:300})\nring({x:194,y:246,n:8,phase:90,until:1,every:1,speed:2,r:3,color:\"rose\"})\nring({x:wave(194,60,4),y:wave(220,40,6,30),n:24,phase:0,turn:11,every:46,speed:2.1,r:2.8,color:\"amber\"})\nfan({x:wave(70,40,5),y:300,n:7,angle:wave(60,30,6),spread:70,every:40,speed:2.6,r:3.2,color:\"rose\"})",
+        "title": "Moth Lantern Tide",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 6,
+          "code": "// Moth Lantern Tide\norbit({x:wave(120,40,7),y:wave(380,30,5,90),n:10,radius:wave(40,14,9),offset:20,turn:7,every:30,speed:2.4,r:3,color:\"rose\",life:300})\norbit({x:wave(260,50,6,40),y:wave(330,40,8),n:8,radius:wave(50,18,11,60),offset:-30,turn:-5,every:34,speed:2.1,r:3.4,color:\"amber\",life:300})\nring({x:194,y:246,n:8,phase:90,until:1,every:1,speed:2,r:3,color:\"rose\"})\nring({x:wave(194,60,4),y:wave(220,40,6,30),n:24,phase:0,turn:11,every:46,speed:2.1,r:2.8,color:\"amber\"})\nfan({x:wave(70,40,5),y:300,n:7,angle:wave(60,30,6),spread:70,every:40,speed:2.6,r:3.2,color:\"rose\"})",
+          "counts": false,
+          "failure": {
+            "detail": "radius must be in [1, 384]",
+            "reason": "syntax"
+          },
+          "status": "rejected"
+        },
+        {
+          "chunks": 6,
+          "code": "// Moth Lantern Tide\norbit({x:wave(120,40,7),y:wave(380,30,5,90),n:10,radius:40,offset:20,turn:7,every:30,speed:2.4,r:3,color:\"rose\",life:300})\norbit({x:wave(260,50,6,40),y:wave(330,40,8),n:8,radius:50,offset:-30,turn:-5,every:34,speed:2.1,r:3.4,color:\"amber\",life:300})\nring({x:194,y:246,n:8,phase:90,until:1,every:1,speed:2,r:3,color:\"rose\"})\nring({x:wave(194,60,4),y:wave(220,40,6,30),n:24,phase:0,turn:11,every:46,speed:2.1,r:2.8,color:\"amber\"})\nfan({x:wave(70,40,5),y:300,n:7,angle:wave(60,30,6),spread:70,every:40,speed:2.6,r:3.2,color:\"rose\"})",
+          "counts": true,
+          "ms": 103.896335,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "orbital",
+      "late": false,
+      "ms": 15316,
+      "readyMs": -3376,
+      "selected": 16,
+      "status": "ready",
+      "tokens": 4718,
+      "escapes": [],
+      "margin": 4.005818128878802,
+      "peak": 132,
+      "peakFrame": 92,
+      "idleHit": 42,
+      "riverBytes": 102536,
+      "validated": true,
+      "round": 2,
+      "profile": 0,
+      "preheatMs": 14314.612060546875
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 124.32251899999999,
+        "hash": "0040cccfb91628ba517e1ad466bae2f7f6c384b4e3de8f9864850b469534e363",
+        "lift": 1.047240022109278,
+        "narrowestFrame": 481,
+        "novelty": 0.6223835091832872,
+        "number": 18,
+        "quadrant": 0,
+        "quadrantLift": 0.9447399120522901,
+        "score": {
+          "family": "orbital",
+          "parts": [
+            {
+              "color": "rose",
+              "every": 30,
+              "life": 150,
+              "n": 12,
+              "offset": 35,
+              "primitive": "orbit",
+              "r": 3.2,
+              "radius": 40,
+              "speed": 2.2,
+              "turn": 7,
+              "x": {
+                "amplitude": 40,
+                "base": 120,
+                "degrees": 7,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 30,
+                "base": 130,
+                "degrees": 5,
+                "phase": 90
+              }
+            },
+            {
+              "color": "amber",
+              "every": 34,
+              "life": 150,
+              "n": 10,
+              "offset": -40,
+              "primitive": "orbit",
+              "r": 3,
+              "radius": 30,
+              "speed": 2,
+              "turn": -9,
+              "x": {
+                "amplitude": 35,
+                "base": 150,
+                "degrees": 6,
+                "phase": 180
+              },
+              "y": {
+                "amplitude": 35,
+                "base": 150,
+                "degrees": 8,
+                "phase": 0
+              }
+            },
+            {
+              "color": "rose",
+              "every": 38,
+              "life": 140,
+              "n": 9,
+              "offset": 60,
+              "primitive": "orbit",
+              "r": 3.4,
+              "radius": 28,
+              "speed": 1.9,
+              "turn": 11,
+              "x": {
+                "amplitude": 30,
+                "base": 100,
+                "degrees": 5,
+                "phase": 45
+              },
+              "y": {
+                "amplitude": 25,
+                "base": 110,
+                "degrees": 7,
+                "phase": 200
+              }
+            },
+            {
+              "color": "amber",
+              "every": 1,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "r": 3,
+              "speed": 2,
+              "turn": 0,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "color": "amber",
+              "every": 46,
+              "n": 24,
+              "phase": 0,
+              "primitive": "ring",
+              "r": 3,
+              "speed": 2.1,
+              "turn": 11,
+              "x": {
+                "amplitude": 20,
+                "base": 192,
+                "degrees": 6,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 20,
+                "base": 224,
+                "degrees": 9,
+                "phase": 90
+              }
+            },
+            {
+              "angle": 90,
+              "color": "rose",
+              "every": 44,
+              "n": 7,
+              "primitive": "fan",
+              "r": 2.8,
+              "speed": 2.4,
+              "spread": 70,
+              "x": {
+                "amplitude": 150,
+                "base": 192,
+                "degrees": 4,
+                "phase": 0
+              },
+              "y": 20
+            }
+          ]
+        },
+        "source": "// Moth Lanterns Drifting\norbit({x:wave(120,40,7),y:wave(130,30,5,90),n:12,radius:40,offset:35,turn:7,every:30,speed:2.2,r:3.2,color:\"rose\",life:150})\norbit({x:wave(150,35,6,180),y:wave(150,35,8),n:10,radius:30,offset:-40,turn:-9,every:34,speed:2,r:3,color:\"amber\",life:150})\norbit({x:wave(100,30,5,45),y:wave(110,25,7,200),n:9,radius:28,offset:60,turn:11,every:38,speed:1.9,r:3.4,color:\"rose\",life:140})\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,speed:2,until:1,r:3,color:\"amber\"})\nring({x:wave(192,20,6),y:wave(224,20,9,90),n:24,phase:0,turn:11,every:46,speed:2.1,r:3,color:\"amber\"})\nfan({x:wave(192,150,4),y:20,n:7,angle:90,spread:70,every:44,speed:2.4,r:2.8,color:\"rose\"})",
+        "title": "Moth Lanterns Drifting",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 8,
+          "code": "// Moth Lanterns Drifting\norbit({x:wave(120,40,7),y:wave(130,30,5,90),n:12,radius:wave(40,12,9),offset:35,turn:7,every:30,speed:2.2,r:3.2,color:\"rose\",life:150})\norbit({x:wave(150,35,6,180),y:wave(150,35,8),n:10,radius:30,offset:-40,turn:-9,every:34,speed:2,r:3,color:\"amber\",life:150})\norbit({x:wave(100,30,5,45),y:wave(110,25,7,200),n:9,radius:wave(28,8,11),offset:60,turn:11,every:38,speed:1.9,r:3.4,color:\"rose\",life:140})\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,speed:2,until:1,r:3,color:\"amber\"})\nring({x:wave(192,20,6),y:wave(224,20,9,90),n:24,phase:0,turn:11,every:46,speed:2.1,r:3,color:\"amber\"})\nfan({x:wave(192,150,4),y:20,n:7,angle:90,spread:70,every:44,speed:2.4,r:2.8,color:\"rose\"})",
+          "counts": false,
+          "failure": {
+            "detail": "radius must be in [1, 384]",
+            "reason": "syntax"
+          },
+          "status": "rejected"
+        },
+        {
+          "chunks": 7,
+          "code": "// Moth Lanterns Drifting\norbit({x:wave(120,40,7),y:wave(130,30,5,90),n:12,radius:40,offset:35,turn:7,every:30,speed:2.2,r:3.2,color:\"rose\",life:150})\norbit({x:wave(150,35,6,180),y:wave(150,35,8),n:10,radius:30,offset:-40,turn:-9,every:34,speed:2,r:3,color:\"amber\",life:150})\norbit({x:wave(100,30,5,45),y:wave(110,25,7,200),n:9,radius:28,offset:60,turn:11,every:38,speed:1.9,r:3.4,color:\"rose\",life:140})\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,speed:2,until:1,r:3,color:\"amber\"})\nring({x:wave(192,20,6),y:wave(224,20,9,90),n:24,phase:0,turn:11,every:46,speed:2.1,r:3,color:\"amber\"})\nfan({x:wave(192,150,4),y:20,n:7,angle:90,spread:70,every:44,speed:2.4,r:2.8,color:\"rose\"})",
+          "counts": true,
+          "ms": 124.32251899999999,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "orbital",
+      "late": false,
+      "ms": 18155,
+      "readyMs": -956,
+      "selected": 18,
+      "status": "ready",
+      "tokens": 4735,
+      "escapes": [],
+      "margin": 4.048886005075599,
+      "peak": 197,
+      "peakFrame": 276,
+      "idleHit": 65,
+      "riverBytes": 116496,
+      "validated": true,
+      "round": 2,
+      "profile": 1,
+      "preheatMs": 10603.93310546875
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 146.347452,
+        "hash": "202f4034c09ffb866289c1b012432da4d23f54bdc4dae15cf57cb17f426e1604",
+        "lift": 1.036577544126014,
+        "narrowestFrame": 103,
+        "novelty": 1,
+        "number": 17,
+        "quadrant": 3,
+        "quadrantLift": 1.8829065096585025,
+        "score": {
+          "family": "fan",
+          "parts": [
+            {
+              "color": "rose",
+              "every": 1,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "r": 3,
+              "speed": 2,
+              "turn": 0,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "angle": {
+                "amplitude": 40,
+                "base": 120,
+                "degrees": 50,
+                "phase": 0
+              },
+              "color": "rose",
+              "every": 14,
+              "n": 9,
+              "primitive": "fan",
+              "r": 3,
+              "speed": 2.4,
+              "spread": 70,
+              "x": {
+                "amplitude": 60,
+                "base": 290,
+                "degrees": 40,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 50,
+                "base": 300,
+                "degrees": 30,
+                "phase": 90
+              }
+            },
+            {
+              "angle": {
+                "amplitude": 50,
+                "base": 60,
+                "degrees": 60,
+                "phase": 0
+              },
+              "color": "amber",
+              "every": 16,
+              "n": 7,
+              "primitive": "fan",
+              "r": 3.2,
+              "speed": 2.2,
+              "spread": 80,
+              "x": {
+                "amplitude": 50,
+                "base": 120,
+                "degrees": 36,
+                "phase": 180
+              },
+              "y": {
+                "amplitude": 40,
+                "base": 120,
+                "degrees": 45,
+                "phase": 0
+              }
+            },
+            {
+              "angle": {
+                "amplitude": 45,
+                "base": 200,
+                "degrees": 44,
+                "phase": 40
+              },
+              "color": "rose",
+              "every": 18,
+              "n": 8,
+              "primitive": "fan",
+              "r": 2.8,
+              "speed": 2.6,
+              "spread": 90,
+              "x": 300,
+              "y": {
+                "amplitude": 40,
+                "base": 330,
+                "degrees": 25,
+                "phase": 0
+              }
+            },
+            {
+              "angle": 90,
+              "color": "amber",
+              "every": 20,
+              "n": 9,
+              "primitive": "rain",
+              "r": 3,
+              "speed": 2.4,
+              "width": 360,
+              "x": 192,
+              "y": 5
+            },
+            {
+              "angle": 270,
+              "color": "rose",
+              "every": 34,
+              "n": 5,
+              "primitive": "rain",
+              "r": 3.4,
+              "speed": 2.1,
+              "width": 300,
+              "x": {
+                "amplitude": 150,
+                "base": 192,
+                "degrees": 32,
+                "phase": 0
+              },
+              "y": 443
+            },
+            {
+              "color": "amber",
+              "every": 46,
+              "n": 24,
+              "phase": 0,
+              "primitive": "ring",
+              "r": 3.3,
+              "speed": 2.1,
+              "turn": 11,
+              "x": 194,
+              "y": 224
+            },
+            {
+              "angle": {
+                "amplitude": 180,
+                "base": 0,
+                "degrees": 70,
+                "phase": 0
+              },
+              "color": "rose",
+              "every": 22,
+              "n": 5,
+              "primitive": "fan",
+              "r": 3.6,
+              "speed": 2,
+              "spread": 50,
+              "x": {
+                "amplitude": 170,
+                "base": 194,
+                "degrees": 55,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 150,
+                "base": 224,
+                "degrees": 41,
+                "phase": 90
+              }
+            }
+          ]
+        },
+        "source": "// Ember Quill Weather\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,speed:2,until:1,color:\"rose\",r:3})\nfan({x:wave(290,60,40),y:wave(300,50,30,90),n:9,angle:wave(120,40,50),spread:70,every:14,speed:2.4,r:3,color:\"rose\"})\nfan({x:wave(120,50,36,180),y:wave(120,40,45),n:7,angle:wave(60,50,60),spread:80,every:16,speed:2.2,r:3.2,color:\"amber\"})\nfan({x:300,y:wave(330,40,25),n:8,angle:wave(200,45,44,40),spread:90,every:18,speed:2.6,r:2.8,color:\"rose\"})\nrain({x:192,y:5,n:9,width:360,angle:90,every:20,speed:2.4,r:3,color:\"amber\"})\nrain({x:wave(192,150,32),y:443,n:5,width:300,angle:270,every:34,speed:2.1,r:3.4,color:\"rose\"})\nring({x:194,y:224,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.3,color:\"amber\"})\nfan({x:wave(194,170,55),y:wave(224,150,41,90),n:5,angle:wave(0,180,70),spread:50,every:22,speed:2,r:3.6,color:\"rose\"})",
+        "title": "Ember Quill Weather",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 9,
+          "code": "// Ember Quill Weather\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,speed:2,until:1,color:\"rose\",r:3})\nfan({x:wave(290,60,40),y:wave(300,50,30,90),n:9,angle:wave(120,40,50),spread:70,every:14,speed:2.4,r:3,color:\"rose\"})\nfan({x:wave(120,50,36,180),y:wave(120,40,45),n:7,angle:wave(60,50,60),spread:80,every:16,speed:2.2,r:3.2,color:\"amber\"})\nfan({x:300,y:wave(330,40,25),n:8,angle:wave(200,45,44,40),spread:90,every:18,speed:2.6,r:2.8,color:\"rose\"})\nrain({x:192,y:5,n:9,width:360,angle:90,every:20,speed:2.4,r:3,color:\"amber\"})\nrain({x:wave(192,150,32),y:443,n:5,width:300,angle:270,every:34,speed:2.1,r:3.4,color:\"rose\"})\nring({x:194,y:224,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.3,color:\"amber\"})\nfan({x:wave(194,170,55),y:wave(224,150,41,90),n:5,angle:wave(0,180,70),spread:50,every:22,speed:2,r:3.6,color:\"rose\"})",
+          "counts": true,
+          "ms": 146.347452,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "fan",
+      "late": false,
+      "ms": 7641,
+      "readyMs": -1047,
+      "selected": 17,
+      "status": "ready",
+      "tokens": 2162,
+      "escapes": [],
+      "margin": 4.015697841693196,
+      "peak": 421,
+      "peakFrame": 1026,
+      "idleHit": 22,
+      "riverBytes": 132075,
+      "validated": true,
+      "round": 2,
+      "profile": 2,
+      "preheatMs": 6628.806884765625
+    },
+    {
+      "attack": {
+        "author": "architect",
+        "elapsedMs": 157.17184,
+        "hash": "1d72913c52d1822b53261e232dfc434ed182eb5107b457b8bb91a750cb9a5ab9",
+        "lift": 1.4863357243641528,
+        "narrowestFrame": 33,
+        "novelty": 0.5814430215602433,
+        "number": 19,
+        "quadrant": 2,
+        "quadrantLift": 2.6533030333064316,
+        "score": {
+          "family": "rose",
+          "parts": [
+            {
+              "color": "rose",
+              "depth": 0.5,
+              "every": 30,
+              "lobes": 6,
+              "n": 48,
+              "phase": 20,
+              "primitive": "petal",
+              "r": 3,
+              "speed": 2.4,
+              "turn": 7,
+              "x": {
+                "amplitude": 40,
+                "base": 120,
+                "degrees": 7,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 30,
+                "base": 330,
+                "degrees": 5,
+                "phase": 90
+              }
+            },
+            {
+              "color": "amber",
+              "depth": 0.6,
+              "every": 36,
+              "lobes": 4,
+              "n": 36,
+              "phase": 20,
+              "primitive": "petal",
+              "r": 3.4,
+              "speed": 1.9,
+              "turn": -5,
+              "x": {
+                "amplitude": 30,
+                "base": 150,
+                "degrees": 6,
+                "phase": 45
+              },
+              "y": {
+                "amplitude": 20,
+                "base": 360,
+                "degrees": 8,
+                "phase": 0
+              }
+            },
+            {
+              "color": "rose",
+              "every": 1,
+              "n": 8,
+              "phase": 90,
+              "primitive": "ring",
+              "r": 3,
+              "speed": 2,
+              "turn": 0,
+              "until": 1,
+              "x": 194,
+              "y": 246
+            },
+            {
+              "color": "amber",
+              "every": 46,
+              "n": 24,
+              "phase": 0,
+              "primitive": "ring",
+              "r": 2.8,
+              "speed": 2.1,
+              "turn": 11,
+              "x": {
+                "amplitude": 50,
+                "base": 194,
+                "degrees": 4,
+                "phase": 0
+              },
+              "y": {
+                "amplitude": 40,
+                "base": 230,
+                "degrees": 3,
+                "phase": 60
+              }
+            },
+            {
+              "angle": {
+                "amplitude": 40,
+                "base": 30,
+                "degrees": 6,
+                "phase": 0
+              },
+              "color": "rose",
+              "every": 40,
+              "n": 9,
+              "primitive": "fan",
+              "r": 3.2,
+              "speed": 2.6,
+              "spread": 70,
+              "x": {
+                "amplitude": 60,
+                "base": 100,
+                "degrees": 5,
+                "phase": 0
+              },
+              "y": 300
+            }
+          ]
+        },
+        "source": "// Hollow Compass Bloom\npetal({x:wave(120,40,7),y:wave(330,30,5,90),n:48,lobes:6,depth:0.5,phase:20,turn:7,every:30,speed:2.4,r:3,color:\"rose\"})\npetal({x:wave(150,30,6,45),y:wave(360,20,8),n:36,lobes:4,depth:0.6,phase:20,turn:-5,every:36,speed:1.9,r:3.4,color:\"amber\"})\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,until:1,speed:2,r:3,color:\"rose\"})\nring({x:wave(194,50,4),y:wave(230,40,3,60),n:24,phase:0,turn:11,every:46,speed:2.1,r:2.8,color:\"amber\"})\nfan({x:wave(100,60,5),y:300,n:9,angle:wave(30,40,6),spread:70,every:40,speed:2.6,r:3.2,color:\"rose\"})",
+        "title": "Hollow Compass Bloom",
+        "version": "QED1"
+      },
+      "attempts": [
+        {
+          "chunks": 6,
+          "code": "// Hollow Compass Bloom\npetal({x:wave(120,40,7),y:wave(330,30,5,90),n:48,lobes:6,depth:0.5,phase:wave(0,40,9),turn:7,every:30,speed:2.4,r:3,color:\"rose\"})\npetal({x:wave(150,30,6,45),y:wave(360,20,8),n:36,lobes:4,depth:0.6,phase:20,turn:-5,every:36,speed:1.9,r:3.4,color:\"amber\"})\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,until:1,speed:2,r:3,color:\"rose\"})\nring({x:wave(194,50,4),y:wave(230,40,3,60),n:24,phase:0,turn:11,every:46,speed:2.1,r:2.8,color:\"amber\"})\nfan({x:wave(100,60,5),y:300,n:9,angle:wave(30,40,6),spread:70,every:40,speed:2.6,r:3.2,color:\"rose\"})",
+          "counts": false,
+          "failure": {
+            "detail": "phase must be in [-3600, 3600]",
+            "reason": "syntax"
+          },
+          "status": "rejected"
+        },
+        {
+          "chunks": 6,
+          "code": "// Hollow Compass Bloom\npetal({x:wave(120,40,7),y:wave(330,30,5,90),n:48,lobes:6,depth:0.5,phase:20,turn:7,every:30,speed:2.4,r:3,color:\"rose\"})\npetal({x:wave(150,30,6,45),y:wave(360,20,8),n:36,lobes:4,depth:0.6,phase:20,turn:-5,every:36,speed:1.9,r:3.4,color:\"amber\"})\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,until:1,speed:2,r:3,color:\"rose\"})\nring({x:wave(194,50,4),y:wave(230,40,3,60),n:24,phase:0,turn:11,every:46,speed:2.1,r:2.8,color:\"amber\"})\nfan({x:wave(100,60,5),y:300,n:9,angle:wave(30,40,6),spread:70,every:40,speed:2.6,r:3.2,color:\"rose\"})",
+          "counts": true,
+          "ms": 157.17184,
+          "status": "proven"
+        }
+      ],
+      "done": true,
+      "fallbackMs": null,
+      "family": "rose",
+      "late": false,
+      "ms": 15073,
+      "readyMs": -3014,
+      "selected": 19,
+      "status": "ready",
+      "tokens": 4628,
+      "escapes": [],
+      "margin": 4.006595349160396,
+      "peak": 516,
+      "peakFrame": 840,
+      "idleHit": 22,
+      "riverBytes": 107206,
+      "validated": true,
+      "round": 3,
+      "profile": 0,
+      "preheatMs": 7224.35400390625
+    },
+    {
+      "attack": null,
+      "attempts": [
+        {
+          "chunks": 8,
+          "code": "// Glass Cyclone Hymn\nspiral({x:wave(150,30,200),y:wave(150,20,170,90),n:3,phase:wave(0,40,300),turn:7,every:5,speed:2.4,life:260,r:3,color:\"rose\"})\nspiral({x:wave(150,25,240,40),y:wave(160,25,210),n:2,phase:30,turn:-5,every:6,speed:2.1,life:240,r:3.2,color:\"amber\"})\nring({x:192,y:224,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.4,color:\"rose\"})\nring({x:wave(192,60,330),y:wave(224,50,270),n:12,phase:15,turn:7,every:30,speed:1.8,r:2.8,color:\"amber\"})\nrain({x:192,y:0,n:6,width:380,angle:90,every:40,speed:2.2,r:3,color:\"rose\"})\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,until:1,speed:2,r:3,color:\"amber\"})\n",
+          "counts": false,
+          "failure": {
+            "detail": "only one spiral allowed",
+            "reason": "syntax"
+          },
+          "status": "rejected"
+        },
+        {
+          "chunks": 6,
+          "code": "// Glass Cyclone Hymn\nspiral({x:wave(150,30,200),y:wave(150,20,170,90),n:3,phase:wave(0,40,300),turn:7,every:5,speed:2.4,life:260,r:3,color:\"rose\"})\nring({x:192,y:224,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.4,color:\"amber\"})\nring({x:wave(150,40,330),y:wave(150,40,270),n:12,phase:15,turn:7,every:30,speed:1.8,r:2.8,color:\"rose\"})\nrain({x:192,y:0,n:6,width:380,angle:90,every:40,speed:2.2,r:3,color:\"amber\"})\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,until:1,speed:2,r:3,color:\"amber\"})",
+          "counts": false,
+          "failure": {
+            "detail": "phase must be in [-3600, 3600]",
+            "reason": "syntax"
+          },
+          "status": "rejected"
+        },
+        {
+          "chunks": 6,
+          "code": "// Glass Cyclone Hymn\nspiral({x:wave(150,30,200),y:wave(150,20,170,90),n:3,phase:0,turn:7,every:5,speed:2.4,life:260,r:3,color:\"rose\"})\nring({x:192,y:224,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.4,color:\"amber\"})\nring({x:wave(150,40,330),y:wave(150,40,270),n:12,phase:15,turn:7,every:30,speed:1.8,r:2.8,color:\"rose\"})\nrain({x:192,y:0,n:6,width:380,angle:90,every:40,speed:2.2,r:3,color:\"amber\"})\nring({x:194,y:246,n:8,phase:90,turn:1,every:1,until:1,speed:2,r:3,color:\"amber\"})",
+          "counts": false,
+          "failure": {
+            "detail": "rotating ring cadence overlaps spiral",
+            "reason": "syntax"
+          },
+          "status": "rejected"
+        }
+      ],
+      "done": true,
+      "fallbackMs": 20007,
+      "family": "vortex",
+      "fromVector": true,
+      "late": false,
+      "ms": null,
+      "readyMs": -1416,
+      "reason": "deadline",
+      "searched": true,
+      "selected": 11,
+      "status": "library",
+      "tokens": 7020,
+      "vectorMatches": 19,
+      "round": 3,
+      "profile": 1,
+      "preheatMs": 8497.301025390625
+    },
+    {
+      "attack": null,
+      "attempts": [
+        {
+          "chunks": 6,
+          "code": "// Orchard Of Static\nspiral({x:wave(290,40,7),y:wave(330,30,5,90),n:3,phase:0,turn:7,every:6,speed:2.4,r:3,color:\"rose\"})\nring({x:194,y:246,n:8,phase:90,turn:0,every:1,until:1,speed:2,r:3,color:\"amber\"})\nring({x:194,y:224,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.2,color:\"amber\"})\nrain({x:wave(192,150,9),y:-5,n:9,width:300,angle:90,every:40,speed:2.2,r:2.8,color:\"rose\"})\nspiral({x:wave(100,30,6,45),y:wave(120,40,8),n:2,phase:45,turn:-5,from:200,every:12,speed:2.1,r:3.4,color:\"amber\"})",
+          "counts": false,
+          "failure": {
+            "detail": "only one spiral allowed",
+            "reason": "syntax"
+          },
+          "status": "rejected"
+        },
+        {
+          "chunks": 7,
+          "code": "// Orchard Of Static\nspiral({x:wave(290,40,7),y:wave(330,30,5,90),n:3,phase:0,turn:7,every:6,speed:2.4,r:3,color:\"rose\"})\nring({x:194,y:246,n:8,phase:90,turn:1,every:1,until:1,speed:2,r:3,color:\"amber\"})\nring({x:194,y:224,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.2,color:\"amber\"})\nrain({x:wave(192,150,9),y:-5,n:9,width:300,angle:90,every:40,speed:2.2,r:2.8,color:\"rose\"})\nring({x:wave(100,30,6,45),y:wave(120,40,8),n:10,phase:45,turn:7,from:200,every:30,speed:2.1,r:3.4,color:\"amber\"})\n",
+          "counts": false,
+          "failure": {
+            "detail": "rotating ring cadence overlaps spiral",
+            "reason": "syntax"
+          },
+          "status": "rejected"
+        },
+        {
+          "chunks": 7,
+          "code": "// Orchard Of Static\nspiral({x:wave(290,40,7),y:wave(330,30,5,90),n:6,phase:0,turn:7,every:5,speed:2.4,r:3,color:\"rose\"})\nring({x:194,y:246,n:8,phase:90,every:1,until:1,speed:2,r:3,color:\"amber\"})\nring({x:194,y:224,n:24,phase:0,turn:11,every:46,speed:2.1,r:3.2,color:\"amber\"})\nrain({x:wave(192,150,9),y:-5,n:9,width:300,angle:90,every:37,speed:2.2,r:2.8,color:\"rose\"})\nring({x:wave(100,30,6,45),y:wave(120,40,8),n:10,phase:45,turn:7,from:200,every:33,speed:2.1,r:3.4,color:\"amber\"})",
+          "counts": false,
+          "failure": {
+            "detail": "Deadline",
+            "reason": "timeout"
+          },
+          "status": "error"
+        }
+      ],
+      "done": true,
+      "fallbackMs": 20018,
+      "family": "vortex",
+      "fromVector": true,
+      "late": false,
+      "ms": null,
+      "readyMs": -1784,
+      "reason": "deadline",
+      "searched": true,
+      "selected": 13,
+      "status": "library",
+      "tokens": 15000,
+      "vectorMatches": 19,
+      "round": 3,
+      "profile": 2,
+      "preheatMs": 5958.6689453125
+    }
+  ],
+  "summary": {
+    "uniqueTitles": 6,
+    "trivialEscapes": 0,
+    "firstDraft": 2,
+    "total": 9,
+    "accepted": 6,
+    "rate": 0.6666666666666666,
+    "p50Ms": 18155,
+    "p90Ms": null,
+    "nullLatency": "infinite",
+    "fullColdP50Ms": 29135.9267578125,
+    "fullColdP90Ms": null,
+    "meanQuadrantLift": 1.5441640602627589,
+    "meanCosineLift": 1.187041248307202,
+    "families": [
+      "fan",
+      "rose",
+      "orbital"
+    ],
+    "repairs": 4,
+    "tokens": 62201
+  }
+}

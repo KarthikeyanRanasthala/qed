@@ -1,0 +1,922 @@
+{
+  "started": "2026-12-19T14:11:45.794Z",
+  "counts": {
+    "seeds": 12,
+    "personal": 28,
+    "bothColors": 28,
+    "heldOrTapped": 480,
+    "survived": 0
+  },
+  "seeds": [
+    {
+      "title": "Wild Rose",
+      "idleHit": 100,
+      "holds": {
+        "NW": 217,
+        "N": 38,
+        "NE": 87,
+        "W": 254,
+        "E": 255,
+        "SW": 595,
+        "S": 125,
+        "SE": 402
+      },
+      "taps": {
+        "N": 81,
+        "W": 166,
+        "E": 119,
+        "S": 120
+      },
+      "rose": 1800,
+      "amber": 456
+    },
+    {
+      "title": "Sliding Doors",
+      "idleHit": 146,
+      "holds": {
+        "NW": 78,
+        "N": 44,
+        "NE": 78,
+        "W": 182,
+        "E": 182,
+        "SW": 210,
+        "S": 181,
+        "SE": 210
+      },
+      "taps": {
+        "N": 118,
+        "W": 162,
+        "E": 182,
+        "S": 175
+      },
+      "rose": 372,
+      "amber": 411
+    },
+    {
+      "title": "Pendulum",
+      "idleHit": 144,
+      "holds": {
+        "NW": 89,
+        "N": 54,
+        "NE": 230,
+        "W": 194,
+        "E": 311,
+        "SW": 201,
+        "S": 169,
+        "SE": 370
+      },
+      "taps": {
+        "N": 124,
+        "W": 145,
+        "E": 156,
+        "S": 164
+      },
+      "rose": 243,
+      "amber": 990
+    },
+    {
+      "title": "Four Corners",
+      "idleHit": 83,
+      "holds": {
+        "NW": 129,
+        "N": 30,
+        "NE": 129,
+        "W": 203,
+        "E": 35,
+        "SW": 48,
+        "S": 155,
+        "SE": 47
+      },
+      "taps": {
+        "N": 78,
+        "W": 73,
+        "E": 71,
+        "S": 147
+      },
+      "rose": 744,
+      "amber": 1044
+    },
+    {
+      "title": "Epicycles",
+      "idleHit": 142,
+      "holds": {
+        "NW": 323,
+        "N": 29,
+        "NE": 154,
+        "W": 281,
+        "E": 161,
+        "SW": 181,
+        "S": 153,
+        "SE": 200
+      },
+      "taps": {
+        "N": 92,
+        "W": 226,
+        "E": 146,
+        "S": 145
+      },
+      "rose": 720,
+      "amber": 1376
+    },
+    {
+      "title": "The Golden Mean",
+      "idleHit": 115,
+      "holds": {
+        "NW": 88,
+        "N": 40,
+        "NE": 88,
+        "W": 190,
+        "E": 187,
+        "SW": 244,
+        "S": 143,
+        "SE": 284
+      },
+      "taps": {
+        "N": 92,
+        "W": 117,
+        "E": 234,
+        "S": 138
+      },
+      "rose": 2160,
+      "amber": 1080
+    },
+    {
+      "title": "Butterfly Lemma",
+      "idleHit": 131,
+      "holds": {
+        "NW": 72,
+        "N": 53,
+        "NE": 72,
+        "W": 142,
+        "E": 142,
+        "SW": 242,
+        "S": 153,
+        "SE": 242
+      },
+      "taps": {
+        "N": 113,
+        "W": 114,
+        "E": 112,
+        "S": 149
+      },
+      "rose": 1332,
+      "amber": 1556
+    },
+    {
+      "title": "Tidal Lock",
+      "idleHit": 198,
+      "holds": {
+        "NW": 90,
+        "N": 94,
+        "NE": 76,
+        "W": 189,
+        "E": 677,
+        "SW": 43,
+        "S": 116,
+        "SE": 75
+      },
+      "taps": {
+        "N": 116,
+        "W": 327,
+        "E": 160,
+        "S": 116
+      },
+      "rose": 732,
+      "amber": 216
+    },
+    {
+      "title": "Counterpoint",
+      "idleHit": 139,
+      "holds": {
+        "NW": 58,
+        "N": 52,
+        "NE": 115,
+        "W": 161,
+        "E": 161,
+        "SW": 411,
+        "S": 164,
+        "SE": 393
+      },
+      "taps": {
+        "N": 119,
+        "W": 169,
+        "E": 183,
+        "S": 160
+      },
+      "rose": 670,
+      "amber": 1366
+    },
+    {
+      "title": "Jacquard",
+      "idleHit": 174,
+      "holds": {
+        "NW": 84,
+        "N": 67,
+        "NE": 84,
+        "W": 19,
+        "E": 220,
+        "SW": 2,
+        "S": 2,
+        "SE": 152
+      },
+      "taps": {
+        "N": 58,
+        "W": 14,
+        "E": 97,
+        "S": 2
+      },
+      "rose": 1600,
+      "amber": 317
+    },
+    {
+      "title": "Eclipse",
+      "idleHit": 136,
+      "holds": {
+        "NW": 36,
+        "N": 8,
+        "NE": 159,
+        "W": 106,
+        "E": 148,
+        "SW": 212,
+        "S": 137,
+        "SE": 201
+      },
+      "taps": {
+        "N": 8,
+        "W": 60,
+        "E": 212,
+        "S": 132
+      },
+      "rose": 880,
+      "amber": 1609
+    },
+    {
+      "title": "Event Horizon",
+      "idleHit": 154,
+      "holds": {
+        "NW": 118,
+        "N": 35,
+        "NE": 142,
+        "W": 185,
+        "E": 242,
+        "SW": 209,
+        "S": 199,
+        "SE": 286
+      },
+      "taps": {
+        "N": 117,
+        "W": 114,
+        "E": 115,
+        "S": 191
+      },
+      "rose": 2880,
+      "amber": 1620
+    }
+  ],
+  "personal": [
+    {
+      "profile": "bottom-left camper",
+      "title": "Amber Tide Lanterns",
+      "idleHit": 67,
+      "holds": {
+        "NW": 83,
+        "N": 23,
+        "NE": 43,
+        "W": 26,
+        "E": 212,
+        "SW": 40,
+        "S": 97,
+        "SE": 42
+      },
+      "taps": {
+        "N": 43,
+        "W": 61,
+        "E": 308,
+        "S": 91
+      },
+      "rose": 442,
+      "amber": 837
+    },
+    {
+      "profile": "center weaver",
+      "title": "Paper Constellation",
+      "idleHit": 64,
+      "holds": {
+        "NW": 237,
+        "N": 23,
+        "NE": 236,
+        "W": 336,
+        "E": 201,
+        "SW": 131,
+        "S": 92,
+        "SE": 450
+      },
+      "taps": {
+        "N": 42,
+        "W": 206,
+        "E": 114,
+        "S": 87
+      },
+      "rose": 2328,
+      "amber": 918
+    },
+    {
+      "profile": "right-edge runner",
+      "title": "Lantern Harvest Dusk",
+      "idleHit": 67,
+      "holds": {
+        "NW": 83,
+        "N": 23,
+        "NE": 33,
+        "W": 35,
+        "E": 165,
+        "SW": 43,
+        "S": 97,
+        "SE": 236
+      },
+      "taps": {
+        "N": 43,
+        "W": 90,
+        "E": 150,
+        "S": 91
+      },
+      "rose": 629,
+      "amber": 858
+    },
+    {
+      "profile": "bottom-left camper",
+      "title": "Salt Kite Murmur",
+      "idleHit": 64,
+      "holds": {
+        "NW": 237,
+        "N": 23,
+        "NE": 236,
+        "W": 25,
+        "E": 187,
+        "SW": 131,
+        "S": 92,
+        "SE": 271
+      },
+      "taps": {
+        "N": 42,
+        "W": 77,
+        "E": 114,
+        "S": 87
+      },
+      "rose": 1330,
+      "amber": 1348
+    },
+    {
+      "profile": "center weaver",
+      "title": "Silk Cyclone Orchard",
+      "idleHit": 40,
+      "holds": {
+        "NW": 94,
+        "N": 14,
+        "NE": 243,
+        "W": 347,
+        "E": 206,
+        "SW": 137,
+        "S": 70,
+        "SE": 274
+      },
+      "taps": {
+        "N": 16,
+        "W": 167,
+        "E": 117,
+        "S": 64
+      },
+      "rose": 1950,
+      "amber": 656
+    },
+    {
+      "profile": "right-edge runner",
+      "title": "Quiet Cyclone Orchard",
+      "idleHit": 47,
+      "holds": {
+        "NW": 237,
+        "N": 22,
+        "NE": 20,
+        "W": 183,
+        "E": 16,
+        "SW": 131,
+        "S": 85,
+        "SE": 115
+      },
+      "taps": {
+        "N": 41,
+        "W": 86,
+        "E": 49,
+        "S": 87
+      },
+      "rose": 2000,
+      "amber": 656
+    },
+    {
+      "profile": "bottom-left camper",
+      "title": "Inverted Lattice Vespers",
+      "idleHit": 64,
+      "holds": {
+        "NW": 79,
+        "N": 22,
+        "NE": 79,
+        "W": 32,
+        "E": 191,
+        "SW": 86,
+        "S": 92,
+        "SE": 210
+      },
+      "taps": {
+        "N": 41,
+        "W": 41,
+        "E": 114,
+        "S": 87
+      },
+      "rose": 1184,
+      "amber": 1045
+    },
+    {
+      "profile": "center weaver",
+      "title": "Lanterns Underwater",
+      "idleHit": 38,
+      "holds": {
+        "NW": 83,
+        "N": 47,
+        "NE": 83,
+        "W": 39,
+        "E": 134,
+        "SW": 13,
+        "S": 11,
+        "SE": 13
+      },
+      "taps": {
+        "N": 70,
+        "W": 38,
+        "E": 38,
+        "S": 11
+      },
+      "rose": 1528,
+      "amber": 1070
+    },
+    {
+      "profile": "right-edge runner",
+      "title": "Basalt Orchid Chimes",
+      "idleHit": 55,
+      "holds": {
+        "NW": 237,
+        "N": 23,
+        "NE": 19,
+        "W": 156,
+        "E": 117,
+        "SW": 131,
+        "S": 92,
+        "SE": 191
+      },
+      "taps": {
+        "N": 42,
+        "W": 92,
+        "E": 55,
+        "S": 87
+      },
+      "rose": 2148,
+      "amber": 1230
+    },
+    {
+      "profile": "bottom-left camper",
+      "title": "Tilted Moon Cinders",
+      "idleHit": 6,
+      "holds": {
+        "NW": 15,
+        "N": 2,
+        "NE": 236,
+        "W": 13,
+        "E": 156,
+        "SW": 130,
+        "S": 61,
+        "SE": 212
+      },
+      "taps": {
+        "N": 2,
+        "W": 17,
+        "E": 64,
+        "S": 55
+      },
+      "rose": 2088,
+      "amber": 1360
+    },
+    {
+      "profile": "center weaver",
+      "title": "Thistle Lattice Hymn",
+      "idleHit": 64,
+      "holds": {
+        "NW": 79,
+        "N": 22,
+        "NE": 79,
+        "W": 178,
+        "E": 191,
+        "SW": 131,
+        "S": 92,
+        "SE": 220
+      },
+      "taps": {
+        "N": 41,
+        "W": 129,
+        "E": 114,
+        "S": 87
+      },
+      "rose": 1184,
+      "amber": 1037
+    },
+    {
+      "profile": "right-edge runner",
+      "title": "Ashen Sundial Tangle",
+      "idleHit": 64,
+      "holds": {
+        "NW": 79,
+        "N": 23,
+        "NE": 18,
+        "W": 191,
+        "E": 31,
+        "SW": 131,
+        "S": 80,
+        "SE": 160
+      },
+      "taps": {
+        "N": 42,
+        "W": 117,
+        "E": 43,
+        "S": 80
+      },
+      "rose": 1448,
+      "amber": 1285
+    },
+    {
+      "profile": "bottom-left camper",
+      "title": "Briar Glass Vesper",
+      "idleHit": 43,
+      "holds": {
+        "NW": 16,
+        "N": 23,
+        "NE": 236,
+        "W": 16,
+        "E": 178,
+        "SW": 130,
+        "S": 81,
+        "SE": 287
+      },
+      "taps": {
+        "N": 42,
+        "W": 19,
+        "E": 91,
+        "S": 78
+      },
+      "rose": 2448,
+      "amber": 2052
+    },
+    {
+      "profile": "center weaver",
+      "title": "Lunar Embers Drift",
+      "idleHit": 64,
+      "holds": {
+        "NW": 115,
+        "N": 22,
+        "NE": 236,
+        "W": 341,
+        "E": 201,
+        "SW": 130,
+        "S": 92,
+        "SE": 258
+      },
+      "taps": {
+        "N": 41,
+        "W": 206,
+        "E": 114,
+        "S": 87
+      },
+      "rose": 1848,
+      "amber": 1030
+    },
+    {
+      "profile": "right-edge runner",
+      "title": "Sable Crescent Harbor",
+      "idleHit": 54,
+      "holds": {
+        "NW": 237,
+        "N": 22,
+        "NE": 18,
+        "W": 262,
+        "E": 14,
+        "SW": 131,
+        "S": 92,
+        "SE": 126
+      },
+      "taps": {
+        "N": 39,
+        "W": 86,
+        "E": 19,
+        "S": 87
+      },
+      "rose": 1700,
+      "amber": 648
+    },
+    {
+      "profile": "bottom-left camper",
+      "title": "Braided Tempest Moss",
+      "idleHit": 64,
+      "holds": {
+        "NW": 22,
+        "N": 22,
+        "NE": 236,
+        "W": 17,
+        "E": 201,
+        "SW": 36,
+        "S": 92,
+        "SE": 243
+      },
+      "taps": {
+        "N": 41,
+        "W": 41,
+        "E": 114,
+        "S": 87
+      },
+      "rose": 1950,
+      "amber": 760
+    },
+    {
+      "profile": "center weaver",
+      "title": "Willow Static Lull",
+      "idleHit": 64,
+      "holds": {
+        "NW": 86,
+        "N": 22,
+        "NE": 98,
+        "W": 342,
+        "E": 201,
+        "SW": 131,
+        "S": 92,
+        "SE": 266
+      },
+      "taps": {
+        "N": 41,
+        "W": 206,
+        "E": 114,
+        "S": 87
+      },
+      "rose": 2100,
+      "amber": 1848
+    },
+    {
+      "profile": "right-edge runner",
+      "title": "Salt Heron Eaves",
+      "idleHit": 64,
+      "holds": {
+        "NW": 237,
+        "N": 22,
+        "NE": 51,
+        "W": 264,
+        "E": 31,
+        "SW": 131,
+        "S": 92,
+        "SE": 268
+      },
+      "taps": {
+        "N": 41,
+        "W": 206,
+        "E": 114,
+        "S": 87
+      },
+      "rose": 520,
+      "amber": 948
+    },
+    {
+      "profile": "bottom-left camper",
+      "title": "Pewter Gull Meridian",
+      "idleHit": 67,
+      "holds": {
+        "NW": 21,
+        "N": 23,
+        "NE": 257,
+        "W": 22,
+        "E": 216,
+        "SW": 56,
+        "S": 68,
+        "SE": 198
+      },
+      "taps": {
+        "N": 43,
+        "W": 63,
+        "E": 75,
+        "S": 88
+      },
+      "rose": 2568,
+      "amber": 308
+    },
+    {
+      "profile": "center weaver",
+      "title": "Pearl Kite Monsoon",
+      "idleHit": 75,
+      "holds": {
+        "NW": 354,
+        "N": 26,
+        "NE": 122,
+        "W": 391,
+        "E": 161,
+        "SW": 182,
+        "S": 103,
+        "SE": 295
+      },
+      "taps": {
+        "N": 52,
+        "W": 79,
+        "E": 79,
+        "S": 97
+      },
+      "rose": 1980,
+      "amber": 648
+    },
+    {
+      "profile": "right-edge runner",
+      "title": "Quartz Monsoon Hinge",
+      "idleHit": 64,
+      "holds": {
+        "NW": 11,
+        "N": 22,
+        "NE": 30,
+        "W": 15,
+        "E": 35,
+        "SW": 130,
+        "S": 73,
+        "SE": 101
+      },
+      "taps": {
+        "N": 41,
+        "W": 20,
+        "E": 40,
+        "S": 66
+      },
+      "rose": 1608,
+      "amber": 808
+    },
+    {
+      "profile": "bottom-left camper",
+      "title": "Tidal Lacework",
+      "idleHit": 94,
+      "holds": {
+        "NW": 83,
+        "N": 76,
+        "NE": 43,
+        "W": 28,
+        "E": 80,
+        "SW": 245,
+        "S": 157,
+        "SE": 57
+      },
+      "taps": {
+        "N": 196,
+        "W": 82,
+        "E": 126,
+        "S": 164
+      },
+      "rose": 859,
+      "amber": 1223
+    },
+    {
+      "profile": "center weaver",
+      "title": "Fractured Dawnpetal",
+      "idleHit": 64,
+      "holds": {
+        "NW": 110,
+        "N": 22,
+        "NE": 236,
+        "W": 250,
+        "E": 201,
+        "SW": 131,
+        "S": 92,
+        "SE": 258
+      },
+      "taps": {
+        "N": 41,
+        "W": 206,
+        "E": 114,
+        "S": 87
+      },
+      "rose": 1780,
+      "amber": 1188
+    },
+    {
+      "profile": "right-edge runner",
+      "title": "Drowned Bellows",
+      "idleHit": 141,
+      "holds": {
+        "NW": 42,
+        "N": 80,
+        "NE": 34,
+        "W": 121,
+        "E": 91,
+        "SW": 65,
+        "S": 166,
+        "SE": 144
+      },
+      "taps": {
+        "N": 57,
+        "W": 200,
+        "E": 93,
+        "S": 135
+      },
+      "rose": 680,
+      "amber": 1397
+    },
+    {
+      "profile": "bottom-left camper",
+      "title": "Whirlpool Lullaby",
+      "idleHit": 64,
+      "holds": {
+        "NW": 134,
+        "N": 22,
+        "NE": 162,
+        "W": 20,
+        "E": 186,
+        "SW": 35,
+        "S": 92,
+        "SE": 260
+      },
+      "taps": {
+        "N": 41,
+        "W": 39,
+        "E": 99,
+        "S": 87
+      },
+      "rose": 2100,
+      "amber": 648
+    },
+    {
+      "profile": "center weaver",
+      "title": "Gilded Moth Cathedral",
+      "idleHit": 75,
+      "holds": {
+        "NW": 64,
+        "N": 26,
+        "NE": 123,
+        "W": 253,
+        "E": 162,
+        "SW": 183,
+        "S": 103,
+        "SE": 322
+      },
+      "taps": {
+        "N": 52,
+        "W": 79,
+        "E": 79,
+        "S": 98
+      },
+      "rose": 1240,
+      "amber": 1184
+    },
+    {
+      "profile": "bottom-left camper",
+      "title": "Linen Comet Orchard Dusk",
+      "idleHit": 64,
+      "holds": {
+        "NW": 28,
+        "N": 18,
+        "NE": 236,
+        "W": 12,
+        "E": 201,
+        "SW": 94,
+        "S": 68,
+        "SE": 270
+      },
+      "taps": {
+        "N": 42,
+        "W": 12,
+        "E": 114,
+        "S": 87
+      },
+      "rose": 808,
+      "amber": 1098
+    },
+    {
+      "profile": "right-edge runner",
+      "title": "Salt Lighthouse Rain",
+      "idleHit": 64,
+      "holds": {
+        "NW": 237,
+        "N": 14,
+        "NE": 236,
+        "W": 170,
+        "E": 58,
+        "SW": 131,
+        "S": 92,
+        "SE": 87
+      },
+      "taps": {
+        "N": 19,
+        "W": 63,
+        "E": 46,
+        "S": 87
+      },
+      "rose": 2148,
+      "amber": 796
+    }
+  ]
+}

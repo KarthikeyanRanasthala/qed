@@ -3,7 +3,17 @@ import { writeFileSync, mkdirSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { admin, localURL } from './local-env.mjs'
 import { profiles } from './profiles.mjs'
-import { compile, solve, proofHash, replay, gzipRiver, motif, lemmas, targetingLift } from '@qed/engine'
+import {
+  compile,
+  solve,
+  proofHash,
+  replay,
+  gzipRiver,
+  motif,
+  lemmas,
+  targetingLift,
+  trivialEscapes,
+} from '@qed/engine'
 import { interpret } from '../sandbox/interpret.mjs'
 import { targeting, novelty } from '../convex/mastra/scorers.ts'
 localURL()
@@ -29,6 +39,9 @@ const summary = () => {
   const p = (q) => times[Math.ceil(times.length * q) - 1]
   const mean = (key) => good.reduce((sum, r) => sum + r.attack[key], 0) / good.length
   return {
+    uniqueTitles: new Set(good.map((r) => r.attack.title)).size,
+    trivialEscapes: good.reduce((n, r) => n + r.escapes.length, 0),
+    firstDraft: good.filter((r) => r.attempts.length === 1).length,
     total: results.length,
     accepted: good.length,
     rate: good.length / results.length,
@@ -38,6 +51,9 @@ const summary = () => {
     fullColdP50Ms: results
       .map((r) => (r.ms === null ? Infinity : r.ms + r.preheatMs))
       .sort((a, b) => a - b)[Math.ceil(times.length * 0.5) - 1],
+    fullColdP90Ms: results
+      .map((r) => (r.ms === null ? Infinity : r.ms + r.preheatMs))
+      .sort((a, b) => a - b)[Math.ceil(times.length * 0.9) - 1],
     meanQuadrantLift: mean('quadrantLift'),
     meanCosineLift: mean('lift'),
     families: [...new Set(good.map((r) => r.family))],
@@ -72,6 +88,8 @@ async function inspect(i, r) {
   const events = compile(score),
     p = solve(events)
   assert.equal(p.status, 'PROVEN')
+  r.escapes = trivialEscapes(events)
+  assert.deepEqual(r.escapes, [])
   assert(replay(events, p.path).ok && p.idleHit !== null && p.idleHit <= 360)
   assert.equal(await proofHash(p), a.hash)
   assert(score.parts.filter((p) => p.primitive === 'spiral').length <= 1)
@@ -136,14 +154,8 @@ async function gate() {
     write('architect', record)
     if (round === 2) {
       const [id] = admin('trials:start', { cases: [{ ...cases[0], renew: false, previous: ids[0] }] })
-      const [result] = await wait(() => {
-        const rows = admin('trials:results', { ids: [id] })
-        return rows[0].done && rows
-      })
-      assert(
-        result.status === 'library' && result.reason === 'rate limit' && result.attempts.length === 0,
-      )
-      record.rateLimit = result
+      assert.equal(id, null)
+      record.rateLimit = { reason: 'rate limit', commission: null }
     }
   }
   const end = usage()
@@ -153,7 +165,9 @@ async function gate() {
   console.log(record.summary)
   const s = record.summary
   assert(
-    s.accepted >= 18 &&
+    s.uniqueTitles === s.accepted &&
+      s.trivialEscapes === 0 &&
+      s.accepted >= 18 &&
       s.p50Ms <= 15000 &&
       s.p90Ms <= 20000 &&
       s.meanQuadrantLift >= 1.5 &&
