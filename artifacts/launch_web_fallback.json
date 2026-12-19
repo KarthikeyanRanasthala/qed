@@ -1,0 +1,22 @@
+{
+  "utc": "2026-12-19T14:36:51.285Z",
+  "browser": "159.0.8154.113",
+  "errors": [],
+  "deaths": [
+    100,
+    100
+  ],
+  "summonAfterOne": true,
+  "leaders": 5,
+  "status": "library",
+  "family": "orbital",
+  "reason": "deadline",
+  "attempts": [
+    "error",
+    "error"
+  ],
+  "fallbackMs": 20019,
+  "vectorMatches": 24,
+  "fromVector": true,
+  "personal": false
+}

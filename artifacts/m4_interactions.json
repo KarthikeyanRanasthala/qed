@@ -1,30 +1,34 @@
 {
-  "utc": "2026-12-17T20:00:31.396Z",
-  "browser": "159.0.8154.108",
+  "utc": "2026-12-19T14:35:32.903Z",
+  "browser": "159.0.8154.113",
   "errors": [],
   "deaths": [
-    100,
     100
   ],
+  "summonAfterOne": true,
+  "leaders": 5,
+  "manualAfterOne": true,
   "beforeReload": {
     "status": "writing",
     "draft": 1,
-    "chars": 22
+    "chars": 35
   },
+  "heading": "Writing your lemma",
+  "late": true,
   "chosen": {
     "origin": "Commission",
-    "hash": "7df8064c8e318181f90d9ec56dbbf481cf653b51696420245529e41eb64f737e",
-    "title": "Ember Vortex",
-    "lift": 1.5989953710620266,
+    "hash": "2220b966433232985f4cf50821744735034e17497c258fd662aff3f57600a73f",
+    "title": "Lowtide Sparrowglass",
+    "lift": 1.4945058955511668,
     "quadrant": 3,
-    "quadrantLift": 2.5242115541038372
+    "quadrantLift": 2.3418055006911906
   },
   "resumed": true,
   "webgl2": true,
   "play": {
     "frame": 1199,
     "mode": "clear",
-    "hash": "7df8064c8e318181f90d9ec56dbbf481cf653b51696420245529e41eb64f737e"
+    "hash": "2220b966433232985f4cf50821744735034e17497c258fd662aff3f57600a73f"
   },
   "verifiedClear": true,
   "shared": true,
@@ -32,6 +36,5 @@
   "manual": "ready",
   "uninterrupted": true,
   "third": "ready",
-  "fourth": "library",
-  "libraryBadge": true
+  "fourth": "denied without new commission"
 }
