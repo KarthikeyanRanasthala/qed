@@ -97,7 +97,7 @@ export async function adjudicate(
             ? 'Change silhouette and primitives. Novelty ' + distance.toFixed(3)
             : 'Cosine lift ' +
               lift?.toFixed(3) +
-              ' must exceed 1. Move emitters to the hottest cells and shorten life.',
+              ' must exceed 1. Move local emitters INSIDE the hottest tiles. Aim across neighboring hot tiles. Preserve long-lived edge coverage.',
       },
       countBytes,
     )

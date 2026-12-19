@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import test from 'node:test'
+import { profiles } from './profiles.mjs'
 import { compile, encodeInputs, lemmas, solve, proofHash, gzipRiver, CELL } from '@qed/engine'
 
 // Load the registered Convex handlers with their normal extensionless imports.
@@ -16,7 +17,7 @@ const hooks = registerHooks({
   },
 })
 const runs = await import('../convex/runs.ts')
-const { arrangements } = await import('../convex/mastra/brief.ts')
+const { arrangements, brief } = await import('../convex/mastra/brief.ts')
 const commission = await import('../convex/commission.ts')
 const { sha } = await import('../convex/players.ts')
 const { limits, ranks, verifyPool, proverPool } = await import('../convex/components.ts')
@@ -34,6 +35,33 @@ test('the Architect sees fresh combinations without prescribing shot geometry', 
     assert.notEqual(option.split('+').sort().join('+'), 'rain+ring+spiral')
   }
 })
+test('weaver fans point into the favored inner tile in each quadrant without wall guidance', () => {
+  for (const [index, tile, bearing] of [
+    [5, '(144,168)', 225],
+    [6, '(240,168)', 315],
+    [9, '(144,280)', 135],
+    [10, '(240,280)', 45],
+  ]) {
+    const profile = Array(24).fill(0)
+    profile[index] = 1
+    const { message } = brief('fan', profile, [], 0)
+    assert(message.includes(tile) && message.includes(bearing + ' degrees'))
+    assert.doesNotMatch(message, /nearest edge/)
+  }
+  for (const i of [0, 2]) assert.match(brief('fan', profiles[i].profile, [], 0).message, /nearest edge/)
+})
+
+test('weaver curtains keep their reach and roses can cover spawn without an extra volley', () => {
+  const profile = profiles[1].profile
+  const curtain = brief('curtain', profile, [], 0).message
+  assert.match(curtain, /single sustained curtain/)
+  assert.doesNotMatch(curtain, /Shorten ONLY the primary/)
+  const rose = brief('rose', profile, ['petal+petal+ring+ring'], 0, ['Glass Pollen']).message
+  assert.match(rose, /downward spoke/)
+  assert.doesNotMatch(rose, /until:1/)
+  assert(rose.includes('Glass Pollen') && rose.includes('petal+petal+ring+ring'))
+})
+
 const token = 'e'.repeat(64),
   nonce = '1'.repeat(32),
   hash = 'a'.repeat(64)
