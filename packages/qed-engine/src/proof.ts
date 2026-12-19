@@ -1,5 +1,6 @@
 import {
   world,
+  move,
   replay,
   clearance,
   FRAMES,
@@ -267,14 +268,50 @@ export function canJoin(river: Uint32Array, t: number, [x, y]: Point) {
   return false
 }
 
+// A keyboard run starts at tick zero, with 1,199 movement samples. Share
+// the world cursor across routes, but clamp and collide each player exactly.
+const compass = [
+  ['Up', 0, -4],
+  ['Up-Right', 4, -4],
+  ['Right', 4, 0],
+  ['Down-Right', 4, 4],
+  ['Down', 0, 4],
+  ['Down-Left', -4, 4],
+  ['Left', -4, 0],
+  ['Up-Left', -4, -4],
+] as const
+export function trivialEscapes(events: readonly Bullet[]) {
+  const routes = compass.flatMap(([name, dx, dy]) => {
+    const hold = { dx, dy, ticks: FRAMES, point: START as Point, label: 'holding ' + name }
+    return dx && dy
+      ? [hold]
+      : [hold, { ...hold, ticks: 12, label: '12-tick ' + name + ' tap then idle' }]
+  })
+  const at = world(events)
+  for (let t = 0; t < FRAMES && routes.length; t++) {
+    const live = at(t)
+    for (let i = routes.length - 1; i >= 0; i--) {
+      const r = routes[i]
+      if (t && t <= r.ticks) r.point = move(r.point, r.dx, r.dy, maxSpeed)
+      if (clearance(r.point, live) <= 0) routes.splice(i, 1)
+    }
+  }
+  return routes.map((r) => r.label)
+}
+
 export interface ProofOptions {
+  /** For isolated solver tests on sparse synthetic fields only. */
+  allowTrivial?: boolean
   /** Test-only escape hatch for e.g. tutorial patterns. */
   allowIdle?: boolean
   /** Prefer a witness this many cells from the edge when a route exists. */
   inset?: number
 }
 
-export function solve(events: readonly Bullet[], { allowIdle = false, inset = 6 }: ProofOptions = {}) {
+export function solve(
+  events: readonly Bullet[],
+  { allowIdle = false, allowTrivial = false, inset = 6 }: ProofOptions = {},
+) {
   const { safe, ...metrics } = raster(events)
   const river = new Uint32Array(safe.length)
   const counts = new Uint16Array(FRAMES)
@@ -293,6 +330,11 @@ export function solve(events: readonly Bullet[], { allowIdle = false, inset = 6 
     } as const
   if (allowIdle !== true && (metrics.idleHit === null || metrics.idleHit > IDLE_DEADLINE))
     return { status: 'REJECTED', reason: 'idle', ...metrics, counts, deadline: IDLE_DEADLINE } as const
+  if (allowTrivial !== true) {
+    const routes = trivialEscapes(events)
+    if (routes.length)
+      return { status: 'REJECTED', reason: 'trivial-escape', routes, ...metrics, counts } as const
+  }
   const { path, narrowest } = trace(river, inset ? insetRiver(river, inset) : river)
   const verification = replay(events, path)
   if (!verification.ok) return { status: 'FALSE_WITNESS', verification } as const

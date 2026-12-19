@@ -9,6 +9,8 @@ import {
   primitives,
   motif,
   solve,
+  trivialEscapes,
+  reconstruct,
   proofHash,
   inside,
   replay,
@@ -69,6 +71,7 @@ for (const [i, { id, title, score }] of lemmas.entries()) {
       score,
       lemmas.slice(0, i).map((l) => l.score),
     )
+    assert.deepEqual(trivialEscapes(events), [])
     const p = solve(events)
     assert.equal(p.status, 'PROVEN')
     const independent = inspect(events, p.path)
@@ -101,3 +104,27 @@ for (const [i, { id, title, score }] of lemmas.entries()) {
     assert.deepEqual(await gzipRiver(again.river), bytes)
   })
 }
+
+test('all 144 trivial keyboard logs collide in the production referee', () => {
+  for (const { score, title } of lemmas) {
+    const events = compile(score)
+    for (const dx of [-64, 0, 64])
+      for (const dy of [-64, 0, 64]) {
+        if (!dx && !dy) continue
+        for (const duration of dx && dy ? [1199] : [12, 1199]) {
+          const log = Array.from({ length: 1199 }, (_, i) => ({
+            dx: i < duration ? dx : 0,
+            dy: i < duration ? dy : 0,
+            focus: false,
+          }))
+          try {
+            // Contact on the final frame returns a verdict, earlier contact
+            // rejects the surplus movement samples in a full-length log.
+            assert.equal(reconstruct(events, log).cleared, false, title)
+          } catch (error) {
+            assert.equal(error.message, 'extra input', title)
+          }
+        }
+      }
+  }
+})

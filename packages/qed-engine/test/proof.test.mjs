@@ -7,6 +7,7 @@ import {
   clearance,
   replay,
   solve,
+  trivialEscapes,
   inside,
   canJoin,
   compile,
@@ -36,16 +37,29 @@ test('idle policy uses the float hitbox and an inclusive 6 s deadline', () => {
     [360, 'PROVEN'],
     [361, 'REJECTED'],
   ]) {
-    const p = solve([{ ...bullet, birth }])
+    const p = solve([{ ...bullet, birth }], { allowTrivial: true })
     assert.equal(p.idleHit, birth)
     assert.equal(p.status, expected)
     if (p.status === 'REJECTED') assert.equal(p.reason, 'idle')
   }
   const graze = [{ ...bullet, birth: 100, x: 200.01 }]
   assert.equal(solve(graze).reason, 'idle')
-  assert.equal(solve(graze, { allowIdle: true }).status, 'PROVEN')
+  assert.equal(solve(graze, { allowIdle: true, allowTrivial: true }).status, 'PROVEN')
   assert.equal(solve(graze, { allowIdle: 'true' }).status, 'REJECTED')
-  assert.equal(solve([{ ...bullet, birth: 100, x: 200 }]).status, 'PROVEN')
+  assert.equal(solve([{ ...bullet, birth: 100, x: 200 }], { allowTrivial: true }).status, 'PROVEN')
+})
+
+test('idle hit alone does not certify eight holds and four 12-tick taps', () => {
+  const events = [{ ...bullet, birth: 120 }]
+  const result = solve(events)
+  assert.equal(result.reason, 'trivial-escape')
+  assert.equal(new Set(result.routes).size, 12)
+  assert.ok(result.routes.includes('holding Right'))
+  assert.ok(result.routes.includes('12-tick Left tap then idle'))
+  assert.deepEqual(
+    trivialEscapes([...events, { ...bullet, x: 146, birth: 121 }]),
+    result.routes.filter((r) => r !== '12-tick Left tap then idle'),
+  )
 })
 
 test('exact first empty forward frontier on spawn and two impenetrable walls', () => {
@@ -98,7 +112,7 @@ test('seeded random fields produce only replayable certificates or real countere
     }))
     events.push({ ...bullet, birth: trial % 8 === 0 ? 0 : 120 })
     events.sort((a, b) => a.birth - b.birth)
-    const p = solve(events, { inset: trial % 15 })
+    const p = solve(events, { allowTrivial: true, inset: trial % 15 })
     if (p.status === 'PROVEN') {
       proven++
       assert.ok(replay(events, p.path).ok)
@@ -128,7 +142,7 @@ test('800 simultaneous bullets with float motion remain replayable', () => {
     vy: 2,
     angle: 90,
   }))
-  const p = solve(events)
+  const p = solve(events, { allowTrivial: true })
   assert.equal(p.peak, 800)
   assert.equal(p.status, 'PROVEN')
   assert.ok(replay(events, p.path).ok)

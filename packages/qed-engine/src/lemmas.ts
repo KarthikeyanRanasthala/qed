@@ -25,7 +25,7 @@ const catalog: readonly (Score & { title: string })[] = [
         speed: 2.18,
         r: 2.7,
       },
-      { primitive: 'ring', y: 136, n: 24, turn: -15, every: 64, speed: 2.45, r: 2.5 },
+      { primitive: 'ring', y: 136, n: 24, turn: -19, every: 64, speed: 2.45, r: 2.5 },
     ],
   },
   {
@@ -58,7 +58,7 @@ const catalog: readonly (Score & { title: string })[] = [
         every: 11,
         speed: 2.4,
       },
-      { primitive: 'rain', width: 350, n: 9, angle: wave(90, 18, 29), every: 46, speed: 1.75, r: 3.5 },
+      { primitive: 'rain', width: 396, n: 9, angle: wave(90, 18, 29), every: 46, speed: 1.75, r: 3.5 },
     ],
   },
   {

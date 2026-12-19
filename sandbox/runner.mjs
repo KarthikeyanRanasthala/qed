@@ -54,12 +54,15 @@ async function run() {
           counts: counts.toString('base64'),
           failure: {
             reason: p.reason,
-            frame: c?.frame ?? 360,
+            frame: c?.frame ?? (p.reason === 'idle' ? 360 : 1199),
             lastCount: c?.last?.count,
             lastBounds: c?.last?.bounds,
-            detail: c
-              ? 'Open a gap in the last surviving band before this frame.'
-              : 'Cross START (194,386) by tick 360.',
+            detail: p.routes
+              ? p.routes.join('; ') +
+                ' survives all 1,200 ticks. Cover the endpoints with longer-lived shots.'
+              : c
+                ? 'Open a gap in the last surviving band before this frame.'
+                : 'Cross START (194,386) by tick 360.',
           },
         }
       }
@@ -93,7 +96,7 @@ async function run() {
   const events = compile(score)
   const proof = solve(events)
   if (proof.status !== 'PROVEN')
-    return { rejected: proof.status === 'REJECTED' ? proof.reason : 'replay' }
+    return { rejected: proof.status === 'REJECTED' ? proof.reason : 'replay', routes: proof.routes }
   const river = await gzipRiver(proof.river)
   if (river.length > MAX_RIVER_BYTES || proof.idleHit === null || proof.idleHit > 360)
     throw Error('certificate')
