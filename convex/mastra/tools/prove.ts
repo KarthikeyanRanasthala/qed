@@ -9,6 +9,7 @@ import { internal } from '../../_generated/api'
 import type { ActionCtx } from '../../_generated/server'
 import type { Doc, Id } from '../../_generated/dataModel'
 import { executeDraft } from '../../daytona'
+import { targetingHint } from '../brief'
 import { targeting, novelty } from '../scorers'
 
 export type Job = {
@@ -95,9 +96,7 @@ export async function adjudicate(
         detail:
           distance < 0.2
             ? 'Change silhouette and primitives. Novelty ' + distance.toFixed(3)
-            : 'Cosine lift ' +
-              lift?.toFixed(3) +
-              ' must exceed 1. Move local emitters INSIDE the hottest tiles. Aim across neighboring hot tiles. Preserve long-lived edge coverage.',
+            : `Cosine lift ${lift?.toFixed(3)} must exceed 1. ${targetingHint(c.profile, lift)}`,
       },
       countBytes,
     )

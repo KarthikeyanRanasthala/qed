@@ -17,7 +17,7 @@ const hooks = registerHooks({
   },
 })
 const runs = await import('../convex/runs.ts')
-const { arrangements, brief } = await import('../convex/mastra/brief.ts')
+const { arrangements, brief, targetingHint } = await import('../convex/mastra/brief.ts')
 const commission = await import('../convex/commission.ts')
 const { sha } = await import('../convex/players.ts')
 const { limits, ranks, verifyPool, proverPool } = await import('../convex/components.ts')
@@ -46,6 +46,7 @@ test('weaver fans point into the favored inner tile in each quadrant without wal
     profile[index] = 1
     const { message } = brief('fan', profile, [], 0)
     assert(message.includes(tile) && message.includes(bearing + ' degrees'))
+    assert.match(message, /life:110 on every fan/)
     assert.doesNotMatch(message, /nearest edge/)
   }
   for (const i of [0, 2]) assert.match(brief('fan', profiles[i].profile, [], 0).message, /nearest edge/)
@@ -55,11 +56,28 @@ test('weaver curtains keep their reach and roses can cover spawn without an extr
   const profile = profiles[1].profile
   const curtain = brief('curtain', profile, [], 0).message
   assert.match(curtain, /single sustained curtain/)
+  assert.match(curtain, /cross with every:12/)
   assert.doesNotMatch(curtain, /Shorten ONLY the primary/)
   const rose = brief('rose', profile, ['petal+petal+ring+ring'], 0, ['Glass Pollen']).message
   assert.match(rose, /downward spoke/)
   assert.doesNotMatch(rose, /until:1/)
   assert(rose.includes('Glass Pollen') && rose.includes('petal+petal+ring+ring'))
+})
+
+test('near misses keep center aim while stronger misses and edge players retain relocation advice', () => {
+  const center = profiles[1].profile
+  for (const lift of [0.95, 0.982, 0.988, 0.998, 0.999]) {
+    const hint = targetingHint(center, lift)
+    assert.match(hint, /aim centered/)
+    assert.match(hint, /Lengthen.*reducing every/)
+    assert.doesNotMatch(hint, /Move local emitters/)
+  }
+  for (const lift of [null, 0.949, 1]) assert.match(targetingHint(center, lift), /Move local emitters/)
+  for (const { profile } of [profiles[0], profiles[2]]) {
+    assert.match(targetingHint(profile, 0.998), /Move local emitters/)
+    assert.doesNotMatch(brief('fan', profile, [], 0).message, /life:110/)
+    assert.doesNotMatch(brief('curtain', profile, [], 0).message, /every:12/)
+  }
 })
 
 const token = 'e'.repeat(64),

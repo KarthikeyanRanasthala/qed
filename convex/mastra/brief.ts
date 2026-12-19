@@ -48,6 +48,16 @@ export function arrangements(family: Family, recent: string[]) {
   }
   return collision ? unused : []
 }
+function isCenterWeaver(profile: number[]) {
+  return [5, 6, 9, 10].reduce((s, i) => s + profile[i], 0) > 0.55
+}
+
+export function targetingHint(profile: number[], lift: number | null) {
+  if (lift !== null && lift >= 0.95 && lift < 1 && isCenterWeaver(profile))
+    return 'Keep origins and aim centered. Lengthen short-lived local shots or fire more often by reducing every. Keep any timing values specified in the brief. Preserve long-lived edge coverage.'
+  return 'Move local emitters INSIDE the hottest tiles. Aim across neighboring hot tiles. Preserve long-lived edge coverage.'
+}
+
 // Short-lived shots from a wall spend most of their flight in cold tiles.
 function centerPressure(family: Family, q: number) {
   const tile = `(${q % 2 ? 240 : 144},${q < 2 ? 168 : 280})`
@@ -55,12 +65,12 @@ function centerPressure(family: Family, q: number) {
   if (family === 'fan')
     return (
       focus +
-      `Launch broad swaying fans from INSIDE the board near its center (192,224), sweeping toward ${zones[q]} (about ${[225, 315, 135, 45][q]} degrees). Start supporting rain inside too. No wall emitters.`
+      `Set life:110 on every fan. Launch broad swaying fans from INSIDE the board near its center (192,224), sweeping toward ${zones[q]} (about ${[225, 315, 135, 45][q]} degrees). Start supporting rain inside too. No wall emitters.`
     )
   if (family === 'curtain')
     return (
       focus +
-      'Use a single sustained curtain for edge coverage. Give the local density to a fast rotating cross plus oblique rain launched inside the middle tiles. Count only shots outside the gap toward the curtain share.'
+      'Use a single sustained curtain for edge coverage. Fire a rotating cross with every:12 plus oblique rain inside the middle tiles. Count only shots outside the gap toward the curtain share.'
     )
   return focus + pressure[family]
 }
@@ -73,7 +83,7 @@ export function brief(
   titles: string[] = [],
 ) {
   const q = favorite(profile),
-    central = [5, 6, 9, 10].reduce((s, i) => s + profile[i], 0) > 0.55
+    central = isCenterWeaver(profile)
   const pct = (v: number) => Math.round(v * 1000) / 10
   const style = families[family]
   const movement = [
