@@ -13,13 +13,13 @@
 - **Auth:** Other (anonymous session capability)
 - **AI models:** anthropic/claude-sonnet-5-5
 - **Started:** 2026-12-17T18:18:53Z
-- **Last updated:** 2026-12-17T20:25:47Z
+- **Last updated:** 2026-12-19T14:39:52Z
 
 ## Partner evidence
 
-- **Convex:** The local backend streams drafts, stores proofs, selects library fallbacks and records verified clears (`convex/convex.config.ts`, `convex/schema.ts`, `convex/commission.ts`, `convex/runs.ts`, `apps/web/src/live.tsx`).
-- **Daytona:** Isolated US sandboxes interpret restricted scores, prove survival and verify replays before deletion (`convex/daytona.ts`, `convex/sandboxes.ts`, `sandbox/interpret.mjs`, `sandbox/runner.mjs`, `sandbox/verifyRun.mjs`).
-- **Mastra:** The Architect streams scores through LiteLLM, calls the prover and revises rejected drafts using counterexamples. Nightly evolution is off by default (`QED_EVOLVE=0`) (`convex/mastra/architect.ts`, `convex/mastra/provider.ts`, `convex/mastra/tools/prove.ts`, `convex/mastra/evolve.ts`, `convex/evolution.ts`, `scripts/deploy-cloud.mjs`).
+- **Convex:** The local backend replays deaths, streams drafts, stores proofs, finds library fallbacks by vector search and ranks verified runs (`convex/convex.config.ts`, `convex/schema.ts`, `convex/commission.ts`, `convex/runs.ts`, `apps/web/src/live.tsx`).
+- **Daytona:** Isolated US sandboxes interpret restricted scores, prove survival and verify claimed clears before deletion (`convex/daytona.ts`, `convex/sandboxes.ts`, `sandbox/interpret.mjs`, `sandbox/runner.mjs`, `sandbox/verifyRun.mjs`).
+- **Mastra:** The Architect streams scores through LiteLLM, chooses unused combinations, calls the prover and revises rejected drafts using counterexamples. Nightly evolution is off by default (`QED_EVOLVE=0`) (`convex/mastra/architect.ts`, `convex/mastra/brief.ts`, `convex/mastra/provider.ts`, `convex/mastra/tools/prove.ts`, `convex/mastra/evolve.ts`, `convex/evolution.ts`, `scripts/deploy-cloud.mjs`).
 
 ## Log
 
@@ -74,3 +74,12 @@ Only one idle prover waits for a commission. All 58 offline tests passed.
 Checked replay previews and proof labels in Chrome
 (`convex/commission.ts`, `convex/runs.ts`, `scripts/handlers.test.mjs`,
 `apps/web/scripts/verify-webgl.mjs`).
+
+### 2026-12-19 - eb06744
+
+Convex verified 17 simultaneous deaths in 34–138 ms locally. Players can summon after one death.
+All twelve seed proofs matched Daytona. No held direction or short tap cleared a certified score in the checks.
+Mastra produced 25 personal proofs in 30 trials, including 5 successful repairs. Five misses made p90 infinite.
+The Proof Sheet shows the top five verified runs. All sandbox slots were free after testing
+(`artifacts/launch.json`, `artifacts/m3_verify.json`, `artifacts/launch_routes.json`,
+`artifacts/m4_architect.json`, `artifacts/proof_sheet_top5.png`, `artifacts/m4_inventory.json`).

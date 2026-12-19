@@ -4,13 +4,13 @@
 
 Survive a twenty-second barrage. When a shot hits, your run freezes beside a witness that makes it through the same attack. Scrub the witness to find the turn you missed.
 
-With the live referee connected, die twice and the Architect writes a new attack around your movement. Follow the score as it arrives, see the proof or its counterexample, then try to beat it.
+With the live referee connected, choose **Summon Personal Boss** after one verified death or let the Architect start automatically after the second. It writes an attack around your movement. Follow the score as it arrives, see the proof or its counterexample, then try to beat it.
 
-![A personal fan attack with the viable river, proof sheet and verified occupancy](artifacts/gallery_hero.png)
+![A personal attack with the viable river, proof sheet and verified occupancy](artifacts/gallery_hero.png)
 
 ## Build Break gallery
 
-Use [THERE WAS A WAY.](apps/web/artifacts/replay_lemma01.png) as the first [Build Break](https://buildbreak.sh) submission thumbnail. The 1.13 MB split replay shows the failed run beside its surviving witness. The [personal boss with its proof sheet](artifacts/gallery_hero.png) is the alternate at 1.19 MB. Both are below the 5 MB target.
+Use [THERE WAS A WAY.](apps/web/artifacts/replay_lemma01.png) as the first [Build Break](https://buildbreak.sh) submission thumbnail. The 1.13 MB split replay shows the failed run beside its surviving witness. The [personal boss with its proof sheet](artifacts/gallery_hero.png) is the alternate at 1.23 MB. Both are below the 5 MB target.
 
 ## Local quickstart
 
@@ -48,7 +48,7 @@ CONVEX_AGENT_MODE=anonymous mise exec -- npx convex dev --typecheck enable
 
 Start a local LiteLLM proxy with an OpenAI-compatible chat endpoint at `http://127.0.0.1:4000/v1`, tool streaming and the alias `anthropic/claude-sonnet-5-5`. Supply the upstream credential to the proxy separately. The string `local` authenticates only to that loopback service. The seed game works without it.
 
-In a second terminal, seed the twelve proofs and initialize the five empty slots. Run the credential helper only for an account assigned to this deployment. It reads `DAYTONA_API_KEY` from the parent directory’s `.env`, writes it to the loopback backend over stdin and preserves the existing quota owner. The key stays outside the game, input logs and sandbox.
+Use a fresh anonymous database for this release. Wild Rose and Pendulum have new proof hashes. The seeder refuses to replace existing certificates. Preserve any older database separately. In a second terminal, seed the twelve proofs and initialize the five empty slots. Run the credential helper only for an account assigned to this deployment. It reads `DAYTONA_API_KEY` from the parent directory’s `.env`, writes it to the loopback backend over stdin and preserves the existing quota owner. The key stays outside the game, input logs and sandbox.
 
 ~~~sh
 CONVEX_AGENT_MODE=anonymous mise exec -- pnpm exec convex run seed:install
@@ -62,7 +62,9 @@ mise exec -- pnpm exec convex env set QED_TOKEN_CAP 550000
 mise exec -- pnpm dev
 ~~~
 
-The example caps allow paid US Daytona work and model calls. Adjust them for your account. The CPU cap measures lease vCPU-seconds per UTC day. The token cap includes reservations and conservative charges on incomplete responses. A missing CPU allowance disables verification. A missing model allowance keeps verified players on library attacks.
+If the local Node worker started before the environment was configured, restart the anonymous Convex dev process so it picks up the settings.
+
+The example caps allow paid US Daytona work and model calls. Adjust them for your account. The CPU cap measures lease vCPU-seconds per UTC day. The token cap includes reservations and conservative charges on incomplete responses. A missing CPU allowance prevents paid clears and personal proofs. Death replay still works in Convex. A missing model allowance keeps verified players on library attacks.
 
 To reproduce M3 separately, run `mise exec -- pnpm verify:m3`. **This command uses real US Daytona resources.** Run it with Chrome installed, an empty sandbox inventory, and a disposable local database. It checks a fresh First Clear twice, so it needs two unengraved seeds in addition to Lemmas 01 and 11. Keep 11 unengraved for the invalid-log tests. It writes actual run records. It never clears prior results. Rebuild with `pnpm runner` after changing the engine or runner.
 
@@ -74,17 +76,21 @@ The launch default is 54,000 vCPU-seconds per UTC day. Scaling the calibration a
 
 ### What gets verified
 
-A browser keeps a random 256-bit capability locally. Convex stores its hash. Completed runs submit a bounded binary input log tied to a nonce, engine version and proof. Convex rejects malformed or misbound input logs before storage and sandbox allocation. The global submission bucket refills at six runs per minute with a burst of twelve, alongside each player’s limit. The referee reconstructs every position, checks the first hit or the full clear and recomputes the fingerprint. A verified run demonstrates legal inputs. It makes no claim about who entered them. Only verified results update the world feed, occupancy, rankings and First Clear plaque.
+A browser keeps a random 256-bit capability locally. Convex stores its hash. Completed runs submit a bounded binary input log tied to a nonce, engine version and proof. Convex rejects malformed or misbound input logs before storage and sandbox allocation. Convex replays deaths inline from the certified score, checks the exact first collision and saves the verified result and 24 movement features together. It schedules the shared ranking write and any eligible Architect work in that transaction. The Proof Sheet shows the [top five verified runs](artifacts/proof_sheet_top5.png). Only claimed clears go to the Daytona verifier, which checks all 1,200 ticks against the stored timeline before Convex can engrave a First Clear. A verified run demonstrates legal inputs. It makes no claim about who entered them. Only verified results update the world feed, occupancy, rankings and First Clear plaque.
 
-Infrastructure failures leave the run pending. Automatic retries wait 5 seconds, 30 seconds, 2 minutes and 6 minutes. If the day’s CPU allowance is spent, the next attempt waits until at least midnight UTC. After automatic attempts run out, **Retry verification** resubmits the stored claim. Invalid replay verdicts remain final.
+Global buckets allow 600 death submissions per minute with a burst of 120, and six claimed clears per minute with a burst of twelve. Each session also has a combined limit of twelve per minute with a burst of eight. If submission fails, **Retry submission** sends the original bytes and nonce. The tab retains these even after starting another round, until reload.
 
-After every second verified death, or via **Summon personal lemma** after two deaths, a Mastra [Agent](convex/mastra/architect.ts) receives the occupancy and habit percentages, assigned family and recent motifs. It streams restricted JavaScript to a [proof tool](convex/mastra/tools/prove.ts). A [bounded interpreter](sandbox/interpret.mjs) reads the syntax tree inside a network-blocked sandbox. The browser displays the source as text and plays compiled data. Each draft must pass the survival, novelty and targeting checks. A failed proof returns its actual diagnostic for the next attempt.
+After a clear has been submitted, infrastructure failures leave the run pending. Automatic retries wait 5 seconds, 30 seconds, 2 minutes and 6 minutes. If the day’s CPU allowance is spent, the next attempt waits until at least midnight UTC. After automatic attempts run out, **Retry verification** resubmits the stored claim. Invalid replay verdicts remain final.
 
-A player gets up to three commissions per fixed hour. The deployment allows 150 per UTC day. At 20 seconds a vector search chooses a library fallback if needed. A personal proof completed between 20 and 25 seconds becomes available for the next round. The current run keeps its original score. An optional [03:00 UTC workflow](convex/mastra/evolve.ts) runs only with `QED_EVOLVE=1` and idle capacity. It proposes at most one child per night and requires explicit review through [evolution:review](convex/evolution.ts) before promotion.
+After every second verified death, or via **Summon Personal Boss** from the first death onward, a Mastra [Agent](convex/mastra/architect.ts) receives the occupancy and habit percentages, assigned family, recent motifs and up to 32 recent titles. It chooses the geometry, tempo and color balance. Publication checks title reuse again. It streams restricted JavaScript to a [proof tool](convex/mastra/tools/prove.ts). A [bounded interpreter](sandbox/interpret.mjs) reads the syntax tree inside a network-blocked sandbox. The browser displays the source as text and plays compiled data. Each draft must pass the survival, novelty and targeting checks. A failed proof returns its actual diagnostic for the next attempt.
+
+A player gets up to three commissions per fixed hour. The deployment allows 150 per UTC day. A rate-limit refusal creates no commission or timers. An admitted commission without budget goes directly to library selection. At 20 seconds a pending commission also uses vector search to choose a fallback from proven or legendary attacks, excluding recent motifs. A personal proof completed between 20 and 25 seconds becomes available for the next round. The current run keeps its original score. During this five-second window, the summon button waits for the pending result. An optional [03:00 UTC workflow](convex/mastra/evolve.ts) runs only with `QED_EVOLVE=1` and idle capacity. It proposes at most one child per night and requires explicit review through [evolution:review](convex/evolution.ts) before promotion.
 
 **Share replay** publishes a link to a verified run. A viewer sees the recorded path alongside the witness. The left side stops at a hit while the witness continues. Use **Revoke link** on the result or under **Shared replays** in the original browser. Revocation prevents future retrieval and closes connected viewers. It cannot recall a copy someone already saved.
 
-The [referee report](artifacts/m3_verify.json), [inventory](artifacts/m3_inventory.json) and [browser checks](artifacts/m3_web.json) cover three proof batches, rejected logs, simultaneous clears, duplicate callback delivery, weighted profiles, the streamed selection, forced cleanup, disconnected startup, reconnection and shared playback. Browser propagation times include sandbox creation and destruction. They measure the whole path from pending submission to the record appearing on both clients.
+The [referee report](artifacts/m3_verify.json), [inventory](artifacts/m3_inventory.json) and [browser checks](artifacts/m3_web.json) cover three proof batches, rejected logs, simultaneous clears, duplicate callback delivery, weighted profiles, the streamed selection, forced cleanup, disconnected startup, reconnection and shared playback. Chrome showed a retried death in both tabs after 56 ms and a verified clear after 19.300 s, including Daytona provisioning for the clear.
+
+Run `mise exec -- node scripts/verify-launch.mjs` on a newly seeded local deployment **before** generating personal attacks. It creates synthetic sessions, temporarily constrains model spend, disables evolution and can provision one warm prover. The [launch check](artifacts/launch.json) found twelve real vector matches for each of three profiles with evolution off. All 17 simultaneous death submissions verified, with median 45 ms, p90 101 ms and maximum 138 ms from HTTP mutation dispatch to receipt on loopback. Use `--burst` to repeat just the concurrency check and preserve the timestamp of the original vector test.
 
 ## Personal boss verification
 
@@ -95,21 +101,49 @@ mise exec -- pnpm verify:m4
 mise exec -- pnpm exec node scripts/verify-m4-web.mjs interactions
 ~~~
 
+The benchmark exits nonzero if a release target is missed. When all 30 results exist, you can still run the independent checks below against the same anonymous backend. Keep these test flags local. The browser checks use the regular live player path.
+
+~~~sh
+mise exec -- node scripts/check-routes.mjs
+(
+  set -e
+  export CONVEX_AGENT_MODE=anonymous
+  trap 'mise exec -- pnpm exec convex env set QED_DRILLS 0' EXIT
+  mise exec -- pnpm exec convex env set QED_DRILLS 1
+  mise exec -- node scripts/drill-m4.mjs
+)
+mise exec -- node scripts/verify-m4-web.mjs
+mise exec -- node scripts/verify-m4-web.mjs interactions
+~~~
+
 The [benchmark](scripts/verify-m4.mjs) runs ten rounds of three [profiles](scripts/profiles.mjs). Four anonymous trial sessions per profile carry the family bag and six-score history across the three-per-hour boundary. Time starts at dispatch to a warm prover. The report includes setup time separately. Failures count as infinite latency. Each accepted attack is independently parsed, solved, replayed, hashed and rescored locally.
 
 | Local measurement | Result |
 | --- | --- |
-| Personal proofs in at most three attempts | 29/30 across all six families, 28 on draft one |
-| Median and p90 from dispatch | 4.840 s and 7.653 s |
-| Median and p90 adding measured setup | 11.899 s and 16.157 s |
-| Mean favorite-quadrant danger and normalized cosine lift | 2.133× and 1.300× over the twelve-seed baselines |
-| False witnesses, idle clears, dual spirals | 0 each |
-| Maximum idle hit, live shots, compressed river | Tick 67, 419 shots, 108,660 bytes |
-| Backend lease use and observed peak | 1,110 vCPU-seconds, 6 vCPU |
+| Personal proofs in at most three attempts | 25/30 across all six families, 20 on draft one |
+| Unique titles and successful repairs after a rejection | 25 titles, 5 repairs |
+| Median and p90 from dispatch | 9.871 s and ∞ |
+| Median and p90 adding measured setup | 20.138 s and ∞ |
+| Mean favorite-quadrant danger and normalized cosine lift | 1.779× and 1.259× over the twelve-seed baselines |
+| False witnesses, idle clears, held or tap clears, dual spirals | 0 each |
+| Maximum idle hit, live shots, compressed river | Tick 260, 731 shots, 117,266 bytes |
+| Daily ledger through the end of the cohort, including previous checks | 4,527 vCPU-seconds charged so far, peak 8 vCPU |
 
-The [first cohort](artifacts/m4_first_cohort.json) achieved 28/30 and missed the 1.5× quadrant target at 1.476×. We tightened the cadence and pressure guidance, then ran [30 new trials](artifacts/m4_architect.json) against the same gates. Trial 22 timed out. The [contact sheet](artifacts/m4_architect_30.png) marks that empty cell and separately shows the successful repair drill. No library result contributes to these figures. Each trial’s top-level `peakFrame` is the independently measured peak. The original nested delivery field called `attack.peakFrame` recorded the narrowest tick and is now named `narrowestFrame` in the API.
+| Player | Personal proofs | Successful repairs | Quadrant lift | Cosine lift |
+| --- | --- | --- | --- | --- |
+| Bottom-left camper | 9/10 | 2 | 1.756× | 1.377× |
+| Center weaver | 6/10 | 3 | 1.399× | 1.094× |
+| Right-edge runner | 10/10 | 0 | 2.027× | 1.252× |
 
-The [drills](artifacts/m4_drills.json) deliberately requested an opening collision. Daytona rejected the first draft at tick zero and proved the replacement. A disconnected model transport triggered library selection at 20.014 s. A held proof arrived at 20.367 s and filled the next slot. The fourth request and the exhausted token allowance both returned library scores. Chrome also [cleared a generated attack](artifacts/m4_interactions.json), shared it, revoked the link and requested another score without interrupting active play. A [manual invocation of the nightly workflow](artifacts/m4_evolution.json) used only `evolve0` and left one child awaiting review. The feature is disabled again. See [synthesis](artifacts/m4_synthesis.png), the [new lemma](artifacts/m4_personal_lemma.png), [Chrome session](artifacts/m4_web.json) and [inventory](artifacts/m4_inventory.json).
+Of the [30 commissions](artifacts/m4_architect.json), 23 were ready by the 20 s cutoff and 2 proved later for the next round. Five ended without a personal proof. The run missed the 20 s p90 gate, which makes the benchmark exit nonzero. The other integration checks ran separately. Among the 25 successful proofs alone, warm p50 was 9.705 s and p90 was 19.526 s. The [contact sheet](artifacts/m4_architect_30.png) marks missing proofs and shows the forced repair drill separately. No library substitution or forced repair contributes to the figures above.
+
+A warm worker failed to start before dispatching trial 25. [Account inventory](artifacts/launch_preheat_inventory.json) was empty. The ledger kept one slot quarantined while the other slots completed the last six trials. The harness rechecked the 24 saved results and matched the prior three against Convex before resuming. No commission was rerun. The reported setup times include each successful warm-up and exclude the pre-dispatch interruption. To resume after a stop between completed rounds on the same local deployment, use `mise exec -- node scripts/verify-m4.mjs --resume` with local trials enabled.
+
+The [web movement check](scripts/check-routes.mjs) replays each idle, held and tap route through the same single-player loop as the browser. All [routes](artifacts/launch_routes.json) collided, including 300 held or tap runs on personal attacks. 25 of 25 personal attacks used both rose and amber. Reproduce this check offline with `mise exec -- node scripts/check-routes.mjs` after building the engine.
+
+The [nine-trial pilot](artifacts/launch_pilot.json) yielded six proofs. After clarifying constant fields and spiral limits, the [next cohort](artifacts/launch_unconstrained.json) produced 28/30 proofs with 20.101 s warm p90, missing the gate by 101 ms. Repeated combinations caused eight draft rejections. The current prompt lists unused combinations when a recent pattern could repeat. Geometry, tempo and color remain the model’s choices. The new cohort had three repeated-combination rejections. Four of its five misses were center-weaver trials.
+
+The [drills](artifacts/m4_drills.json) deliberately requested an opening collision. Daytona rejected the first draft at tick zero and proved the replacement. A disconnected model transport triggered vector selection at 20.019 s. An intentionally delayed proof arrived at 20.364 s and filled the next slot. In a separate [cold Chrome session](artifacts/launch_web_fallback.json), the player received a library attack from 24 vector matches at 20.019 s after two unsuccessful attempts. The test timed out waiting for personal source. In the final Chrome runs, automatic dispatch played Velvet Comet Harbor and manual dispatch after one death produced Lowtide Sparrowglass. The fourth request in the rate-limit check created no commission. A depleted token allowance returned a library score. Chrome also [cleared a generated attack](artifacts/m4_interactions.json), shared it, revoked the link and requested another score without interrupting active play. A [manual invocation of the nightly workflow](artifacts/m4_evolution.json) used only `evolve0` and left one child awaiting review. The feature is disabled again. See [synthesis](artifacts/m4_synthesis.png), the [new lemma](artifacts/m4_personal_lemma.png), [Chrome session](artifacts/m4_web.json) and [inventory](artifacts/m4_inventory.json).
 
 ## One-command cloud deploy
 
@@ -136,7 +170,7 @@ mise exec -- pnpm release:cloud
 
 The [release command](scripts/deploy-cloud.mjs) checks native model access, builds the runner, passes server settings to the selected deployment over stdin, and disables drills and nightly evolution. It runs the installed equivalent of `npx convex deploy --cmd "pnpm --filter @qed/web run build" --cmd-url-env-var-name VITE_CONVEX_URL`, then `npx convex run seed:install` with the same production key. Only the public backend URL belongs in the client. The final [Vercel deployment](https://vercel.com/docs/cli/deploy) serves `apps/web/dist` with a rewrite for `/r/:shareId`. See the [Convex CLI](https://docs.convex.dev/cli) and [hosting guide](https://docs.convex.dev/production/hosting/vercel).
 
-Use `mise exec -- pnpm release:cloud --dry-run` for a local static build with a placeholder URL. It skips credential checks and publication. After real deployment, open a fresh browser, verify a first death, summon after the second, and open a shared replay in another session. Record the live URL and finish the human checks in [PLAN.md](PLAN.md) before submission.
+Use `mise exec -- pnpm release:cloud --dry-run` for a local static build with a placeholder URL. It skips credential checks and publication. After real deployment, open a fresh browser, summon after one verified death, check automatic dispatch after two in a separate session, and open a shared replay in another session. Record the live URL and finish the human checks in [PLAN.md](PLAN.md) before submission.
 
 ## Test and verify
 
@@ -164,7 +198,7 @@ See the [split replay](apps/web/artifacts/replay_lemma01.png), [mobile layout](a
 
 At 60 ticks per second, a run lasts 1,200 ticks. The prover works backward through a 96 × 112 grid of 4 px cells. At each tick it keeps safe positions that can reach another viable position by holding still or moving one cell along an axis. The search includes an extra 4 px of bullet clearance.
 
-A proof must start at (194, 386), stay in bounds, respect the 4 px speed limit and survive an exact float replay. A stationary player must be hit by tick 360. A failed grid search can still leave room for a more precise dodge. The 8 px, 30 Hz visual river is a compressed illustration of the proof. The engine uses the full-resolution grid for certification.
+A proof must start at (194, 386), stay in bounds, respect the 4 px speed limit and survive an exact float replay. A stationary player must be hit by tick 360. Certification also rejects survival by holding any of eight compass directions or tapping a cardinal direction for twelve ticks and then staying still. The proof tool returns the exact surviving route to the Architect. A failed grid search can still leave room for a more precise dodge. The 8 px, 30 Hz visual river is a compressed illustration of the proof. The engine uses the full-resolution grid for certification.
 
 ~~~ts
 import { compile, lemmas, proofHash, replay, solve } from '@qed/engine'
@@ -179,7 +213,7 @@ if (proof.status === 'PROVEN') {
 
 ## Seed library
 
-All twelve proofs passed on Node 24.17.0 and 26.14.0. The 14,400 witness positions across these attacks also passed a second collision check directly against the shot equations. Every visual river measured below the 150,000-byte limit on the pinned runtime.
+All twelve current proofs passed on Node 24.17.0 and matched the US Daytona runner. None of the 144 held or tap routes survived. The 14,400 witness positions across these attacks also passed a second collision check directly against the shot equations. Every visual river measured below the 150,000-byte limit on the pinned runtime.
 
 | Family | First cycle | Second cycle |
 | --- | --- | --- |
