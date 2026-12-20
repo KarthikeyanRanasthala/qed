@@ -781,8 +781,8 @@ footer small {
 }
 @media (max-width: 960px) {
   .keys span:nth-child(2),
-  .replay .actions button:last-child,
-  .inspect .actions button:last-child {
+  .replay .actions > button:last-child,
+  .inspect .actions > button:last-child {
     display: none;
   }
   .keys span:first-child {
@@ -1405,5 +1405,88 @@ footer small {
   }
   .register .leaders li strong {
     font-size: 10px;
+  }
+}
+
+.replay-caption {
+  position: absolute;
+  top: calc(50% + var(--duo) * 0.66667 + 41px);
+  width: 100%;
+  text-align: center;
+  color: #c8c5bf;
+  font: 400 clamp(14px, 1.15vw, 18px) / 1.35 var(--serif);
+}
+.replay-caption em {
+  color: var(--cyan);
+}
+.replay-summon:empty {
+  display: none;
+}
+.replay-summon button {
+  background: var(--gold);
+  color: var(--ink);
+  padding: 0 16px;
+  border-radius: 24px;
+  font-weight: 700;
+}
+.replay-summon button:hover {
+  background: var(--cyan);
+}
+.replay-summon button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.replay-summon [role='status'] {
+  position: absolute;
+  bottom: 68px;
+  left: 0;
+  width: 100%;
+  color: var(--gold);
+  background: var(--ink);
+  text-align: center;
+  padding: 6px;
+}
+@media (min-width: 841px) and (max-width: 1260px) {
+  .replay .actions:has(.replay-summon:not(:empty)) button[aria-pressed] {
+    display: none;
+  }
+  .replay .transport {
+    gap: 6px;
+  }
+  .replay .transport input {
+    min-width: 34px;
+    width: 34px;
+  }
+  .replay .actions {
+    gap: 8px;
+  }
+  .replay .actions .retry,
+  .replay-summon button {
+    padding: 0 11px;
+  }
+}
+@media (max-width: 840px) {
+  .replay:has(.replay-summon:not(:empty)) {
+    grid-template-rows: 56px minmax(0, 1fr) 110px;
+  }
+  .replay .toolbar:has(.replay-summon:not(:empty)) {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+  .replay .toolbar:has(.replay-summon:not(:empty)) .transport {
+    width: 100%;
+    flex: 0;
+    padding: 0 12px;
+  }
+  .replay .toolbar:has(.replay-summon:not(:empty)) .transport small {
+    display: block;
+  }
+  .replay .actions:has(.replay-summon:not(:empty)) button {
+    min-height: 40px;
+  }
+  .replay-summon [role='status'] {
+    bottom: 108px;
   }
 }

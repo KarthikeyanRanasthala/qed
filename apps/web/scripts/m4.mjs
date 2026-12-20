@@ -139,6 +139,45 @@ export async function run(url, mode) {
       )
   }
 }
+async function replayBar(page, m) {
+  m.replayBar = []
+  const summon = page.getByRole('button', { name: 'Summon Personal Boss' })
+  const retry = page.locator('.actions .retry')
+  await page.getByText('Your run froze. Cyan survives. Scrub to see the turn.').waitFor()
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [841, 700],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(async () => {
+      window.scrollTo(0, 0)
+      await document.fonts.ready
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      window.qed.draw()
+    })
+    await page.waitForTimeout(180)
+    const a = await retry.boundingBox(),
+      b = await summon.boundingBox()
+    assert(
+      a && b && Math.abs(a.y + a.height / 2 - b.y - b.height / 2) < 2 && a.x + a.width <= b.x,
+      'Retry and Summon must be adjacent',
+    )
+    assert(a.x >= 0 && b.x + b.width <= width && b.y + b.height <= height, 'Summon below fold')
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    m.replayBar.push({ width, height, retry: a, summon: b })
+    if (width === 1440 || width === 390) {
+      const name = width === 1440 ? 'replay_lemma01' : 'mobile_lemma01'
+      await page.screenshot({
+        path: resolve('apps/web/artifacts', name + '.png'),
+        animations: 'disabled',
+      })
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.waitForTimeout(240)
+}
 async function live(page, m, interactions) {
   await page.evaluate(() => {
     window.qed.manual = true
@@ -166,8 +205,8 @@ async function live(page, m, interactions) {
         await page.getByLabel('Seek proof by tick').fill('235')
         await page.locator('canvas').focus()
         await wait(page, () => window.qed.snapshot().tick === 235)
-        const bounds = await summon.boundingBox()
-        assert(bounds && bounds.y + bounds.height <= 900, 'Summon action below the desktop viewport')
+        await replayBar(page, m)
+        await page.locator('.leaders').scrollIntoViewIfNeeded()
         await page.screenshot({ path: path('proof_sheet_top5'), animations: 'disabled' })
       }
       if (interactions) {

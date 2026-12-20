@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-19T14:35:32.903Z",
+  "utc": "2026-12-20T08:31:40.284Z",
   "browser": "159.0.8154.113",
   "errors": [],
   "deaths": [
@@ -7,28 +7,93 @@
   ],
   "summonAfterOne": true,
   "leaders": 5,
+  "replayBar": [
+    {
+      "width": 1440,
+      "height": 900,
+      "retry": {
+        "x": 397.4375,
+        "y": 843,
+        "width": 88.234375,
+        "height": 38
+      },
+      "summon": {
+        "x": 506.546875,
+        "y": 843,
+        "width": 164,
+        "height": 38
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "retry": {
+        "x": 70.375,
+        "y": 580.984375,
+        "width": 76.234375,
+        "height": 40
+      },
+      "summon": {
+        "x": 155.609375,
+        "y": 580.984375,
+        "width": 164,
+        "height": 40
+      }
+    },
+    {
+      "width": 841,
+      "height": 700,
+      "retry": {
+        "x": 184.96875,
+        "y": 643,
+        "width": 66.03125,
+        "height": 38
+      },
+      "summon": {
+        "x": 259,
+        "y": 643,
+        "width": 142,
+        "height": 38
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "retry": {
+        "x": 45.484375,
+        "y": 487.640625,
+        "width": 72.03125,
+        "height": 40
+      },
+      "summon": {
+        "x": 122.515625,
+        "y": 487.640625,
+        "width": 152,
+        "height": 40
+      }
+    }
+  ],
   "manualAfterOne": true,
   "beforeReload": {
     "status": "writing",
     "draft": 1,
-    "chars": 35
+    "chars": 97
   },
   "heading": "Writing your lemma",
-  "late": true,
   "chosen": {
     "origin": "Commission",
-    "hash": "2220b966433232985f4cf50821744735034e17497c258fd662aff3f57600a73f",
-    "title": "Lowtide Sparrowglass",
-    "lift": 1.4945058955511668,
+    "hash": "a38b8086acac5d2a3e4dd0cf011255a40db5293987d6772bd5005fae1b40ef14",
+    "title": "Lanternfish Undertow",
+    "lift": 1.7342271146090646,
     "quadrant": 3,
-    "quadrantLift": 2.3418055006911906
+    "quadrantLift": 2.255897414638313
   },
   "resumed": true,
   "webgl2": true,
   "play": {
     "frame": 1199,
     "mode": "clear",
-    "hash": "2220b966433232985f4cf50821744735034e17497c258fd662aff3f57600a73f"
+    "hash": "a38b8086acac5d2a3e4dd0cf011255a40db5293987d6772bd5005fae1b40ef14"
   },
   "verifiedClear": true,
   "shared": true,

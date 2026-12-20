@@ -2,7 +2,7 @@ import { useLayoutEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Game } from './game'
 import { Paper, Rosette, two, type Controls } from './Paper'
-import { Connection, connected } from './live'
+import { Connection, connected, ReplayActions } from './live'
 import './style.css'
 
 function Speaker({ on }: { on: boolean }) {
@@ -108,6 +108,11 @@ function HUD({ game, v }: Controls) {
               THE WITNESS <span>· {v.tick}</span>
             </label>
           </div>
+          {!v.shared && (
+            <div className="replay-caption">
+              Your run froze. <em>Cyan survives.</em> Scrub to see the turn.
+            </div>
+          )}
         </div>
       ) : (
         <>
@@ -151,7 +156,7 @@ function HUD({ game, v }: Controls) {
     </>
   )
 }
-function Toolbar({ game, v }: Controls) {
+function Toolbar({ game, v, slot }: Controls & { slot: (el: HTMLDivElement | null) => void }) {
   if (v.commission)
     return (
       <div className="toolbar">
@@ -208,6 +213,7 @@ function Toolbar({ game, v }: Controls) {
             ↻ Retry
           </button>
         )}
+        {replay && !v.shared && <div ref={slot} className="replay-summon" />}
         <button
           aria-pressed={v.follow}
           onClick={() => game.toggleFollow()}
@@ -230,6 +236,7 @@ function App() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [game, setGame] = useState<Game>()
   const [, refresh] = useState(0)
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null)
   const [failed, setFailed] = useState(false)
   useLayoutEffect(() => {
     let g: Game
@@ -263,9 +270,13 @@ function App() {
             </div>
           )}
         </div>
-        {game && v && <Toolbar game={game} v={v} />}
+        {game && v && <Toolbar game={game} v={v} slot={setSlot} />}
       </article>
-      {game && v && <Paper game={game} v={v} />}
+      {game && v && (
+        <ReplayActions.Provider value={slot}>
+          <Paper game={game} v={v} />
+        </ReplayActions.Provider>
+      )}
     </main>
   )
 }

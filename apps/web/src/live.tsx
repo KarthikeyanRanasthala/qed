@@ -1,4 +1,14 @@
-import { Component, useCallback, useEffect, useState, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import {
+  createContext,
+  useContext,
+  Component,
+  useCallback,
+  useEffect,
+  useState,
+  useRef,
+  type ReactNode,
+} from 'react'
 import {
   ConvexProvider,
   ConvexReactClient,
@@ -11,6 +21,9 @@ import { encodeInputs } from '@qed/engine'
 import { api } from '../../../convex/_generated/api'
 import type { Controls } from './Paper'
 
+// The session and mutation stay with the live record as the action moves
+// between the paper and the replay controls.
+export const ReplayActions = createContext<HTMLDivElement | null>(null)
 const url = import.meta.env.VITE_CONVEX_URL
 function connect() {
   if (!url) return
@@ -65,6 +78,7 @@ export class Live extends Component<LiveProps, { failed: boolean }> {
   }
 }
 function RecordSheet({ game, v, children }: LiveProps) {
+  const slot = useContext(ReplayActions)
   const [token] = useState(session)
   const [claim, setClaim] = useState<Claim>()
   const [unsent, setUnsent] = useState<Submission[]>([])
@@ -215,6 +229,17 @@ function RecordSheet({ game, v, children }: LiveProps) {
       setBusy(false)
     }
   }
+  const onBar = slot && v.mode === 'replay' && live && eligible && !v.shared && !active
+  const nextProof = commission?.late && offered && offered.hash !== v.attack.hash
+  const summonButton = (
+    <button disabled={busy || commission?.awaitingLate} onClick={request}>
+      {busy
+        ? 'Requesting…'
+        : commission?.awaitingLate
+          ? 'Personal boss queued…'
+          : 'Summon Personal Boss'}
+    </button>
+  )
   const others = links?.filter((r) => !mine || r.nonce !== claim?.nonce)
   const toggleShare = async (nonce: string, enabled: boolean) => {
     try {
@@ -338,19 +363,30 @@ function RecordSheet({ game, v, children }: LiveProps) {
             ))}
           </details>
         )}
-        {error && <div role="status">{error}</div>}
+        {onBar &&
+          createPortal(
+            <>
+              {nextProof ? (
+                <button onClick={() => game.offer(offered, true)}>Play Personal Boss →</button>
+              ) : (
+                summonButton
+              )}
+              {error && <span role="status">{error}</span>}
+            </>,
+            slot,
+          )}
+        {error && !onBar && <div role="status">{error}</div>}
         {live && eligible && !v.shared && (
           <div className="row summon">
             {active ? (
               <span className="status-dot">Architect · {commission.status}</span>
             ) : (
-              <button disabled={busy || commission?.awaitingLate} onClick={request}>
-                Summon Personal Boss
-              </button>
+              !onBar && summonButton
             )}
             {commission?.status === 'library' && commission.late?.hash !== v.attack.hash && (
               <span>
-                Library · {commission.awaitingLate ? 'Awaiting late proof…' : commission.reason}
+                Library ·{' '}
+                {commission.awaitingLate ? 'Personal boss queued for next round' : commission.reason}
               </span>
             )}
             {offered &&
