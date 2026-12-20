@@ -13,7 +13,7 @@
 - **Auth:** Other (anonymous session capability)
 - **AI models:** anthropic/claude-sonnet-5-5
 - **Started:** 2026-12-17T18:18:53Z
-- **Last updated:** 2026-12-19T15:04:23Z
+- **Last updated:** 2026-12-20T04:37:25Z
 
 ## Partner evidence
 
@@ -92,3 +92,12 @@ Warm median was 11.308 s. Seven misses made p90 infinite. Mean favorite-quadrant
 No held direction or short tap survived any certified attack. Peak use was 8 vCPU and no sandboxes remained
 (`convex/mastra/brief.ts`, `artifacts/m4_architect.json`, `artifacts/m4_architect_30.png`,
 `artifacts/launch_routes.json`, `artifacts/m4_inventory.json`).
+
+### 2026-12-20 - 7cd2871
+
+The Mastra Architect now keeps aim centered during close targeting repairs and adjusts shot timing.
+Daytona proved the first 15 of 30 commissions, including four repairs. All 15 matched the saved Convex results.
+Warm p90 was 15.282 s for those 15 only. The full benchmark is unfinished.
+No held or tap route survived in 324 checks. All five slots were free and the sandbox inventory was empty
+(`convex/mastra/brief.ts`, `convex/mastra/tools/prove.ts`, `artifacts/m4_timing_15.json`,
+`artifacts/m4_timing_routes_15.json`, `artifacts/m4_inventory.json`).
