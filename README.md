@@ -118,42 +118,34 @@ mise exec -- node scripts/verify-m4-web.mjs interactions
 
 The [benchmark](scripts/verify-m4.mjs) runs ten rounds of three [profiles](scripts/profiles.mjs). Four anonymous trial sessions per profile carry the family bag and six-score history across the three-per-hour boundary. Time starts at dispatch to a warm prover. The report includes setup time separately. Failures count as infinite latency. Each accepted attack is independently parsed, solved, replayed, hashed and rescored locally.
 
-### Timing change · 15 of 30 trials completed
+### Timing update · 30 live commissions
 
-The [Architect brief](convex/mastra/brief.ts) now requests `life:110` on center-weaver fans and `every:12` on the rotating cross in a center curtain. When cosine lift falls in [0.95, 1), [repair feedback](convex/mastra/tools/prove.ts) for center weavers keeps the aim fixed and suggests lengthening short-lived shots or firing more often. Proof, novelty, targeting and escape thresholds are unchanged.
-
-The [first five rounds](artifacts/m4_timing_15.json) proved 15/15, including 5/5 center weavers. Eleven passed on the first draft and four after a rejection. Warm median was 8.914 s and p90 was 15.282 s. Mean quadrant lift was 1.761× and cosine lift was 1.236×. Trial 08 used two 110-tick fans and proved on its first draft in 7.395 s with 1.106× cosine lift. The center curtain has yet to run.
-
-All 15 [attacks](artifacts/m4_timing_15.png) had distinct titles and both colors. All 324 [held and tap routes](artifacts/m4_timing_routes_15.json) across those attacks and the twelve seeds collided. The [inventory](artifacts/m4_inventory.json) was empty after recovery. The local lease ledger counts time until reconciliation, including the interruption, so it cannot measure actual CPU use for this run.
-
-**The 30-trial gate remains open.** The local services stopped after trial 15. The saved rows matched all 15 Convex commissions. To continue on the same anonymous deployment once the proxy is available, copy `artifacts/m4_timing_15.json` to `artifacts/m4_architect.json`, enable local trials, and run `mise exec -- node scripts/verify-m4.mjs --resume`. Disable local trials afterward. The harness checks the checkpoint against the latest three commissions before dispatching trial 16. The gate requires at least 27 proofs and warm p90 at most 20 s, counting misses as infinite.
-
-### Last complete benchmark · before the timing change
+**The run met the 27/30 proof target and missed the 20 s warm p90 gate by 415 ms.** Of the [30 commissions](artifacts/m4_architect.json), 26 proved within 20 s, one proved later and three ended without a personal proof. The nearest-rank p90 is the 27th result, so the benchmark exited nonzero. The [contact sheet](artifacts/m4_architect_30.png) shows the trials in order and the forced repair drill separately. No library substitution or forced repair contributes to the figures below.
 
 | Local measurement | Result |
 | --- | --- |
-| Personal proofs in at most three attempts | 23/30 across all six families, 14 on draft one |
-| Unique titles and successful repairs after a rejection | 23 titles, 9 repairs |
-| Median and p90 from dispatch | 11.308 s and ∞ |
-| Median and p90 adding measured setup | 22.485 s and ∞ |
-| Mean favorite-quadrant danger and normalized cosine lift | 1.851× and 1.239× over the twelve-seed baselines |
+| Personal proofs in at most three attempts | 27/30 across all six families, 17 on draft one |
+| Unique titles and successful repairs after a rejection | 27 titles, 10 repairs |
+| Median and p90 from dispatch | 9.143 s and 20.415 s |
+| Median and p90 adding measured setup | 16.243 s and 50.076 s |
+| Mean favorite-quadrant danger and normalized cosine lift | 1.747× and 1.216× over the twelve-seed baselines |
 | False witnesses, idle clears, held or tap clears, dual spirals | 0 each |
-| Maximum idle hit, live shots, compressed river | Tick 280, 681 shots, 113,951 bytes |
-| Lease usage and recorded daily peak | 1,674 vCPU-seconds for the cohort, peak 8 vCPU |
+| Maximum idle hit, live shots, compressed river | Tick 242, 569 shots, 117,245 bytes |
+| Daily peak across the two UTC dates | 8 vCPU on Dec 19 and 6 vCPU on Dec 20, ceiling 9 vCPU |
 
 | Player | Personal proofs | Successful repairs | Quadrant lift | Cosine lift |
 | --- | --- | --- | --- | --- |
-| Bottom-left camper | 8/10 | 4 | 1.876× | 1.393× |
-| Center weaver | 6/10 | 2 | 1.494× | 1.103× |
-| Right-edge runner | 9/10 | 3 | 2.067× | 1.193× |
+| Bottom-left camper | 9/10 | 4 | 1.737× | 1.332× |
+| Center weaver | 9/10 | 3 | 1.476× | 1.093× |
+| Right-edge runner | 9/10 | 3 | 2.027× | 1.224× |
 
-All 23 successful [commissions](artifacts/m4_architect.json) proved within 20 s. Seven did not produce a personal proof. The run missed both the 27/30 target and the 20 s p90 gate. The benchmark exited nonzero. The [contact sheet](artifacts/m4_architect_30.png) shows the trials in order and the forced repair drill separately. No library substitution or forced repair contributes to the figures above.
+The run paused after trial 15. All [15 saved results](artifacts/m4_timing_15.json) matched Convex before `--resume` dispatched trial 16 on the same anonymous deployment. The resumed run kept the original timings. The local lease ledger counted elapsed time until reconciliation, including the interruption, so it cannot measure total CPU use for this run. All five slots were free and the [Daytona inventory](artifacts/m4_inventory.json) was empty after cleanup.
 
-The [web movement check](scripts/check-routes.mjs) plays every idle, held and tap route through the browser’s single-player loop. All [routes](artifacts/launch_routes.json) collided, including 276 held or tap runs on personal attacks. All 23 personal attacks used both rose and amber. Reproduce this offline with `mise exec -- node scripts/check-routes.mjs` after building the engine.
+The [web movement check](scripts/check-routes.mjs) replays inputs through the browser’s single-player loop. All 468 [held and tap routes](artifacts/launch_routes.json) collided, including 324 on personal attacks. All 27 personal attacks used both rose and amber. Reproduce the check offline with `mise exec -- node scripts/check-routes.mjs` after building the engine.
 
 ### What changed for center weavers
 
-The [previous cohort](https://github.com/KarthikeyanRanasthala/qed/blob/b6f5848255ab91cc5c0802d8b09b75bb8eb57c7e/artifacts/m4_architect.json) proved 25/30 and had infinite p90. Reviewing all five misses exposed conflicting instructions about where to put short-lived shots.
+The [earlier 25/30 cohort](https://github.com/KarthikeyanRanasthala/qed/blob/b6f5848255ab91cc5c0802d8b09b75bb8eb57c7e/artifacts/m4_architect.json) had infinite p90. Reviewing all five misses exposed conflicting instructions about where to put short-lived shots.
 
 | Trial | What happened |
 | --- | --- |
@@ -162,11 +154,24 @@ The [previous cohort](https://github.com/KarthikeyanRanasthala/qed/blob/b6f58482
 | 20 · Curtain | First and last drafts had cosine lifts of 0.991× and 0.962×. The middle draft lost its path at tick 592. |
 | 29 · Rose | A ring hit at tick zero. Draft two timed out. Draft three repeated trial 05’s combination of two petals and two rings. |
 
-The [brief](convex/mastra/brief.ts) asks for fans inside the board, a long-lived curtain and a traveling shot to cross the idle player. Proof, novelty and targeting thresholds are unchanged. Both new center roses proved. The center total stayed at 6/10.
+The [next cohort](https://github.com/KarthikeyanRanasthala/qed/blob/48a1e6e70713a17af59aec2f89b8cbd9a661f50f/artifacts/m4_architect.json) used fans inside the board, a long-lived curtain and a traveling shot to cross the idle player. Overall results fell to 23/30. Both center roses proved and the center total stayed at 6/10.
 
 In the 23/30 cohort, center fans 08 and 29 and curtain 17 fell short of cosine lift on all three drafts. The fan repairs moved the origins toward the top left while still firing toward the top left, away from the middle. Vortex 26 ended with two spirals. Elsewhere, vortex 22 repeated a combination, fan 24 left Down-Right open and rose 28 timed out after repeating a combination. Daytona caught Left and Down-Left escapes in trial 16. A new ring closed both on draft two.
 
 **Offline diagnosis, excluded from the benchmark.** Changing only fan lifetime to 110 ticks in the first drafts of 08 and 29 raised cosine lift from 0.998× and 0.988× to 1.039× and 1.038×. Firing the cross every 12 ticks instead of 24 in trial 17 raised lift from 0.982× to 1.008×. All three modified scores retained valid witnesses and stopped every held and tap route.
+
+The [current brief](convex/mastra/brief.ts) asks for `life:110` on center fans and `every:12` on the rotating cross in center curtains. When a center draft has cosine lift from 0.95 up to but excluding 1, the [repair feedback](convex/mastra/tools/prove.ts) keeps aim centered and suggests adjusting local lifetimes or firing cadence. The proof, targeting, novelty and escape checks are unchanged.
+
+**Live examples.** Trial 08, Sable Quill Weather, used two 110-tick fans and proved on the first draft in 7.395 s with 1.106× cosine lift. Trial 17, Amber Loom Drizzle, lost every viable path at tick 265. Daytona returned the last surviving band along the bottom. The Architect moved one curtain to the bottom edge, widened its gap and kept the cross at 12 ticks. The second draft proved in 13.367 s from dispatch.
+
+**Why the timing gate failed.** All three misses and the late proof involved repeated combinations of primitives. The [handler tests](scripts/handlers.test.mjs) exercised the new near-threshold repair hint. No live center draft triggered it in this cohort.
+
+| Trial | Outcome |
+| --- | --- |
+| 19 · Vortex | An incomplete call and a second spiral were rejected. Draft three repeated trial 10’s combination. |
+| 20 · Fan | Draft one repeated trial 08’s combination. Draft two left the idle player unharmed through tick 360. The final call timed out. |
+| 21 · Curtain | Draft one repeated trial 12’s combination. Draft two missed the required primary share. The third lost all paths at tick 337. |
+| 27 · Rose | The first draft repeated trial 18’s combination. A library fallback arrived at 20.007 s. The second draft proved at 20.415 s and was saved for the next round. |
 
 Earlier results include the [nine-trial pilot](artifacts/launch_pilot.json) and the [28/30 cohort](artifacts/launch_unconstrained.json) with 20.101 s p90.
 

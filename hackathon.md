@@ -13,7 +13,7 @@
 - **Auth:** Other (anonymous session capability)
 - **AI models:** anthropic/claude-sonnet-5-5
 - **Started:** 2026-12-17T18:18:53Z
-- **Last updated:** 2026-12-20T04:37:25Z
+- **Last updated:** 2026-12-20T07:00:06Z
 
 ## Partner evidence
 
@@ -101,3 +101,12 @@ Warm p90 was 15.282 s for those 15 only. The full benchmark is unfinished.
 No held or tap route survived in 324 checks. All five slots were free and the sandbox inventory was empty
 (`convex/mastra/brief.ts`, `convex/mastra/tools/prove.ts`, `artifacts/m4_timing_15.json`,
 `artifacts/m4_timing_routes_15.json`, `artifacts/m4_inventory.json`).
+
+### 2026-12-20 - 96c21ed
+
+Resumed the Mastra benchmark at trial 16 after matching all 15 saved commissions in Convex.
+Daytona proved 27 of 30 attacks with ten repairs. Center weavers improved from six to nine proofs in ten trials.
+Warm median was 9.143 s. Warm p90 was 20.415 s including three misses, 415 ms over the release limit.
+All 468 held and tap routes collided. Both daily peaks stayed below nine vCPU and no sandboxes remained
+(`scripts/verify-m4.mjs`, `artifacts/m4_architect.json`, `artifacts/m4_architect_30.png`,
+`artifacts/launch_routes.json`, `artifacts/m4_inventory.json`).
