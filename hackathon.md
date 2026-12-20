@@ -13,13 +13,13 @@
 - **Auth:** Other (anonymous session capability)
 - **AI models:** anthropic/claude-sonnet-5-5
 - **Started:** 2026-12-17T18:18:53Z
-- **Last updated:** 2026-12-20T07:00:06Z
+- **Last updated:** 2026-12-20T08:36:57Z
 
 ## Partner evidence
 
-- **Convex:** The local backend replays deaths, streams drafts, stores proofs, finds library fallbacks by vector search and ranks verified runs (`convex/convex.config.ts`, `convex/schema.ts`, `convex/commission.ts`, `convex/runs.ts`, `apps/web/src/live.tsx`).
-- **Daytona:** Isolated US sandboxes interpret restricted scores, prove survival and verify claimed clears before deletion (`convex/daytona.ts`, `convex/sandboxes.ts`, `sandbox/interpret.mjs`, `sandbox/runner.mjs`, `sandbox/verifyRun.mjs`).
-- **Mastra:** The Architect streams scores through LiteLLM, chooses unused combinations, calls the prover and revises rejected drafts using counterexamples. Nightly evolution is off by default (`QED_EVOLVE=0`) (`convex/mastra/architect.ts`, `convex/mastra/brief.ts`, `convex/mastra/provider.ts`, `convex/mastra/tools/prove.ts`, `convex/mastra/evolve.ts`, `convex/evolution.ts`, `scripts/deploy-cloud.mjs`).
+- **Convex:** The local backend replays deaths, streams drafts, stores proofs, serves immediate vector matches during bursts and ranks verified runs (`convex/convex.config.ts`, `convex/schema.ts`, `convex/commission.ts`, `convex/runs.ts`, `apps/web/src/live.tsx`).
+- **Daytona:** Six US prover slots share a nine-vCPU cap with replay and evolution. Isolated sandboxes interpret restricted scores, prove survival and verify claimed clears before deletion (`convex/daytona.ts`, `convex/capacity.ts`, `convex/sandboxes.ts`, `sandbox/interpret.mjs`, `sandbox/runner.mjs`, `sandbox/verifyRun.mjs`).
+- **Mastra:** The Architect streams scores through LiteLLM during sandbox setup, requests unused combinations, calls the prover and revises rejected drafts using counterexamples. Nightly evolution is off by default (`QED_EVOLVE=0`) (`convex/mastra/architect.ts`, `convex/mastra/brief.ts`, `convex/mastra/provider.ts`, `convex/mastra/tools/prove.ts`, `convex/mastra/evolve.ts`, `convex/evolution.ts`, `scripts/deploy-cloud.mjs`).
 
 ## Log
 
@@ -110,3 +110,12 @@ Warm median was 9.143 s. Warm p90 was 20.415 s including three misses, 415 ms ov
 All 468 held and tap routes collided. Both daily peaks stayed below nine vCPU and no sandboxes remained
 (`scripts/verify-m4.mjs`, `artifacts/m4_architect.json`, `artifacts/m4_architect_30.png`,
 `artifacts/launch_routes.json`, `artifacts/m4_inventory.json`).
+
+### 2026-12-20 - c5fd809
+
+Closed Jacquard’s center and 44-tick shortcuts. All 1,200 tested routes collided. Chrome showed Summon beside Retry on desktop and mobile.
+US Daytona matched all 12 seed hashes. Mastra proved 28 of 30 attacks with warm p90 of 15.095 s, counting both misses as infinite.
+After one slot entered quarantine, we made queued jobs wait for a reservation. In the repeat burst, all 17 proved and local Convex saved all 11 queued proofs.
+Peak usage was seven vCPUs and no sandboxes remained (`packages/qed-engine/src/lemmas.ts`, `apps/web/src/live.tsx`, `convex/commission.ts`,
+`convex/mastra/architect.ts`, `artifacts/m3_verify.json`, `artifacts/m4_architect.json`, `artifacts/launch_routes.json`,
+`artifacts/m4_interactions.json`, `artifacts/summon_burst.json`, `artifacts/m4_inventory.json`).
