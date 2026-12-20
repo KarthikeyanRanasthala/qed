@@ -1,22 +1,11 @@
 {
-  "utc": "2026-12-19T15:02:55.199Z",
+  "utc": "2026-12-20T06:58:02.773Z",
   "count": 0,
   "cpu": 0,
   "running": 0,
   "states": [],
   "hash": "6fc999e4f9d2683a7b28d634e3785d46901c27b833ae10b8c114de928cc1f7ef",
   "image": "node@sha256:5d33add4a73ccf344c582ccb0cf5c7adb26596b3e82e9cfc859e75febc7843c4",
-  "final": {
-    "utc": "2026-12-19T15:03:24.439Z",
-    "count": 0,
-    "cpu": 0,
-    "running": 0,
-    "states": [],
-    "hash": "6fc999e4f9d2683a7b28d634e3785d46901c27b833ae10b8c114de928cc1f7ef",
-    "image": "node@sha256:5d33add4a73ccf344c582ccb0cf5c7adb26596b3e82e9cfc859e75febc7843c4",
-    "peak": 8,
-    "free": 5
-  },
   "timingCheckpoint": {
     "started": "2026-12-19T15:11:09.525Z",
     "trials": 15,
@@ -29,5 +18,26 @@
     "image": "node@sha256:5d33add4a73ccf344c582ccb0cf5c7adb26596b3e82e9cfc859e75febc7843c4",
     "peak": 8,
     "free": 5
-  }
+  },
+  "final": {
+    "utc": "2026-12-20T06:59:41.490Z",
+    "count": 0,
+    "cpu": 0,
+    "running": 0,
+    "states": [],
+    "hash": "6fc999e4f9d2683a7b28d634e3785d46901c27b833ae10b8c114de928cc1f7ef",
+    "image": "node@sha256:5d33add4a73ccf344c582ccb0cf5c7adb26596b3e82e9cfc859e75febc7843c4",
+    "peak": 8,
+    "free": 5
+  },
+  "dailyPeaks": [
+    {
+      "day": "2026-12-19",
+      "peak": 8
+    },
+    {
+      "day": "2026-12-20",
+      "peak": 6
+    }
+  ]
 }
