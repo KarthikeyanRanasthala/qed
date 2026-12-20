@@ -259,7 +259,7 @@ async function controls(page) {
     scrub: true,
   }
   await page.locator('canvas').focus()
-  await shot(page, 'replay_lemma01')
+  await shot(page, 'replay_lemma01_offline')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.keyboard.press('r')
   await step(page, 1670)
@@ -370,7 +370,7 @@ async function mobile() {
   const bounds = await hint.boundingBox()
   assert(bounds && bounds.y >= 0 && bounds.y + bounds.height <= 56)
   await shot(page, 'mobile_lemma01_2x')
-  await page.screenshot({ path: file('mobile_lemma01'), animations: 'disabled', scale: 'css' })
+  await page.screenshot({ path: file('mobile_lemma01_offline'), animations: 'disabled', scale: 'css' })
   assert.equal(await page.evaluate(() => document.body.scrollWidth), 390)
   const session = await page.context().newCDPSession(page)
   for (const [type, x, y] of [
@@ -419,7 +419,7 @@ async function library(page) {
       return { peakFrame, peak, ms: +ms.toFixed(2), hash: window.qed.attack.hash }
     })
     stats.push({ id: l.id, family: l.score.family, ...info })
-    for (const t of [...fixed, info.peakFrame]) {
+    for (const t of new Set([...fixed, info.peakFrame])) {
       await page.getByLabel('Seek proof by tick').fill(String(t))
       assert.equal((await state(page)).tick, t)
       const name = 'lemma' + String(i + 1).padStart(2, '0') + '_t' + t
@@ -428,6 +428,10 @@ async function library(page) {
     }
     console.log(l.id, info.peak, 'live at tick', info.peakFrame)
   }
+  assert.deepEqual(
+    sheet.map(({ l }) => l.id),
+    lemmas.map((l) => l.id),
+  )
   const contact = await browser.newPage({ viewport: { width: 4 * 446, height: 3 * 627 } })
   try {
     const images = await Promise.all(
