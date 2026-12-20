@@ -1,43 +1,23 @@
 {
-  "utc": "2026-12-20T06:58:02.773Z",
+  "utc": "2026-12-20T08:29:02.431Z",
   "count": 0,
   "cpu": 0,
   "running": 0,
   "states": [],
-  "hash": "6fc999e4f9d2683a7b28d634e3785d46901c27b833ae10b8c114de928cc1f7ef",
+  "hash": "7b64f81c5d82f4380557c47c6050508cf72cd29911e5ea4c28118bd08a41756b",
   "image": "node@sha256:5d33add4a73ccf344c582ccb0cf5c7adb26596b3e82e9cfc859e75febc7843c4",
-  "timingCheckpoint": {
-    "started": "2026-12-19T15:11:09.525Z",
-    "trials": 15,
-    "utc": "2026-12-20T04:37:10.257Z",
-    "count": 0,
-    "cpu": 0,
-    "running": 0,
-    "states": [],
-    "hash": "6fc999e4f9d2683a7b28d634e3785d46901c27b833ae10b8c114de928cc1f7ef",
-    "image": "node@sha256:5d33add4a73ccf344c582ccb0cf5c7adb26596b3e82e9cfc859e75febc7843c4",
-    "peak": 8,
-    "free": 5
-  },
   "final": {
-    "utc": "2026-12-20T06:59:41.490Z",
+    "utc": "2026-12-20T08:36:24.388Z",
     "count": 0,
     "cpu": 0,
     "running": 0,
     "states": [],
-    "hash": "6fc999e4f9d2683a7b28d634e3785d46901c27b833ae10b8c114de928cc1f7ef",
+    "hash": "7b64f81c5d82f4380557c47c6050508cf72cd29911e5ea4c28118bd08a41756b",
     "image": "node@sha256:5d33add4a73ccf344c582ccb0cf5c7adb26596b3e82e9cfc859e75febc7843c4",
-    "peak": 8,
-    "free": 5
-  },
-  "dailyPeaks": [
-    {
-      "day": "2026-12-19",
-      "peak": 8
-    },
-    {
-      "day": "2026-12-20",
-      "peak": 6
-    }
-  ]
+    "peak": 7,
+    "free": 8,
+    "tokenCap": 550000,
+    "tokensReserved": 0,
+    "cpuReserved": 0
+  }
 }

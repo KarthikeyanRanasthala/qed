@@ -49,5 +49,13 @@
     "cpu": 0,
     "states": [],
     "running": 0
+  },
+  "afterBrowser": {
+    "utc": "2026-12-20T08:36:26.821Z",
+    "count": 0,
+    "running": 0,
+    "cpu": 0,
+    "states": [],
+    "freeSlots": 8
   }
 }
