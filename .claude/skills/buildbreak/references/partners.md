@@ -24,6 +24,7 @@ Use the id in the `Partner stack` field of `hackathon.md` and the name in the
 | instabox | Instabox | https://instabox.sh |
 | hedra | Hedra | https://www.hedra.com |
 | anchorbrowser | Anchor Browser | https://anchorbrowser.io |
+| gitcafe | Git Cafe | https://git.cafe/ |
 
 ## Known signals
 
