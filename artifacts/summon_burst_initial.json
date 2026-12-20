@@ -1,0 +1,18 @@
+{
+  "utc": "2026-12-20T08:29:13.358Z",
+  "revision": "1c891a9",
+  "recoveredFrom": "Local Convex commission and owner records. Client timing unavailable because the cleanup check timed out.",
+  "count": 17,
+  "queued": 11,
+  "vector": 11,
+  "longestFallbackMs": 22,
+  "personal": 11,
+  "preserved": 6,
+  "peak": 6,
+  "quarantined": 1,
+  "inventory": {
+    "count": 0,
+    "cpu": 0,
+    "running": 0
+  }
+}

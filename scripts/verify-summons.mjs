@@ -94,7 +94,12 @@ try {
   assert(queued.every((r) => r.proofMs === null || (r.late && r.nextMatchesLate)))
   assert(report.preserved > 0 && overlaps.length > 0)
 } finally {
-  await waitFor(free)
+  // Preserve the observations even if an ambiguous provider response
+  // leaves one slot awaiting the six-minute reconciliation window.
+  const file = 'artifacts/summon_burst.json'
+  writeFileSync(file, JSON.stringify(report, null, 2) + '\n')
+  const end = Date.now() + 430000
+  while (!free() && Date.now() < end) await delay(3000)
   const { count: remaining, cpu, running, states } = admin('daytona:audit')
   const { budget, slots: pool } = ledger()
   report.final = {
@@ -108,7 +113,7 @@ try {
   }
   const { rows, ...summary } = report
   console.log(summary)
-  writeFileSync('artifacts/summon_burst.json', JSON.stringify(report, null, 2) + '\n')
+  writeFileSync(file, JSON.stringify(report, null, 2) + '\n')
   assert.equal(remaining, 0)
   assert.equal(report.final.free, slots.length)
   assert(budget.peak <= 9 && budget.peak >= proverCount)

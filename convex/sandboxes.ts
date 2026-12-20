@@ -66,11 +66,15 @@ export const reserve = internalMutation({
     seen: v.number(),
     inventory: v.array(v.object({ name: v.string(), cpu: v.number(), owned: v.boolean() })),
   },
-  handler: async (ctx, { slot, job, seen, inventory }): Promise<Lease> => {
+  handler: async (ctx, { slot, job, seen, inventory }): Promise<Lease | null> => {
     const now = Date.now(),
       day = dayOf(now)
     if (!env.QED_OWNER || !env.DAYTONA_API_KEY) throw Error('Referee disabled')
     const rows = await ctx.db.query('sandboxes').take(slots.length + 1)
+    // A worker finishing deletion or a quarantined slot can make actual
+    // capacity smaller than Workpool parallelism. Never displace its lease.
+    if (slot === 'prove' && !rows.some((s) => s.slot.startsWith('prove') && s.state === 'free'))
+      return null
     if (slot === 'evolve0' && rows.some((s) => s.state !== 'free'))
       throw Error('Interactive work has priority')
     const { row, peak } = admit(rows, inventory, slot, job, seen, now)

@@ -149,12 +149,13 @@ async function compose(ctx: ActionCtx, ready: Promise<Sandbox | null>, job: Job)
 export const run = internalAction({
   args: { owner: v.id('owners') },
   handler: async (ctx, { owner }): Promise<Outcome> => {
-    let initial = await ctx.runQuery(internal.commission.job, { owner })
-    if (initial && !initial.waiting && initial.c.reason === 'busy') {
-      await ctx.runMutation(internal.commission.dispatchQueued, { owner })
-      initial = await ctx.runQuery(internal.commission.job, { owner })
-    }
+    const initial = await ctx.runQuery(internal.commission.job, { owner })
     if (!initial) return { tokens: 0, reason: 'expired' }
+    const queued = !initial.waiting && initial.c.reason === 'busy'
+    let wake!: (ok: boolean) => void
+    const reserved = new Promise<boolean>((resolve) => {
+      wake = resolve
+    })
     let bind!: (box: Sandbox | null) => void
     const ready = new Promise<Sandbox | null>((resolve) => {
       bind = resolve
@@ -164,6 +165,13 @@ export const run = internalAction({
     // an idle worker mid-boot. A speculative hold never calls the model.
     const writing = (async (): Promise<Outcome> => {
       let job: typeof initial | null = initial
+      if (queued) {
+        // Saturated jobs already have a playable match. Do not spend tokens
+        // or start their proof clock until the slot is actually reserved.
+        if (!(await reserved)) return { tokens: 0, reason: 'expired' }
+        await ctx.runMutation(internal.commission.dispatchQueued, { owner })
+        job = await ctx.runQuery(internal.commission.job, { owner })
+      }
       while (job?.waiting && !failed) {
         await delay(350)
         job = await ctx.runQuery(internal.commission.job, { owner })
@@ -188,10 +196,12 @@ export const run = internalAction({
           // The lease survives every in-flight verifier, even after model cancellation.
           return await writing
         },
+        queued ? { until: initial.c.deadline + 5000, reserved: () => wake(true) } : undefined,
       )
       return value
     } finally {
       failed = true
+      wake(false)
       bind(null)
       await writing.catch(() => {})
     }

@@ -1,5 +1,5 @@
 'use node'
-import { Daytona, type Sandbox } from '@daytonaio/sdk'
+import { Daytona, DaytonaError, type Sandbox } from '@daytonaio/sdk'
 import { gunzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -104,21 +104,51 @@ async function upload(box: Sandbox, files: Record<string, Buffer>) {
     30,
   )
 }
+type ProverQueue = { until: number; reserved: () => void }
+async function acquire(
+  ctx: ActionCtx,
+  daytona: Daytona,
+  slot: keyof typeof sizes | 'prove',
+  job: string,
+  queue?: ProverQueue,
+): Promise<Lease> {
+  for (;;) {
+    const seen = Date.now()
+    if (queue && seen >= queue.until) throw Error('Queue expired')
+    let inventory
+    try {
+      inventory = (await list(daytona)).map((b) => ({ name: b.name, cpu: b.cpu, owned: owned(b) }))
+    } catch {
+      throw Error('Inventory unavailable')
+    }
+    const lease: Lease | null = await ctx.runMutation(internal.sandboxes.reserve, {
+      slot,
+      job,
+      seen,
+      inventory,
+    })
+    if (lease) return lease
+    if (!queue) throw Error('Slot busy')
+    // Poll only Convex until capacity returns. A losing contender rechecks
+    // live inventory and the atomic budget before it can issue a create.
+    while (Date.now() < queue.until) {
+      await delay(450)
+      const { slots } = await ctx.runQuery(internal.sandboxes.status, {
+        day: new Date().toISOString().slice(0, 10),
+      })
+      if (slots.some((s) => s.slot.startsWith('prove') && s.state === 'free')) break
+    }
+  }
+}
 export async function withBox<T>(
   ctx: ActionCtx,
   slot: keyof typeof sizes | 'prove',
   job: string,
   work: (box: Sandbox, lease: Lease) => Promise<T>,
+  queue?: ProverQueue,
 ) {
-  const daytona = client(),
-    seen = Date.now()
-  let inventory
-  try {
-    inventory = (await list(daytona)).map((b) => ({ name: b.name, cpu: b.cpu, owned: owned(b) }))
-  } catch {
-    throw Error('Inventory unavailable')
-  }
-  const lease: Lease = await ctx.runMutation(internal.sandboxes.reserve, { slot, job, seen, inventory })
+  const daytona = client()
+  const lease = await acquire(ctx, daytona, slot, job, queue)
   let box: Sandbox | undefined,
     stage = 'create',
     value: T,
@@ -126,13 +156,14 @@ export async function withBox<T>(
     readyMs = 0
   const start = Date.now()
   try {
+    queue?.reserved()
     box = await daytona.create(
       {
         name: lease.name,
         target: 'us',
         image,
         language: 'javascript',
-        resources: { cpu: lease.cpu, memory: 2, disk: 3 },
+        resources: { cpu: lease.cpu, memory: job === 'calibration' ? 2 : lease.cpu, disk: 3 },
         networkBlockAll: true,
         ephemeral: true,
         autoStopInterval: 3,
@@ -171,7 +202,8 @@ export async function withBox<T>(
       ['Parity', 'River mismatch', 'Artifact mismatch', 'Runner execution failed'].includes(e.message)
         ? e.message
         : ''
-    if (job !== 'forced-error') console.error('Failed stage', stage, reason)
+    if (job !== 'forced-error')
+      console.error('Failed stage', stage, reason, e instanceof DaytonaError ? e.statusCode : undefined)
     throw Error('Daytona ' + stage + ' failed ' + reason)
   } finally {
     cost = await destroy(ctx, daytona, lease, box)

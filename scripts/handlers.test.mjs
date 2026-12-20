@@ -18,6 +18,8 @@ const hooks = registerHooks({
 })
 const runs = await import('../convex/runs.ts')
 const { arrangements, brief, targetingHint } = await import('../convex/mastra/brief.ts')
+const sandboxes = await import('../convex/sandboxes.ts')
+const { sizes } = await import('../convex/capacity.ts')
 const commission = await import('../convex/commission.ts')
 const { sha } = await import('../convex/players.ts')
 const { limits, ranks, verifyPool, proverPool } = await import('../convex/components.ts')
@@ -565,4 +567,35 @@ test('every repeated family gets an exact unused recipe with no second spiral', 
       assert(required.split('+').filter((x) => x === 'spiral').length <= 1)
     }
   }
+})
+
+test('a queued prover waits without a CPU charge when five are leased and one is quarantined', async (t) => {
+  const { db, ctx, tables } = await fixture(t)
+  Object.assign(process.env, { QED_CPU_CAP: '54000', DAYTONA_API_KEY: 'fixture', QED_OWNER: 'fixture' })
+  const now = Date.now()
+  const ids = Object.entries(sizes).map(([slot, cpu]) =>
+    db.insert('sandboxes', {
+      slot,
+      cpu,
+      generation: 1,
+      ...(slot.startsWith('prove')
+        ? {
+            state: slot === 'prove5' ? 'quarantined' : 'leased',
+            name: slot,
+            expires: now + 60000,
+            job: 'existing-' + slot,
+          }
+        : { state: 'free' }),
+    }),
+  )
+  const reserve = () =>
+    sandboxes.reserve._handler(ctx, { slot: 'prove', job: 'new', seen: now, inventory: [] })
+  assert.equal(await reserve(), null)
+  assert.equal(tables.budget.length, 0)
+  db.patch('sandboxes', ids[2], { state: 'free', job: undefined, name: undefined })
+  const lease = await reserve()
+  assert.equal(lease.id, ids[2])
+  assert.equal(lease.generation, 2)
+  assert.equal(tables.budget[0].cpuReserved, 300)
+  assert.equal(tables.budget[0].peak, 6)
 })
