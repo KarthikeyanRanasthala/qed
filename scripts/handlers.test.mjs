@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import test from 'node:test'
+import { calculateRateLimit } from '@convex-dev/rate-limiter'
 import { profiles } from './profiles.mjs'
 import { compile, encodeInputs, lemmas, solve, proofHash, gzipRiver, CELL } from '@qed/engine'
 
@@ -300,7 +301,7 @@ test('one idle hold lasts 25 seconds and a real commission can claim it across p
   const p = db.get('players', other)
   assert.equal(await commission.reserve(ctx, p, true), null)
   assert.equal(db.get('owners', hold).expires, Date.now() + 25000)
-  const id = await commission.request(ctx, p, nonce)
+  const { id } = await commission.request(ctx, p, nonce)
   assert.equal(db.get('owners', hold).commission, id)
   assert.equal(db.get('owners', hold).player, other)
   assert.equal(db.get('players', player).owner, undefined)
@@ -447,28 +448,119 @@ test('a fallback keeps the summon control locked until late publication or expir
   assert.equal((await commission.view._handler(ctx, { token })).awaitingLate, false)
 })
 
-test('first verified death unlocks manual summon, denied requests create no work', async (t) => {
-  const { ctx, tables, db, player, queued } = await fixture(t)
-  const scheduled = t.mock.method(ctx.scheduler, 'runAt')
-  db.patch('players', player, { deaths: 0 })
-  await assert.rejects(commission.summon._handler(ctx, { token, nonce }), /One verified/)
-  db.patch('players', player, { deaths: 1 })
-  limits.limit.mock.mockImplementation(async () => ({ ok: false }))
-  assert.equal(await commission.summon._handler(ctx, { token, nonce }), null)
-  assert.equal(tables.commissions.length, 0)
-  assert.equal(queued.length, 0)
-  assert.equal(scheduled.mock.callCount(), 0)
-  limits.limit.mock.mockImplementation(async () => ({ ok: true }))
+function enableCommissions() {
   Object.assign(process.env, {
     QED_CPU_CAP: '54000',
     QED_TOKEN_CAP: '550000',
     DAYTONA_API_KEY: 'fixture',
     QED_OWNER: 'fixture',
   })
-  assert(await commission.summon._handler(ctx, { token, nonce }))
+}
+
+test('first verified death unlocks summon and global denial spends no player token', async (t) => {
+  const { ctx, tables, db, player, queued } = await fixture(t)
+  const scheduled = t.mock.method(ctx.scheduler, 'runAt')
+  const now = Date.UTC(2026, 11, 20, 12)
+  t.mock.timers.enable({ apis: ['Date'], now })
+  enableCommissions()
+  db.patch('players', player, { deaths: 0 })
+  await assert.rejects(commission.summon._handler(ctx, { token, nonce }), /One verified/)
+  db.patch('players', player, { deaths: 1 })
+  limits.check.mock.mockImplementation(async (_, name) =>
+    name === 'global' ? { ok: false, retryAfter: 5123.5 } : { ok: true },
+  )
+  assert.deepEqual(await commission.summon._handler(ctx, { token, nonce }), {
+    id: null,
+    retryAfterMs: 5124,
+    retryAt: now + 5124,
+  })
+  assert.equal(limits.limit.mock.callCount(), 0)
+  assert.equal(tables.commissions.length, 0)
+  assert.equal(tables.owners.length, 0)
+  assert.equal(queued.length, 0)
+  assert.equal(scheduled.mock.callCount(), 0)
+  limits.check.mock.mockImplementation(async () => ({ ok: true }))
+  assert((await commission.summon._handler(ctx, { token, nonce })).id)
   assert.equal(tables.commissions.length, 1)
   assert.equal(queued.length, 1)
   assert.equal(scheduled.mock.callCount(), 2)
+})
+
+test('twelve distinct commissions fit a session, then one refills in five minutes across the hour', async (t) => {
+  const { ctx, db, tables, queued } = await fixture(t)
+  const now = Date.UTC(2026, 11, 20, 12, 58)
+  t.mock.timers.enable({ apis: ['Date'], now })
+  enableCommissions()
+  const scheduled = t.mock.method(ctx.scheduler, 'runAt')
+  // Use the component's actual refill and retry math against in-memory balances.
+  const balances = new Map()
+  function charge(write) {
+    return async (_, name, { key }) => {
+      const k = name + ':' + key
+      const next = calculateRateLimit(balances.get(k) ?? null, limits.limits[name], Date.now(), 1)
+      if (next.retryAfter !== undefined) return { ok: false, retryAfter: next.retryAfter }
+      if (write) balances.set(k, next)
+      return { ok: true }
+    }
+  }
+  limits.check.mock.mockImplementation(charge(false))
+  limits.limit.mock.mockImplementation(charge(true))
+  const summon = (i) =>
+    commission.summon._handler(ctx, { token, nonce: i.toString(16).padStart(32, '0') })
+  for (let i = 1; i <= 12; i++) {
+    const { id } = await summon(i)
+    assert(id)
+    assert.deepEqual(await summon(i), { id })
+    assert.deepEqual(await summon(i + 100), { id })
+    db.patch('commissions', id, { finished: Date.now(), status: 'ready' })
+    db.patch('owners', db.get('commissions', id).owner, { done: true })
+  }
+  assert.deepEqual(await summon(13), { id: null, retryAfterMs: 300000, retryAt: now + 300000 })
+  t.mock.timers.tick(299999)
+  assert.deepEqual(await summon(13), { id: null, retryAfterMs: 1000, retryAt: Date.now() + 1000 })
+  assert.equal(tables.commissions.length, 12)
+  assert.equal(tables.owners.length, 12)
+  assert.equal(tables.budget[0].commissions, 12)
+  assert.equal(queued.length, 12)
+  assert.equal(scheduled.mock.callCount(), 24)
+  assert.equal(limits.limit.mock.callCount(), 24)
+  t.mock.timers.tick(1)
+  assert((await summon(13)).id)
+  assert.equal(tables.commissions.length, 13)
+})
+
+test('the 600th admission fills the UTC ledger, including library selections, and the later reset wins', async (t) => {
+  const { ctx, db, tables, queued } = await fixture(t)
+  const midnight = Date.UTC(2026, 11, 21)
+  t.mock.timers.enable({ apis: ['Date'], now: midnight - 120000 })
+  enableCommissions()
+  const scheduled = t.mock.method(ctx.scheduler, 'runAt')
+  const budget = await sandboxes.ledger(ctx, sandboxes.dayOf(Date.now()))
+  db.patch('budget', budget._id, { commissions: 599, tokensUsed: 550000 })
+  const { id } = await commission.summon._handler(ctx, { token, nonce })
+  assert(id)
+  assert.equal(tables.budget[0].commissions, 600)
+  db.patch('commissions', id, { finished: Date.now(), status: 'library' })
+  const retry = () => commission.summon._handler(ctx, { token, nonce: '2'.repeat(32) })
+  assert.deepEqual(await retry(), { id: null, retryAfterMs: 120000, retryAt: midnight })
+  limits.check.mock.mockImplementation(async (_, name) =>
+    name === 'commission' ? { ok: false, retryAfter: 180000 } : { ok: true },
+  )
+  assert.deepEqual(await retry(), { id: null, retryAfterMs: 180000, retryAt: midnight + 60000 })
+  assert.equal(tables.owners.length, 0)
+  assert.equal(tables.commissions.length, 1)
+  assert.equal(limits.limit.mock.callCount(), 2)
+  assert.equal(scheduled.mock.callCount(), 2)
+  assert.equal(queued.length, 0)
+  t.mock.timers.tick(120000)
+  limits.check.mock.mockImplementation(async () => ({ ok: true }))
+  assert((await retry()).id)
+  assert.equal(tables.budget[1].commissions, 1)
+})
+
+test('the global commission window starts at UTC midnight and submissions recharge every 2.5 seconds', () => {
+  assert.deepEqual(limits.limits.global, { kind: 'fixed window', rate: 600, period: 86400000, start: 0 })
+  assert.deepEqual(limits.limits.submit, { kind: 'token bucket', rate: 24, period: 60000, capacity: 12 })
 })
 
 test('a seventh commission gets a vector match now and a fresh proof window after dispatch', async (t) => {
@@ -483,7 +575,7 @@ test('a seventh commission gets a vector match now and a fresh proof window afte
   const scheduled = t.mock.method(ctx.scheduler, 'runAt')
   for (let i = 0; i < 6; i++) db.insert('owners', { commission: 'other' + i })
   assert.equal(await commission.reserve(ctx, db.get('players', player), true), null)
-  const id = await commission.request(ctx, db.get('players', player), nonce)
+  const { id } = await commission.request(ctx, db.get('players', player), nonce)
   const read = () => db.get('commissions', id)
   assert.equal(queued.length, 1)
   assert.equal(read().reason, 'busy')

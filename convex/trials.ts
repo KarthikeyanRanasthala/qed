@@ -55,7 +55,7 @@ export const start = internalMutation({
         const owner = await reserve(ctx, p, true)
         if (!owner) throw Error('Capacity denied')
         ids.push(owner)
-      } else ids.push(await request(ctx, p, crypto.randomUUID().replaceAll('-', ''), test))
+      } else ids.push((await request(ctx, p, crypto.randomUUID().replaceAll('-', ''), test)).id)
     }
     return ids
   },
@@ -129,7 +129,7 @@ export const commission = internalMutation({
       const o = (await ctx.db.get('owners', id))!,
         p = (await ctx.db.get('players', o.player))!
       if (p.handle !== 'Trial' || p.owner !== id || o.commission) throw Error('Trial owner mismatch')
-      const commission = await request(ctx, p, crypto.randomUUID().replaceAll('-', ''))
+      const { id: commission } = await request(ctx, p, crypto.randomUUID().replaceAll('-', ''))
       if (!commission) throw Error('Trial commission denied')
       ids.push(commission)
     }

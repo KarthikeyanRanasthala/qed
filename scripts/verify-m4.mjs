@@ -160,17 +160,15 @@ async function gate() {
       )
     assert.deepEqual(rows, original)
     record.started = saved.started
-    record.rateLimit = saved.rateLimit
     record.resumedAfter = results.length
     console.log('Verified checkpoint', results.length)
   }
   for (let round = results.length / 3; round < 10; round++) {
-    // Four independent synthetic sessions per profile respect three commissions per player per hour.
-    // Carry the bag and actual last six successful patterns across the session boundaries.
+    // All ten rounds fit in one session per profile, preserving the bag and score history.
     const cases = profiles.map(({ profile }, i) => ({
       profile,
       previous: previous[i],
-      renew: round % 3 === 0,
+      renew: round === 0,
     }))
     // Claim each warm worker before requesting another idle reservation.
     const ids = [],
@@ -211,11 +209,6 @@ async function gate() {
     previous = ids
     record.summary = summary()
     write('architect', record)
-    if (round === 2) {
-      const [id] = admin('trials:start', { cases: [{ ...cases[0], renew: false, previous: ids[0] }] })
-      assert.equal(id, null)
-      record.rateLimit = { reason: 'rate limit', commission: null }
-    }
   }
   const end = usage()
   record.usage = process.argv.includes('--resume')

@@ -48,7 +48,7 @@ export const propose = internalMutation({
       samples: 0,
       deaths: 0,
     })
-    return await request(ctx, (await ctx.db.get('players', player))!, day, undefined, parents)
+    return (await request(ctx, (await ctx.db.get('players', player))!, day, undefined, parents)).id
   },
 })
 // The reviewer needs the original scores and hashes to compare silhouettes.

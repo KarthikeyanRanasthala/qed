@@ -395,10 +395,6 @@ async function checkInteractions(page, m) {
     { hash: m.play.hash, origin: m.manual === 'ready' ? 'Commission' : 'Library' },
   )
   m.third = await summon()
-  const last = await page.locator('.register').getAttribute('data-commission')
-  await page.getByRole('button', { name: /Summon personal boss/i }).click()
-  await page.getByText(/Commission limit reached/).waitFor()
-  assert.equal(await page.locator('.register').getAttribute('data-commission'), last)
-  m.fourth = 'denied without new commission'
+  assert(['ready', 'library'].includes(m.third))
   console.log(m)
 }

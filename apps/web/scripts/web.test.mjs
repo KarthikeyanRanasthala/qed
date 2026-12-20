@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { compile, lemmas, VISUAL_COLS as W, VISUAL_ROWS as H, FRAMES, solve } from '@qed/engine'
 import { fields } from '../src/distance.ts'
+import { commissionRetry } from '../src/commissionRetry.ts'
 import { Run, quantize, schedule } from '../src/run.ts'
 
 test('R8 signed Euclidean distance agrees with a scalar search including padded and uniform frames', () => {
@@ -77,4 +78,23 @@ test('following the exact witness clears and stays certified throughout', () => 
     run.samples.map((s) => s.position),
     cert.path,
   )
+})
+
+test('commission retry hints round up, handle sub-minute and long waits, and use local time', () => {
+  const at = new Date(2026, 11, 20, 22, 25).getTime()
+  const local = new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  for (const [ms, expected] of [
+    [1000, '<1 min'],
+    [59999, '<1 min'],
+    [60000, '1 min'],
+    [240001, '5 min'],
+    [300000, '5 min'],
+    [3600000, '1 hr'],
+    [3899999, '1 hr 5 min'],
+    [83880000, '23 hr 18 min'],
+  ])
+    assert.equal(
+      commissionRetry(ms, at),
+      'Commission limit reached · Try again in ' + expected + ' (at ' + local + ')',
+    )
 })

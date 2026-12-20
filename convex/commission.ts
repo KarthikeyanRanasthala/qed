@@ -1,4 +1,5 @@
 import { v } from 'convex/values'
+import { DAY } from '@convex-dev/rate-limiter'
 import { vOnCompleteArgs } from '@convex-dev/workpool'
 import type { StreamId } from '@convex-dev/persistent-text-streaming'
 import { cosine, matchVector, compile, motif, type Score } from '@qed/engine'
@@ -14,7 +15,7 @@ import {
   type QueryCtx,
 } from './_generated/server'
 import type { Id, Doc } from './_generated/dataModel'
-import { limits, proverPool, streams } from './components'
+import { dailyCommissionLimit, limits, proverPool, streams } from './components'
 import { failure, proof, vector } from './schema'
 import { checkVector, requirePlayer, session, sha } from './players'
 import { ledger, dayOf } from './sandboxes'
@@ -25,6 +26,12 @@ const cid = v.id('commissions'),
   oid = v.id('owners')
 const reservation = 15000
 type Player = Doc<'players'>
+type SummonResult = { id: Id<'commissions'> } | { id: null; retryAfterMs: number; retryAt: number }
+
+// The component stores remaining balances by name and key. Don't carry a
+// depleted fixed window into a new bucket. The day's ledger survives rollout.
+const playerLimit = (id: Id<'players'>) => ({ key: 'bucket:' + id })
+const globalLimit = { key: 'daily-' + dailyCommissionLimit }
 type Attack = Doc<'attacks'>
 export const scoreOf = (a: Attack): Score => JSON.parse(a.scoreJson ?? a.code)
 const latest = (ctx: QueryCtx, player: Id<'players'>) =>
@@ -69,7 +76,7 @@ export async function reserve(ctx: MutationCtx, p: Player, warm: boolean, intera
     }
   }
   if (
-    budget.commissions >= 150 ||
+    budget.commissions >= dailyCommissionLimit ||
     !(Number(env.QED_TOKEN_CAP) >= budget.tokensReserved + budget.tokensUsed + reservation) ||
     !(Number(env.QED_CPU_CAP) >= budget.cpuReserved + budget.cpuSeconds + sizes.prove0 * 300) ||
     !env.DAYTONA_API_KEY ||
@@ -79,8 +86,8 @@ export async function reserve(ctx: MutationCtx, p: Player, warm: boolean, intera
   if (
     warm &&
     ((await outstanding(ctx)).length >= proverCount ||
-      !(await limits.check(ctx, 'commission', { key: p._id })).ok ||
-      !(await limits.check(ctx, 'global')).ok)
+      !(await limits.check(ctx, 'commission', playerLimit(p._id))).ok ||
+      !(await limits.check(ctx, 'global', globalLimit)).ok)
   )
     return null
   const owner = await ctx.db.insert('owners', {
@@ -118,12 +125,12 @@ export async function request(
   nonce: string,
   test?: string,
   parents?: Id<'attacks'>[],
-) {
+): Promise<SummonResult> {
   const known = await ctx.db
     .query('commissions')
     .withIndex('by_nonce', (q) => q.eq('player', p._id).eq('nonce', nonce))
     .unique()
-  if (known) return known._id
+  if (known) return { id: known._id }
   const prev = await latest(ctx, p._id)
   const now = Date.now()
   if (
@@ -131,21 +138,33 @@ export async function request(
     (!prev.finished || (!prev.selected && prev.reason === 'provider')) &&
     now < prev.deadline + 5000
   )
-    return prev._id
+    return { id: prev._id }
+
+  const budget = await ledger(ctx, dayOf(now))
+  const personal = playerLimit(p._id)
+  // Both checks and charges share this mutation's snapshot. Check without
+  // spending so simultaneous denials can report the later reset time.
+  const sessionLimit = await limits.check(ctx, 'commission', personal)
+  const daily =
+    budget.commissions >= dailyCommissionLimit
+      ? { ok: false as const, retryAfter: DAY - (now % DAY) }
+      : await limits.check(ctx, 'global', globalLimit)
+  if (!sessionLimit.ok || !daily.ok) {
+    const retryAfterMs = Math.max(
+      1000,
+      Math.ceil(sessionLimit.retryAfter ?? 0),
+      Math.ceil(daily.retryAfter ?? 0),
+    )
+    return { id: null, retryAfterMs, retryAt: now + retryAfterMs }
+  }
+  // Fail closed on an unexpected rejection so Convex rolls both charges back.
+  await limits.limit(ctx, 'global', { ...globalLimit, throws: true })
+  await limits.limit(ctx, 'commission', { ...personal, throws: true })
   const recent = await Promise.all(p.recent.slice(-2).map((id) => ctx.db.get('attacks', id)))
   const { family, bag, assigned } = draw(
     p.bag ?? [],
     p.assigned ?? recent.flatMap((a) => (a ? [a.family] : [])),
   )
-  const day = dayOf(now),
-    budget = await ledger(ctx, day)
-  const allowed =
-    budget.commissions < 150 &&
-    (await limits.limit(ctx, 'commission', { key: p._id })).ok &&
-    (await limits.limit(ctx, 'global')).ok
-  // Never make work for denied requests. A budget fallback is an admitted,
-  // quota-charged library selection, distinct from rate-limit denial.
-  if (!allowed) return null
   const owner = await reserve(ctx, p, false, !parents)
   // A busy request gets a vector match immediately. Limit queue residence
   // separately from the 25s generation window, which begins on dispatch.
@@ -169,17 +188,18 @@ export async function request(
   if (owner) {
     await ctx.db.patch('players', p._id, { bag, assigned })
     await ctx.db.patch('owners', owner, { commission })
-    await ctx.db.patch('budget', budget._id, { commissions: budget.commissions + 1 })
   }
+  // A library fallback still counts as an admitted commission.
+  await ctx.db.patch('budget', budget._id, { commissions: budget.commissions + 1 })
   await ctx.scheduler.runAt(owner && !busy ? deadline : now, internal.commission.fallbackIfLate, {
     commission,
   })
   await ctx.scheduler.runAt(deadline + 5000, internal.commission.expire, { commission })
-  return commission
+  return { id: commission }
 }
 export const summon = mutation({
   args: { token: v.string(), nonce: v.string() },
-  handler: async (ctx, { token, nonce }): Promise<Id<'commissions'> | null> => {
+  handler: async (ctx, { token, nonce }): Promise<SummonResult> => {
     const p = await requirePlayer(ctx, token)
     if (p.deaths < 1 || !/^[a-f0-9]{32}$/.test(nonce)) throw Error('One verified death required')
     return await request(ctx, p, nonce)

@@ -6,7 +6,7 @@ const { budget, tokenCap, cap } = admin('sandboxes:status', {
   day: new Date().toISOString().slice(0, 10),
 })
 assert(
-  tokenCap > 0 && cap > 0 && (budget?.commissions ?? 0) <= 110,
+  tokenCap > 0 && cap > 0 && (budget?.commissions ?? 0) + 50 <= 600,
   'Check local daily allowances before running live trials',
 )
 assert.equal(admin('daytona:audit').count, 0)

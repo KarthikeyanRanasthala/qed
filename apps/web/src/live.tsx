@@ -20,6 +20,7 @@ import type { FunctionArgs } from 'convex/server'
 import { encodeInputs } from '@qed/engine'
 import { api } from '../../../convex/_generated/api'
 import type { Controls } from './Paper'
+import { commissionRetry } from './commissionRetry'
 
 // The session and mutation stay with the live record as the action moves
 // between the paper and the replay controls.
@@ -98,6 +99,8 @@ function RecordSheet({ game, v, children }: LiveProps) {
   const summon = useMutation(api.commission.summon)
   const shown = useRef('')
   const [busy, setBusy] = useState(false)
+  const [retryWindow, setRetryWindow] = useState<{ retryAt: number; until: number }>()
+  const [hint, setHint] = useState('')
   const commission = useQuery(api.commission.view, { token })
   const result = useQuery(api.runs.status, claim && me ? { token, nonce: claim.nonce } : 'skip')
   const replay = useQuery(api.attacks.lookupByShare, link ? { shareId: link } : 'skip')
@@ -218,11 +221,34 @@ function RecordSheet({ game, v, children }: LiveProps) {
       }
     } else game.setCommission()
   }, [game, commission, active, v.mode, v.shared])
+  useEffect(() => {
+    if (!retryWindow) return
+    // Anchor the countdown to the server's duration even if the device clock
+    // differs. Localize the actual server timestamp for the wall-clock hint.
+    const { until, retryAt } = retryWindow
+    let timer: number
+    function update() {
+      const remaining = until - Date.now()
+      if (remaining <= 0) {
+        setHint('')
+        setRetryWindow(undefined)
+        return
+      }
+      setHint(commissionRetry(remaining, retryAt))
+      // Refresh just below each minute boundary, then once at expiry.
+      timer = window.setTimeout(update, remaining < 60_000 ? remaining : (remaining % 60_000) + 1)
+    }
+    update()
+    return () => window.clearTimeout(timer)
+  }, [retryWindow])
+  const notice = error || hint
   const request = async () => {
     setBusy(true)
     try {
-      const id = await summon({ token, nonce: random(16) })
-      setError(id ? '' : 'Commission limit reached · Try again later')
+      const result = await summon({ token, nonce: random(16) })
+      setError('')
+      if (result.id === null)
+        setRetryWindow({ retryAt: result.retryAt, until: Date.now() + result.retryAfterMs })
     } catch {
       setError('Could not commission a lemma')
     } finally {
@@ -232,7 +258,7 @@ function RecordSheet({ game, v, children }: LiveProps) {
   const onBar = slot && v.mode === 'replay' && live && eligible && !v.shared && !active
   const nextProof = commission?.late && offered && offered.hash !== v.attack.hash
   const summonButton = (
-    <button disabled={busy || commission?.awaitingLate} onClick={request}>
+    <button disabled={busy || !!retryWindow || commission?.awaitingLate} onClick={request}>
       {busy
         ? 'Requesting…'
         : commission?.awaitingLate
@@ -371,11 +397,11 @@ function RecordSheet({ game, v, children }: LiveProps) {
               ) : (
                 summonButton
               )}
-              {error && <span role="status">{error}</span>}
+              {notice && <span role="status">{notice}</span>}
             </>,
             slot,
           )}
-        {error && !onBar && <div role="status">{error}</div>}
+        {notice && !onBar && <div role="status">{notice}</div>}
         {live && eligible && !v.shared && (
           <div className="row summon">
             {active ? (

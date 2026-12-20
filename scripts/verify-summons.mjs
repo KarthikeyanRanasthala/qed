@@ -28,7 +28,7 @@ try {
       const args = { token, nonce: random() }
       for (let retry = 0; ; retry++) {
         try {
-          const id = await client.mutation(api.commission.summon, args, { skipQueue: true })
+          const { id } = await client.mutation(api.commission.summon, args, { skipQueue: true })
           assert(id, 'Summon quota denied')
           return { id, ackMs: Math.round(performance.now() - t0), retry }
         } catch (e) {
