@@ -49,11 +49,11 @@ test('idle policy uses the float hitbox and an inclusive 6 s deadline', () => {
   assert.equal(solve([{ ...bullet, birth: 100, x: 200 }], { allowTrivial: true }).status, 'PROVEN')
 })
 
-test('idle hit alone does not certify eight holds and four 12-tick taps', () => {
+test('idle hit alone does not certify eight holds variable taps and the center pointer', () => {
   const events = [{ ...bullet, birth: 120 }]
   const result = solve(events)
   assert.equal(result.reason, 'trivial-escape')
-  assert.equal(new Set(result.routes).size, 12)
+  assert.equal(new Set(result.routes).size, 29)
   assert.ok(result.routes.includes('holding Right'))
   assert.ok(result.routes.includes('12-tick Left tap then idle'))
   assert.deepEqual(

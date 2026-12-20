@@ -1,18 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { gunzipSync } from 'node:zlib'
-import { decodeRiver, encodeRiver, gzipRiver, proofHash, inside, solve, compile } from '@qed/engine'
+import {
+  decodeRiver,
+  encodeRiver,
+  gzipRiver,
+  proofHash,
+  inside,
+  solve,
+  compile,
+  lemmas,
+} from '@qed/engine'
 
-const make = () =>
-  solve(
-    compile({
-      family: 'fan',
-      parts: [
-        { primitive: 'fan', spread: 70, n: 13, angle: 90, speed: 2.2, every: 24 },
-        { primitive: 'ring', speed: 1.3, n: 17, every: 68, r: 2, turn: 8 },
-      ],
-    }),
-  )
+const make = () => solve(compile(lemmas[0].score))
 
 test('QER2 matches scalar 3/4 pooling for every pixel on every even tick', async () => {
   const { river } = make(),

@@ -1,4 +1,6 @@
 import {
+  W,
+  H,
   world,
   move,
   replay,
@@ -280,23 +282,49 @@ const compass = [
   ['Left', -4, 0],
   ['Up-Left', -4, -4],
 ] as const
+export const TAP_TICKS = [12, 24, 36, 44, 60] as const
 export function trivialEscapes(events: readonly Bullet[]) {
   const routes = compass.flatMap(([name, dx, dy]) => {
     const hold = { dx, dy, ticks: FRAMES, point: START as Point, label: 'holding ' + name }
     return dx && dy
       ? [hold]
-      : [hold, { ...hold, ticks: 12, label: '12-tick ' + name + ' tap then idle' }]
+      : [
+          hold,
+          ...TAP_TICKS.map((ticks) => ({
+            ...hold,
+            ticks,
+            label: ticks + '-tick ' + name + ' tap then idle',
+          })),
+        ]
   })
+  // Match the pointer's signed sixteenth-pixel quantization before speed clamping.
+  let center: Point | null = START
   const at = world(events)
-  for (let t = 0; t < FRAMES && routes.length; t++) {
+  for (let t = 0; t < FRAMES && (routes.length || center); t++) {
     const live = at(t)
+    if (center) {
+      if (t) {
+        const dx: number = W / 2 - center[0],
+          dy: number = H / 2 - center[1]
+        const scale = Math.min(1, maxSpeed / Math.max(Math.abs(dx), Math.abs(dy)))
+        center = move(
+          center,
+          Math.round(dx * scale * 16) / 16,
+          Math.round(dy * scale * 16) / 16,
+          maxSpeed,
+        )
+      }
+      if (clearance(center, live) <= 0) center = null
+    }
     for (let i = routes.length - 1; i >= 0; i--) {
       const r = routes[i]
       if (t && t <= r.ticks) r.point = move(r.point, r.dx, r.dy, maxSpeed)
       if (clearance(r.point, live) <= 0) routes.splice(i, 1)
     }
   }
-  return routes.map((r) => r.label)
+  const escapes = routes.map((r) => r.label)
+  if (center) escapes.push('holding pointer at center')
+  return escapes
 }
 
 export interface ProofOptions {

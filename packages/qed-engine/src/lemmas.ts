@@ -197,7 +197,7 @@ const catalog: readonly (Score & { title: string })[] = [
     family: 'lattice',
     parts: [
       { primitive: 'cross', x: wave(192, 145, 13), y: 48, phase: 45, turn: 0, every: 6, speed: 1.85 },
-      { primitive: 'cross', x: wave(192, -145, 13), y: 400, phase: 45, turn: 0, every: 6, speed: 1.85 },
+      { primitive: 'cross', x: wave(192, -145, 13), y: 400, phase: 45, turn: 1, every: 6, speed: 1.85 },
       {
         primitive: 'curtain',
         edge: 'top',

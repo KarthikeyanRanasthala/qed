@@ -105,13 +105,13 @@ for (const [i, { id, title, score }] of lemmas.entries()) {
   })
 }
 
-test('all 144 trivial keyboard logs collide in the production referee', () => {
+test('all 336 trivial keyboard logs collide in the production referee', () => {
   for (const { score, title } of lemmas) {
     const events = compile(score)
     for (const dx of [-64, 0, 64])
       for (const dy of [-64, 0, 64]) {
         if (!dx && !dy) continue
-        for (const duration of dx && dy ? [1199] : [12, 1199]) {
+        for (const duration of dx && dy ? [1199] : [12, 24, 36, 44, 60, 1199]) {
           const log = Array.from({ length: 1199 }, (_, i) => ({
             dx: i < duration ? dx : 0,
             dy: i < duration ? dy : 0,
@@ -127,4 +127,16 @@ test('all 144 trivial keyboard logs collide in the production referee', () => {
         }
       }
   }
+})
+
+test('Jacquard rejects both historical stationary refuges', () => {
+  const score = structuredClone(lemmas[9].score)
+  assert.equal(score.parts[1].turn, 1)
+  const events = compile(score)
+  assert.deepEqual(trivialEscapes(events), [])
+  score.parts[1].turn = 0
+  const old = solve(compile(score))
+  assert.equal(old.reason, 'trivial-escape')
+  assert(old.routes.includes('44-tick Right tap then idle'))
+  assert(old.routes.includes('holding pointer at center'))
 })
