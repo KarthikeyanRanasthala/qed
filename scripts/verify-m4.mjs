@@ -228,9 +228,9 @@ async function gate() {
   assert(
     s.uniqueTitles === s.accepted &&
       s.trivialEscapes === 0 &&
-      s.accepted >= 18 &&
+      s.accepted >= 27 &&
       s.p50Ms <= 15000 &&
-      s.p90Ms <= 20000 &&
+      s.p90Ms < 20000 &&
       s.meanQuadrantLift >= 1.5 &&
       s.families.length === 6,
   )

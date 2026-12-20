@@ -2,6 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { localURL, admin } from './local-env.mjs'
 import { run } from '../apps/web/scripts/m4.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { slots as expectedSlots } from '../convex/capacity.ts'
 import assert from 'node:assert/strict'
 const url = localURL()
 const mode = process.argv[2]
@@ -35,6 +36,6 @@ try {
     }
     writeFileSync(file, JSON.stringify(data, null, 2) + '\n')
     assert.equal(count, 0)
-    assert.equal(data.final.free, 5)
+    assert.equal(data.final.free, expectedSlots.length)
   }
 }

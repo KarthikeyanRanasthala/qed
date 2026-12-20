@@ -20,14 +20,14 @@ function client() {
   return new Daytona({
     apiKey: env.DAYTONA_API_KEY,
     target: 'us',
-    requestTimeoutMs: 15000,
+    requestTimeoutMs: 30000,
     otelEnabled: false,
   })
 }
 const owned = (box: Sandbox) =>
   box.labels?.qedOwner === env.QED_OWNER &&
   box.labels.project === 'qed' &&
-  /^qed-(prove[0-2]|evolve0|verify0)-[a-f0-9-]{36}$/.test(box.name)
+  /^qed-(prove[0-5]|evolve0|verify0)-[a-f0-9-]{36}$/.test(box.name)
 async function list(daytona: Daytona) {
   const boxes: Sandbox[] = []
   for await (const b of daytona.list()) boxes.push(b)
@@ -187,9 +187,9 @@ export async function withBox<T>(
   }
 }
 export const calibrate = internalAction({
-  args: {},
-  handler: async (ctx) => {
-    return await withBox(ctx, 'prove0', 'calibration', async (box) => {
+  args: { useVerifier: v.optional(v.boolean()) },
+  handler: async (ctx, { useVerifier }) => {
+    return await withBox(ctx, useVerifier ? 'verify0' : 'prove0', 'calibration', async (box) => {
       const snapshots = []
       await upload(box, {
         'scores.json': Buffer.from(JSON.stringify({ index: 0, scores: lemmas.map((l) => l.score) })),

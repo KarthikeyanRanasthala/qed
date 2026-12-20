@@ -2,7 +2,7 @@ import { families, habits, type Family } from '@qed/engine'
 import { favorite, zones } from './scorers'
 export const instructions = `You are the Architect of Q.E.D., a mathematical bullet hell. Call prove exactly once with {source:string}, nothing else. Write an original compact 10–20 line JavaScript score. First line // followed by a new poetic two-word English title (max 27 letters and spaces). No prose. No functions, loops, exports, arrays, property access or wrapper. Only bare primitive calls with object literals, numeric constants, + - * / and wave(base, amplitude, integerDegrees, phase=0) for oscillating x,y,angle,gap ONLY. One complete replacement per repair. Keep it to 3–4 calls, each split across three short lines.
 Arena 384×448, y down. 1200 ticks. Spawn (194,386), speed 4 px/tick. Degrees clockwise from right. Allow 7 extra px for proof inflation. Each part needs every (integer ticks), speed (px/tick), integer n except cross. Optional from, exclusive until, life, r, color. Angle, phase and turn in degrees. No rapid turning ring (every >=18), at most one spiral. Only use the fields shown for your family. Give sustained parts BOTH colors, 'rose' and 'amber', prefer r:2.6–3.7 against bloom. Aim 2100–3000 shots, peak under 500. Use a dense local motif, slow (1.3–2.1) to keep bullets near their target. Aim for 1500–2100 primary shots over 1200 ticks, except curtains where gaps remove shots. Estimate by n*1200/every.
-Hit the idle player by tick 360 with a traveling shot. NEVER emit at START, even on a single volley. The prover also rejects ANY surviving held direction or 12-tick cardinal tap then idle. Sweep all four corners, (3,386), (381,386), (194,3), (194,445) and the four points 48px from spawn. Let players thread gaps, force them to keep moving. Sustain local pressure on hot tiles AND send long-lived shots through the opposite edge. Change the failing geometry on repair.`
+Hit the idle player by tick 360 with a traveling shot. NEVER emit at START, even on a single volley. The prover also rejects ANY surviving held direction or cardinal tap (12, 24, 36, 44 or 60 ticks) then idle, or a drag to center (192,224) then idle. Sweep all four corners, (3,386), (381,386), (194,3), (194,445) and the horizontal and vertical lines through spawn. Let players thread gaps, force them to keep moving. Sustain local pressure on hot tiles AND send long-lived shots through the opposite edge. Change the failing geometry on repair.`
 
 // Field vocabularies rather than a presolved score. The model owns the
 // origins, geometry, accents, timing, color balance and number of parts.
@@ -102,14 +102,32 @@ export function brief(
       ? 'Slide a wide opening side to side across the full playfield. Dense n:36 lines reach corners. Let one solid section cross the idle player early. Keep the curtain alive across the board.'
       : 'A full-lifetime turning ring near mid-board can cover edges AND hit idle. Send a downward spoke from x:194 well above the player (phase:0, n divisible by four, e.g. n:24 turn:11 every:46). Vary rhythm and rotation, avoid fixed spokes.'
   const available = arrangements(family, recent)
-  const message = `Heatmap % row-major: ${profile.slice(0, 16).map(pct).join(' ')}. Habits %: ${habits.map((h, i) => h + '=' + pct(profile[16 + i])).join(', ')}.
+  // Resolve the discrete collision here. Keep the actual geometry, timing and
+  // color decisions in the model, including on repairs.
+  const preferred = available.filter((s) => {
+    const parts = s.split('+')
+    if (family === 'curtain')
+      return parts.includes('cross') && parts.filter((p) => p === 'curtain').length === 1
+    return parts.includes('ring') && (family !== 'lattice' || parts[1] === 'cross')
+  })
+  const choices = preferred.length ? preferred : available
+  const required = choices[seed % choices.length]
+  const constraint = required
+    ? 'Required call list in order: ' +
+      required +
+      '. Exactly ' +
+      required.split('+').length +
+      ' calls, including duplicates. No substitutions.'
+    : ''
+  const message = `${constraint}
+Heatmap % row-major: ${profile.slice(0, 16).map(pct).join(' ')}. Habits %: ${habits.map((h, i) => h + '=' + pct(profile[16 + i])).join(', ')}.
 Target ${zones[q]}. ${aim} ${central ? 'Give local motifs roughly 100–150 ticks of life. Keep the separate edge sweep long-lived.' : 'Design a strong repeated motif in the hottest quadrant; keep an exit toward cooler tiles.'}
 Compose a ${movement} ${family}. ${style.style}. Choose at least two distinct primitives; ${style.allowed[0]} must account for 25–95% of individual shots. Legal signatures (supply values):
 ${style.allowed.map((k) => grammar[k]).join('\n')}
 ${coverage}
-Prefer three sustained calls. No extra one-shot. Design your own rhythm, anchors, oscillations and interplay. Break long calls across lines. CRITICAL: phase, radius, offset, turn, speed, spread, depth, life and width are CONSTANT NUMBERS. Never wave() there. ONLY x, y, angle and gap can oscillate.
-${available.length ? 'For this family choose ANY ONE unused combination: ' + available.join(' OR ') + '. Count every call. Already used: ' + recent.join(', ') + '.' : 'Avoid these sorted primitive multisets: ' + (recent.join(', ') || 'none') + '.'}
+Use sustained calls. No extra one-shot. Design your own rhythm, anchors, oscillations and interplay. Break long calls across lines. CRITICAL: phase, radius, offset, turn, speed, spread, depth, life and width are CONSTANT NUMBERS. Never wave() there. ONLY x, y, angle and gap can oscillate.
+${available.length ? 'Already used, forbidden: ' + recent.join(', ') + '.' : 'Avoid these sorted primitive multisets: ' + (recent.join(', ') || 'none') + '.'}
 ${style.allowed.some((name) => name === 'cross') ? 'Never include n inside cross(). Its four rays are automatic.' : ''}
-Banned titles (including plurals): ${titles.join(', ') || 'none'}. Invent a title from imagery beyond colors or primitive names. Submit via prove now.`
-  return { message }
+Banned titles (including plurals): ${titles.join(', ') || 'none'}. Invent a title from imagery beyond colors or primitive names. ${constraint} Submit via prove now.`
+  return { message, required, available }
 }

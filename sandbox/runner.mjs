@@ -37,8 +37,14 @@ async function run() {
     let stage = 'syntax'
     try {
       const score = interpret(source, family)
-      if (history.includes(motif(score)))
-        return { failure: { reason: 'diversity', detail: 'Change the primitive multiset.' } }
+      const emitted = motif(score)
+      if (history.includes(emitted))
+        return {
+          failure: {
+            reason: 'diversity',
+            detail: 'Repeated combination: ' + emitted + '. Choose an unused combination.',
+          },
+        }
       const events = compile(score)
       stage = 'budget'
       const p = solve(events)
@@ -59,7 +65,7 @@ async function run() {
             lastBounds: c?.last?.bounds,
             detail: p.routes
               ? p.routes.join('; ') +
-                ' survives all 1,200 ticks. Cover the endpoints with longer-lived shots.'
+                ' survives all 1,200 ticks. Sweep these stopping points with longer-lived shots.'
               : c
                 ? 'Open a gap in the last surviving band before this frame.'
                 : 'Cross START (194,386) by tick 360.',

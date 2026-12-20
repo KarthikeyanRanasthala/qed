@@ -234,3 +234,24 @@ test('a native 401 stream exposes a safe diagnostic without the default SDK resp
   assert.equal(calls[0].max_tokens, 1500)
   assert.equal(log.mock.callCount(), 0)
 })
+
+test('repeated primitive feedback names the exact multiset sent to the isolated runner', () => {
+  const root = mkdtempSync(resolve(tmpdir(), 'qed-repeat-'))
+  try {
+    writeFileSync(
+      resolve(root, 'draft.json'),
+      JSON.stringify({ source: legal, family: 'rose', history: ['petal+ring'], ordinal: 1 }),
+    )
+    const { value } = JSON.parse(
+      execFileSync(
+        process.execPath,
+        ['--max-old-space-size=32', resolve('sandbox/dist/runner.mjs'), 'compose'],
+        { cwd: root, timeout: 4000 },
+      ),
+    )
+    assert.equal(value.failure.reason, 'diversity')
+    assert.match(value.failure.detail, /Repeated combination: petal\+ring\./)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

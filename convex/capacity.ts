@@ -1,5 +1,16 @@
 import type { Doc } from './_generated/dataModel'
-export const sizes = { prove0: 2, prove1: 2, prove2: 2, verify0: 1, evolve0: 2 } as const
+export const sizes = {
+  prove0: 1,
+  prove1: 1,
+  prove2: 1,
+  prove3: 1,
+  prove4: 1,
+  prove5: 1,
+  verify0: 2,
+  evolve0: 1,
+} as const
+export const slots = Object.keys(sizes)
+export const proverCount = slots.filter((name) => name.startsWith('prove')).length
 type Machine = { name: string; cpu: number; owned: boolean }
 // Called inside the serializable reservation transaction. The inventory also
 // includes stopped machines and CPU used outside this deployment's pool.
@@ -14,8 +25,8 @@ export function admit(
   if (!Number.isFinite(seen) || Math.abs(now - seen) > 15000) throw Error('Stale inventory')
   if (new Set(inventory.map((b) => b.name)).size !== inventory.length) throw Error('Ambiguous inventory')
   if (
-    rows.length !== 5 ||
-    new Set(rows.map((r) => r.slot)).size !== 5 ||
+    rows.length !== slots.length ||
+    new Set(rows.map((r) => r.slot)).size !== slots.length ||
     rows.some(
       (r) =>
         r.cpu !== sizes[r.slot] ||

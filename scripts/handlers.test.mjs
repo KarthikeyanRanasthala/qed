@@ -468,3 +468,101 @@ test('first verified death unlocks manual summon, denied requests create no work
   assert.equal(queued.length, 1)
   assert.equal(scheduled.mock.callCount(), 2)
 })
+
+test('a seventh commission gets a vector match now and a fresh proof window after dispatch', async (t) => {
+  const { ctx, db, player, attack, queued } = await fixture(t)
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 20) })
+  Object.assign(process.env, {
+    QED_CPU_CAP: '54000',
+    QED_TOKEN_CAP: '550000',
+    DAYTONA_API_KEY: 'fixture',
+    QED_OWNER: 'fixture',
+  })
+  const scheduled = t.mock.method(ctx.scheduler, 'runAt')
+  for (let i = 0; i < 6; i++) db.insert('owners', { commission: 'other' + i })
+  assert.equal(await commission.reserve(ctx, db.get('players', player), true), null)
+  const id = await commission.request(ctx, db.get('players', player), nonce)
+  const read = () => db.get('commissions', id)
+  assert.equal(queued.length, 1)
+  assert.equal(read().reason, 'busy')
+  assert.equal(scheduled.mock.calls[0].arguments[0], Date.now())
+  await commission.select._handler(ctx, { commission: id, ids: [attack], searched: true })
+  assert.equal(read().fromVector, true)
+  assert.equal(read().finished, undefined)
+  assert.equal(db.get('players', player).next, attack)
+  t.mock.timers.tick(44000)
+  const owner = read().owner
+  await commission.dispatchQueued._handler(ctx, { owner })
+  const deadline = Date.now() + 20000
+  assert.equal(read().deadline, deadline)
+  t.mock.timers.tick(1000)
+  await commission.dispatchQueued._handler(ctx, { owner })
+  assert.equal(read().deadline, deadline)
+  assert.equal((await commission.job._handler(ctx, { owner })).c.selected, attack)
+  t.mock.timers.tick(24000)
+  await commission.expire._handler(ctx, { commission: id })
+  assert.equal(read().status, 'library')
+  assert.equal(await commission.job._handler(ctx, { owner }), null)
+})
+
+test('a draft may stream before binding but may not settle on an absent or stale lease', async (t) => {
+  const { ctx, db, player } = await fixture(t)
+  const owner = db.insert('owners', { player })
+  const id = db.insert('commissions', {
+    owner,
+    player,
+    draftCount: 1,
+    version: 'QED1',
+    deadline: Date.now() + 20000,
+  })
+  db.patch('owners', owner, { commission: id })
+  const draft = db.insert('drafts', {
+    commission: id,
+    ordinal: 1,
+    nextChunk: 0,
+    streamId: 'one',
+    code: '',
+    status: 'writing',
+  })
+  ctx.runMutation = t.mock.fn()
+  await commission.chunk._handler(ctx, {
+    commission: id,
+    draft,
+    streamId: 'one',
+    index: 0,
+    text: '// Start',
+    final: true,
+  })
+  assert.equal(db.get('drafts', draft).status, 'proving')
+  assert.equal(ctx.runMutation.mock.callCount(), 1)
+  const reject = () =>
+    commission.reject._handler(ctx, { commission: id, draft, failure: { reason: 'idle' } })
+  await assert.rejects(reject(), /Lost lease/)
+  const lease = db.insert('sandboxes', { state: 'leased', generation: 2, job: 'architect-' + owner })
+  await assert.rejects(
+    commission.bind._handler(ctx, { owner, slot: lease, generation: 1 }),
+    /Lease mismatch/,
+  )
+  await commission.bind._handler(ctx, { owner, slot: lease, generation: 2 })
+  await reject()
+  assert.equal(db.get('drafts', draft).status, 'rejected')
+})
+
+test('every repeated family gets an exact unused recipe with no second spiral', () => {
+  for (const [family, repeated] of Object.entries({
+    rose: 'fan+petal+ring',
+    curtain: 'cross+curtain+rain',
+    fan: 'fan+rain+ring',
+    lattice: 'cross+cross+ring',
+    orbital: 'fan+orbit+ring',
+    vortex: 'rain+ring+spiral',
+  })) {
+    for (let i = 0; i < 32; i++) {
+      const { message, required, available } = brief(family, profiles[i % 3].profile, [repeated], i)
+      assert(available.includes(required))
+      assert.notEqual(required.split('+').sort().join('+'), repeated)
+      assert.equal(message.split('Required call list in order: ' + required + '.').length, 3)
+      assert(required.split('+').filter((x) => x === 'spiral').length <= 1)
+    }
+  }
+})

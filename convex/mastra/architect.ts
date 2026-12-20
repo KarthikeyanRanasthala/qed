@@ -13,7 +13,7 @@ import { adjudicate, proveTool, type Job, type Result } from './tools/prove'
 import { writer } from './stream'
 
 type Outcome = { tokens: number; reason: string }
-async function compose(ctx: ActionCtx, box: Sandbox, job: Job): Promise<Outcome> {
+async function compose(ctx: ActionCtx, ready: Promise<Sandbox | null>, job: Job): Promise<Outcome> {
   const { c } = job,
     commission = c._id
   const config = route(env.LLM_BASE_URL, env.ARCHITECT_MODEL)
@@ -26,7 +26,7 @@ async function compose(ctx: ActionCtx, box: Sandbox, job: Job): Promise<Outcome>
         }
       : fetch,
   )
-  const { message } = brief(
+  const { message, required, available } = brief(
     c.family,
     c.profile,
     job.recent.map((s) => s.motif),
@@ -60,7 +60,11 @@ async function compose(ctx: ActionCtx, box: Sandbox, job: Job): Promise<Outcome>
     submit = (code) => {
       if (pending) return Promise.resolve({ accepted: false })
       source = code
-      pending = channel.finish(source).then(() => adjudicate(ctx, box, job, draft, ordinal, source))
+      pending = channel.finish(source).then(async () => {
+        const box = await ready
+        if (!box || Date.now() >= c.deadline + 5000) throw Error('Prover unavailable')
+        return adjudicate(ctx, box, job, draft, ordinal, source)
+      })
       return pending
     }
     const drill =
@@ -127,6 +131,13 @@ async function compose(ctx: ActionCtx, box: Sandbox, job: Job): Promise<Outcome>
       source.slice(0, 2400) +
       '\nExact prover feedback ' +
       JSON.stringify(result.failure) +
+      (result.failure?.reason === 'diversity' && required
+        ? '\nUnused combinations: ' +
+          available.join(' OR ') +
+          '. Use exactly ' +
+          required +
+          ' in order. Count duplicate calls.'
+        : '') +
       (result.failure?.reason === 'no-path' && result.failure.frame === 0
         ? '\nCheck for a volley born at START. Remove it or move its origin well above START so the first crossing happens later.'
         : result.failure?.reason === 'syntax'
@@ -138,26 +149,51 @@ async function compose(ctx: ActionCtx, box: Sandbox, job: Job): Promise<Outcome>
 export const run = internalAction({
   args: { owner: v.id('owners') },
   handler: async (ctx, { owner }): Promise<Outcome> => {
-    const initial = await ctx.runQuery(internal.commission.job, { owner })
+    let initial = await ctx.runQuery(internal.commission.job, { owner })
+    if (initial && !initial.waiting && initial.c.reason === 'busy') {
+      await ctx.runMutation(internal.commission.dispatchQueued, { owner })
+      initial = await ctx.runQuery(internal.commission.job, { owner })
+    }
     if (!initial) return { tokens: 0, reason: 'expired' }
-    const { value } = await withBox(
-      ctx,
-      !initial.waiting && initial.c.parents ? 'evolve0' : 'prove',
-      'architect-' + owner,
-      async (box, lease) => {
-        await ctx.runMutation(internal.commission.bind, {
-          owner,
-          slot: lease.id,
-          generation: lease.generation,
-        })
-        for (;;) {
-          const job = await ctx.runQuery(internal.commission.job, { owner })
-          if (!job) return { tokens: 0, reason: 'expired' }
-          if (!job.waiting) return await compose(ctx, box, job)
-          await delay(350)
-        }
-      },
-    )
-    return value
+    let bind!: (box: Sandbox | null) => void
+    const ready = new Promise<Sandbox | null>((resolve) => {
+      bind = resolve
+    })
+    let failed = false
+    // Start the stream during provisioning, including when a player claims
+    // an idle worker mid-boot. A speculative hold never calls the model.
+    const writing = (async (): Promise<Outcome> => {
+      let job: typeof initial | null = initial
+      while (job?.waiting && !failed) {
+        await delay(350)
+        job = await ctx.runQuery(internal.commission.job, { owner })
+      }
+      if (!job || job.waiting || failed) return { tokens: 0, reason: 'expired' }
+      return compose(ctx, ready, job)
+    })()
+    // Observe early failures while the sandbox is still starting.
+    writing.catch(() => {})
+    try {
+      const { value } = await withBox(
+        ctx,
+        !initial.waiting && initial.c.parents ? 'evolve0' : 'prove',
+        'architect-' + owner,
+        async (box, lease) => {
+          await ctx.runMutation(internal.commission.bind, {
+            owner,
+            slot: lease.id,
+            generation: lease.generation,
+          })
+          bind(box)
+          // The lease survives every in-flight verifier, even after model cancellation.
+          return await writing
+        },
+      )
+      return value
+    } finally {
+      failed = true
+      bind(null)
+      await writing.catch(() => {})
+    }
   },
 })

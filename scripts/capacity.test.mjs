@@ -3,19 +3,19 @@ import test from 'node:test'
 import { admit, sizes } from '../convex/capacity.ts'
 const pool = () => Object.entries(sizes).map(([slot, cpu]) => ({ slot, cpu, state: 'free' }))
 const outside = { name: 'unrelated', cpu: 1, owned: false }
-test('all five slots count while creating, warm, leased or deleting, with no double charge for owned inventory', () => {
+test('all eight slots count while creating, warm, leased or deleting, with no double charge for owned inventory', () => {
   const rows = pool(),
     inventory = []
-  for (const [i, slot] of ['prove', 'prove', 'prove', 'evolve0', 'verify0'].entries()) {
+  for (const [i, slot] of [...Array(6).fill('prove'), 'evolve0', 'verify0'].entries()) {
     const job = 'job' + i
     const { peak, row } = admit(rows, inventory, slot, job, 0, 1)
-    assert.equal(peak, [2, 4, 6, 8, 9][i])
-    if (i === 4)
+    assert.equal(peak, [1, 2, 3, 4, 5, 6, 7, 9][i])
+    if (i === 7)
       assert.throws(() => admit(rows, [...inventory, outside], slot, job, 0, 1), /Insufficient CPU/)
     Object.assign(row, {
       name: row.slot,
       job,
-      state: ['creating', 'warm', 'deleting', 'leased', 'leased'][i],
+      state: ['creating', 'warm', 'deleting', 'leased'][i % 4],
       expires: 300000,
     })
     if (i !== 0) inventory.push({ name: row.name, cpu: row.cpu, owned: true })
@@ -42,7 +42,7 @@ test('admission fails closed on stale, leaked, duplicate, ambiguous or unaccount
 test('a quarantined slot stays charged even when missing, while other slots remain available', () => {
   const rows = pool()
   Object.assign(rows[0], { state: 'quarantined', expires: 1, name: 'lost', job: 'old' })
-  for (const inventory of [[], [{ name: 'lost', owned: true, cpu: 2 }]]) {
+  for (const inventory of [[], [{ name: 'lost', owned: true, cpu: 1 }]]) {
     assert.throws(() => admit(rows, inventory, 'prove0', 'next', 1, 2), /busy/)
     assert.equal(admit(rows, inventory, 'prove', 'next', 1, 2).row.slot, 'prove1')
     assert.equal(admit(rows, inventory, 'verify0', 'next', 1, 2).peak, 3)

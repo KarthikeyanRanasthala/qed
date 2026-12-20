@@ -2,7 +2,7 @@ import { v } from 'convex/values'
 import { internalMutation, internalQuery, env, type MutationCtx } from './_generated/server'
 import { slot } from './schema'
 import type { Doc } from './_generated/dataModel'
-import { admit, sizes } from './capacity'
+import { admit, sizes, slots } from './capacity'
 export const dayOf = (time: number) => new Date(time).toISOString().slice(0, 10)
 export async function ledger(ctx: MutationCtx, day: string) {
   const row = await ctx.db
@@ -23,6 +23,9 @@ export async function ledger(ctx: MutationCtx, day: string) {
 export const init = internalMutation({
   args: {},
   handler: async (ctx) => {
+    const rows = await ctx.db.query('sandboxes').take(slots.length + 1)
+    if (rows.some((r) => r.cpu !== sizes[r.slot]) && rows.some((r) => r.state !== 'free'))
+      throw Error('Drain active leases before resizing the pool')
     for (const [k, cpu] of Object.entries(sizes)) {
       const slot = k as keyof typeof sizes
       const row = await ctx.db
@@ -37,14 +40,14 @@ export const init = internalMutation({
           state: 'free',
           lastUsed: Date.now(),
         })
-      else if (row.cpu !== cpu) throw Error('Slot capacity mismatch')
+      else if (row.cpu !== cpu) await ctx.db.patch('sandboxes', row._id, { cpu })
     }
   },
 })
 export const status = internalQuery({
   args: { day: v.string() },
   handler: async (ctx, { day }) => ({
-    slots: await ctx.db.query('sandboxes').take(6),
+    slots: await ctx.db.query('sandboxes').take(slots.length + 1),
     budget: await ctx.db
       .query('budget')
       .withIndex('by_day', (q) => q.eq('day', day))
@@ -67,7 +70,7 @@ export const reserve = internalMutation({
     const now = Date.now(),
       day = dayOf(now)
     if (!env.QED_OWNER || !env.DAYTONA_API_KEY) throw Error('Referee disabled')
-    const rows = await ctx.db.query('sandboxes').take(6)
+    const rows = await ctx.db.query('sandboxes').take(slots.length + 1)
     if (slot === 'evolve0' && rows.some((s) => s.state !== 'free'))
       throw Error('Interactive work has priority')
     const { row, peak } = admit(rows, inventory, slot, job, seen, now)

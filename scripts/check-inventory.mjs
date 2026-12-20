@@ -1,3 +1,4 @@
+import { slots as expectedSlots } from '../convex/capacity.ts'
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { admin } from './local-env.mjs'
@@ -20,4 +21,4 @@ report.afterBrowser = { utc: new Date().toISOString(), count, running, cpu, stat
 writeFileSync(file, JSON.stringify(report, null, 2) + '\n')
 console.log({ count, running, cpu, freeSlots })
 assert.equal(count, 0)
-assert.equal(freeSlots, 5)
+assert.equal(freeSlots, expectedSlots.length)

@@ -18,6 +18,7 @@ import { limits, proverPool, streams } from './components'
 import { failure, proof, vector } from './schema'
 import { checkVector, requirePlayer, session, sha } from './players'
 import { ledger, dayOf } from './sandboxes'
+import { proverCount, sizes } from './capacity'
 import { draw } from './mastra/bag'
 
 const cid = v.id('commissions'),
@@ -38,6 +39,12 @@ const drafts = (ctx: QueryCtx, commission: Id<'commissions'>) =>
     .withIndex('by_commission', (q) => q.eq('commission', commission))
     .order('desc')
     .take(3)
+// Count unfinished Workpool jobs, including workers still creating their sandbox.
+const outstanding = (ctx: QueryCtx) =>
+  ctx.db
+    .query('owners')
+    .withIndex('by_done', (q) => q.eq('done', undefined))
+    .take(proverCount + 1)
 export async function reserve(ctx: MutationCtx, p: Player, warm: boolean, interactive = true) {
   const now = Date.now(),
     day = dayOf(now),
@@ -64,14 +71,15 @@ export async function reserve(ctx: MutationCtx, p: Player, warm: boolean, intera
   if (
     budget.commissions >= 150 ||
     !(Number(env.QED_TOKEN_CAP) >= budget.tokensReserved + budget.tokensUsed + reservation) ||
-    !(Number(env.QED_CPU_CAP) >= budget.cpuReserved + budget.cpuSeconds + 600) ||
+    !(Number(env.QED_CPU_CAP) >= budget.cpuReserved + budget.cpuSeconds + sizes.prove0 * 300) ||
     !env.DAYTONA_API_KEY ||
     !env.QED_OWNER
   )
     return null
   if (
     warm &&
-    (!(await limits.check(ctx, 'commission', { key: p._id })).ok ||
+    ((await outstanding(ctx)).length >= proverCount ||
+      !(await limits.check(ctx, 'commission', { key: p._id })).ok ||
       !(await limits.check(ctx, 'global')).ok)
   )
     return null
@@ -139,7 +147,10 @@ export async function request(
   // quota-charged library selection, distinct from rate-limit denial.
   if (!allowed) return null
   const owner = await reserve(ctx, p, false, !parents)
-  const deadline = now + 20000
+  // A busy request gets a vector match immediately. Limit queue residence
+  // separately from the 25s generation window, which begins on dispatch.
+  const busy = !!owner && !parents && (await outstanding(ctx)).length > proverCount
+  const deadline = now + (busy ? 120000 : 20000)
   const commission = await ctx.db.insert('commissions', {
     player: p._id,
     profile: p.fingerprint,
@@ -153,14 +164,16 @@ export async function request(
     test,
     parents,
     owner: owner ?? undefined,
-    reason: owner ? undefined : 'budget',
+    reason: !owner ? 'budget' : busy ? 'busy' : undefined,
   })
   if (owner) {
     await ctx.db.patch('players', p._id, { bag, assigned })
     await ctx.db.patch('owners', owner, { commission })
     await ctx.db.patch('budget', budget._id, { commissions: budget.commissions + 1 })
   }
-  await ctx.scheduler.runAt(owner ? deadline : now, internal.commission.fallbackIfLate, { commission })
+  await ctx.scheduler.runAt(owner && !busy ? deadline : now, internal.commission.fallbackIfLate, {
+    commission,
+  })
   await ctx.scheduler.runAt(deadline + 5000, internal.commission.expire, { commission })
   return commission
 }
@@ -170,6 +183,28 @@ export const summon = mutation({
     const p = await requirePlayer(ctx, token)
     if (p.deaths < 1 || !/^[a-f0-9]{32}$/.test(nonce)) throw Error('One verified death required')
     return await request(ctx, p, nonce)
+  },
+})
+export const dispatchQueued = internalMutation({
+  args: { owner: oid },
+  handler: async (ctx, { owner }) => {
+    const o = await ctx.db.get('owners', owner)
+    if (!o?.commission || o.done) return
+    const c = await ctx.db.get('commissions', o.commission)
+    const now = Date.now()
+    if (
+      !c ||
+      c.owner !== owner ||
+      c.reason !== 'busy' ||
+      c.finished ||
+      c.dispatched ||
+      now >= c.deadline + 5000
+    )
+      return
+    await ctx.db.patch('commissions', c._id, { dispatched: now, deadline: now + 20000 })
+    await ctx.scheduler.runAt(now + 25000, internal.commission.expire, { commission: c._id })
+    if (!c.selected)
+      await ctx.scheduler.runAt(now + 20000, internal.commission.fallbackIfLate, { commission: c._id })
   },
 })
 export const job = internalQuery({
@@ -210,11 +245,13 @@ export const bind = internalMutation({
     await ctx.db.patch('owners', owner, { ready: Date.now(), lease: slot, generation })
   },
 })
-async function active(ctx: MutationCtx, commission: Id<'commissions'>) {
+async function active(ctx: MutationCtx, commission: Id<'commissions'>, writing = false) {
   const c = await ctx.db.get('commissions', commission)
   if (!c?.owner || c.finished || c.version !== 'QED1' || Date.now() >= c.deadline + 5000)
     throw Error('Commission closed')
   const o = await ctx.db.get('owners', c.owner)
+  // Streaming can overlap creation. Rejection and publication still require a bound lease.
+  if (writing && o && !o.done && o.commission === commission && !o.lease) return c
   const s = o?.lease && (await ctx.db.get('sandboxes', o.lease))
   if (
     !o ||
@@ -229,7 +266,7 @@ async function active(ctx: MutationCtx, commission: Id<'commissions'>) {
 export const begin = internalMutation({
   args: { commission: cid },
   handler: async (ctx, { commission }) => {
-    const c = await active(ctx, commission)
+    const c = await active(ctx, commission, true)
     if (c.draftCount >= 3) throw Error('Attempt limit')
     const ordinal = c.draftCount + 1,
       streamId = await streams.createStream(ctx)
@@ -259,7 +296,7 @@ export const chunk = internalMutation({
     final: v.boolean(),
   },
   handler: async (ctx, { commission, draft, streamId, index, text, final }) => {
-    const c = await active(ctx, commission),
+    const c = await active(ctx, commission, true),
       d = await ctx.db.get('drafts', draft)
     if (
       d?.commission !== commission ||
@@ -275,6 +312,7 @@ export const chunk = internalMutation({
     await ctx.db.patch('drafts', draft, {
       code,
       nextChunk: index + 1,
+      firstChunk: d.firstChunk ?? Date.now(),
       status: final ? 'proving' : 'writing',
     })
     if (final && !c.selected) await ctx.db.patch('commissions', commission, { status: 'proving' })
@@ -637,7 +675,7 @@ export const view = query({
 export const interrupted = internalMutation({
   args: { commission: cid, draft: did },
   handler: async (ctx, { commission, draft }) => {
-    const c = await active(ctx, commission)
+    const c = await active(ctx, commission, true)
     const d = await ctx.db.get('drafts', draft)
     if (d?.commission === commission && d.ordinal === c.draftCount && d.status === 'writing')
       await endDraft(ctx, commission, true)

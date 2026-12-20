@@ -50,6 +50,9 @@ export const slot = v.union(
   v.literal('prove0'),
   v.literal('prove1'),
   v.literal('prove2'),
+  v.literal('prove3'),
+  v.literal('prove4'),
+  v.literal('prove5'),
   v.literal('verify0'),
   v.literal('evolve0'),
 )
@@ -146,11 +149,13 @@ export default defineSchema({
     generation: opt(n),
   })
     .index('by_player', ['player'])
+    .index('by_done', ['done'])
     .index('by_idle', ['commission', 'done', 'expires']),
   commissions: defineTable({
     owner: opt(v.id('owners')),
     finished: opt(n),
     fallbackAt: opt(n),
+    dispatched: opt(n),
     reason: opt(s),
     tokens: opt(n),
     test: opt(s),
@@ -187,6 +192,7 @@ export default defineSchema({
     ordinal: n,
     streamId: s,
     nextChunk: n,
+    firstChunk: opt(n),
     code: s,
     status: v.union(
       v.literal('writing'),

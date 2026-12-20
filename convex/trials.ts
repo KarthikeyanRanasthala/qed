@@ -65,7 +65,7 @@ export const results = internalQuery({
   handler: async (ctx, { ids }) => {
     local()
     return await Promise.all(
-      ids.slice(0, 3).map(async (id) => {
+      ids.slice(0, 17).map(async (id) => {
         const c = (await ctx.db.get('commissions', id))!
         const o = c.owner ? await ctx.db.get('owners', c.owner) : null
         const ds = await ctx.db
@@ -74,7 +74,7 @@ export const results = internalQuery({
           .take(3)
         const a = c.late ?? (c.status === 'ready' ? c.selected : undefined)
         const attack = a && (await ctx.db.get('attacks', a))
-        const base = c.deadline - 20000
+        const base = c.reason === 'busy' ? Math.floor(c._creationTime) : c.deadline - 20000
         return {
           status: c.status,
           family: c.family,
@@ -89,6 +89,8 @@ export const results = internalQuery({
             counts: !!d.countBytes,
           })),
           ms: attack && c.finished ? c.finished - base : null,
+          queuedMs: c.dispatched ? c.dispatched - base : undefined,
+          firstChunkMs: ds[0]?.firstChunk ? ds[0].firstChunk - base : undefined,
           readyMs: o?.ready ? o.ready - base : null,
           late: !!c.late,
           nextMatchesLate: c.late ? (await ctx.db.get('players', c.player))?.next === c.late : undefined,

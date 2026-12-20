@@ -1,3 +1,4 @@
+import { proverCount } from './capacity'
 import { Workpool } from '@convex-dev/workpool'
 import { RateLimiter, HOUR, DAY, MINUTE } from '@convex-dev/rate-limiter'
 import { TableAggregate } from '@convex-dev/aggregate'
@@ -5,7 +6,7 @@ import { PersistentTextStreaming } from '@convex-dev/persistent-text-streaming'
 import { components } from './_generated/api'
 import type { DataModel, Id } from './_generated/dataModel'
 export const proverPool = new Workpool(components.proverPool, {
-  maxParallelism: 3,
+  maxParallelism: proverCount,
   retryActionsByDefault: false,
 })
 export const verifyPool = new Workpool(components.verifyPool, {
