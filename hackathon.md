@@ -3,23 +3,23 @@
 - **Project:** Q.E.D.
 - **Event:** Build Break
 - **What it does:** Players dodge a boss that writes proven attacks around their movement, compare escape routes and share verified replays.
-- **Live app:** not deployed
+- **Live app:** https://qed-eta.vercel.app
 - **Repo:** https://github.com/KarthikeyanRanasthala/qed
-- **Frontend:** not deployed
-- **Convex deployment:** not deployed
+- **Frontend:** https://qed-eta.vercel.app
+- **Convex deployment:** https://reminiscent-raven-850.convex.cloud
 - **Components:** @convex-dev/workpool, @convex-dev/rate-limiter, @convex-dev/aggregate, @convex-dev/persistent-text-streaming
 - **Partner stack:** convex, daytona, mastra
 - **Convex features:** schema, indexes, realtime queries, mutations, actions, crons, scheduled functions, vector search, file storage
 - **Auth:** Other (anonymous session capability)
-- **AI models:** anthropic/claude-sonnet-5-5
+- **AI models:** claude-sonnet-5-5
 - **Started:** 2026-12-17T18:18:53Z
-- **Last updated:** 2026-12-20T08:36:57Z
+- **Last updated:** 2026-12-20T16:05:00Z
 
 ## Partner evidence
 
-- **Convex:** The local backend replays deaths, streams drafts, stores proofs, serves immediate vector matches during bursts and ranks verified runs (`convex/convex.config.ts`, `convex/schema.ts`, `convex/commission.ts`, `convex/runs.ts`, `apps/web/src/live.tsx`).
+- **Convex:** Production deployment (`reminiscent-raven-850.convex.cloud`) replays deaths inline, streams drafts, stores proofs, serves immediate vector matches during bursts and ranks verified runs (`convex/convex.config.ts`, `convex/schema.ts`, `convex/commission.ts`, `convex/runs.ts`, `apps/web/src/live.tsx`).
 - **Daytona:** Six US prover slots share a nine-vCPU cap with replay and evolution. Isolated sandboxes interpret restricted scores, prove survival and verify claimed clears before deletion (`convex/daytona.ts`, `convex/capacity.ts`, `convex/sandboxes.ts`, `sandbox/interpret.mjs`, `sandbox/runner.mjs`, `sandbox/verifyRun.mjs`).
-- **Mastra:** The Architect streams scores through LiteLLM during sandbox setup, requests unused combinations, calls the prover and revises rejected drafts using counterexamples. Nightly evolution is off by default (`QED_EVOLVE=0`) (`convex/mastra/architect.ts`, `convex/mastra/brief.ts`, `convex/mastra/provider.ts`, `convex/mastra/tools/prove.ts`, `convex/mastra/evolve.ts`, `convex/evolution.ts`, `scripts/deploy-cloud.mjs`).
+- **Mastra:** The Architect streams scores via native Anthropic (`claude-sonnet-5-5`) during sandbox setup, requests unused combinations, calls the prover and revises rejected drafts using counterexamples. Nightly evolution is off by default (`QED_EVOLVE=0`) (`convex/mastra/architect.ts`, `convex/mastra/brief.ts`, `convex/mastra/provider.ts`, `convex/mastra/tools/prove.ts`, `convex/mastra/evolve.ts`, `convex/evolution.ts`, `scripts/deploy-cloud.mjs`).
 
 ## Log
 
@@ -119,3 +119,8 @@ After one slot entered quarantine, we made queued jobs wait for a reservation. I
 Peak usage was seven vCPUs and no sandboxes remained (`packages/qed-engine/src/lemmas.ts`, `apps/web/src/live.tsx`, `convex/commission.ts`,
 `convex/mastra/architect.ts`, `artifacts/m3_verify.json`, `artifacts/m4_architect.json`, `artifacts/launch_routes.json`,
 `artifacts/m4_interactions.json`, `artifacts/summon_burst.json`, `artifacts/m4_inventory.json`).
+
+### 2026-12-20 - 5cbeb3b
+
+Deployed the Convex production backend (`reminiscent-raven-850.convex.cloud`), seeded all twelve proofs and published the static WebGL2 client on Vercel (`https://qed-eta.vercel.app`) with `/r/:shareId` SPA rewrites and X/OpenGraph card metadata.
+Verified end-to-end in signed-out headless Chrome: inline death verification, shareable replay playback and live revocation across two isolated browser contexts, and a live personal boss commission (`Lantern Drizzle`) streamed from native Anthropic (`claude-sonnet-5-5`) and proven in US Daytona (271 ms proof, 8.29 s end-to-end, zero console or page errors) (`apps/web/index.html`, `scripts/deploy-cloud.mjs`, `convex/mastra/provider.ts`).

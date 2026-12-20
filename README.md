@@ -2,6 +2,8 @@
 
 **Every attack has to prove you can survive it.**
 
+**Play live:** [https://qed-eta.vercel.app](https://qed-eta.vercel.app)
+
 Survive a twenty-second barrage. When a shot hits, your run freezes beside a witness that makes it through the same attack. Scrub the witness to find the turn you missed.
 
 With the live referee connected, choose **Summon Personal Boss** beside **Retry** after one verified death or let the Architect start automatically after the second. It writes an attack around your movement. Follow the score as it arrives, see the proof or its counterexample, then try to beat it.
